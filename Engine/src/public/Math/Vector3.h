@@ -23,6 +23,16 @@ struct Vector3 {
 	Vector3 operator*(float value) const;
 	Vector3 operator/(float value) const;
 
+	Vector3& operator+=(const Vector3& v);
+	Vector3& operator-=(const Vector3& v);
+	Vector3& operator*=(const Vector3& v);
+	Vector3& operator/=(const Vector3& v);
+
+	Vector3& operator+=(float value);
+	Vector3& operator-=(float value);
+	Vector3& operator*=(float value);
+	Vector3& operator/=(float value);
+
 	static float 
 	Dot(const Vector3& a, const Vector3& b) {
 		return a.x * b.x + a.y * b.y + a.z * b.z;
