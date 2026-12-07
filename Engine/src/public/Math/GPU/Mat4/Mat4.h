@@ -2,6 +2,8 @@
 #include <Shared.Common.h>
 #include <cmath>
 
+#include <Math/Vector3.h>
+
 #if CURRENT_ARCH(ARCH_X64)
 #include <Math/GPU/Mat4/Mat4_SSE.h>
 #elif CURRENT_ARCH(ARCH_ARM)
@@ -375,5 +377,16 @@ namespace GPUMath {
 	inline Mat4
 	RotationXYZ(float x, float y, float z) {
 		return RotationZ(z) * RotationY(y) * RotationX(x);
+	}
+
+	inline Mat4
+	Rotate(const Mat4& m, Vector3 rot) {
+		return m * RotationXYZ(rot.x, rot.y, rot.z);
+	}
+
+	inline Mat4 
+	Translate(Mat4& m, Vector3 v) {
+		Mat4 translation = Translation(v.x, v.y, v.z);
+		return m * translation;
 	}
 } // namespace GPUMath
