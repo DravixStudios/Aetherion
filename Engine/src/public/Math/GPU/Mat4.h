@@ -279,4 +279,73 @@ namespace GPUMath {
 			0.f, 0.f, 0.f, 1.f
 		);
 	}
+
+	inline Mat4
+	Scale(float x, float y, float z) {
+		return Mat4(
+			x, 0.f, 0.f, 0.f,
+			0.f, y, 0.f, 0.f,
+			0.f, 0.f, z, 0.f,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	Scale(float s) {
+		return Scale(s, s, s);
+	}
+
+	inline Mat4
+	Translation(float x, float y, float z) {
+		return Mat4(
+			1.f, 0.f, 0.f, x,
+			0.f, 1.f, 0.f, y,
+			0.f, 0.f, 1.f, z,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	RotationX(float angle) {
+		const float c = std::cos(angle);
+		const float s = std::sin(angle);
+
+		return Mat4(
+			1.f, 0.f, 0.f, 0.f,
+			0.f,   c,  -s, 0.f,
+			0.f,   s,   c, 0.f,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	RotationY(float angle) {
+		const float c = std::cos(angle);
+		const float s = std::sin(angle);
+
+		return Mat4(
+			c,   0.f,   s, 0.f,
+			0.f, 1.f, 0.f, 0.f,
+			-s,  0.f,   c, 0.f,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	RotationZ(float angle) {
+		const float c = std::cos(angle);
+		const float s = std::sin(angle);
+
+		return Mat4(
+			c, -s,    0.f, 0.f,
+			s,  c,    0.f, 0.f,
+			0.f, 0.f, 1.f, 0.f,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	RotationXYZ(float x, float y, float z) {
+		return RotationZ(z) * RotationY(y) * RotationX(x);
+	}
 } // namespace GPUMath
