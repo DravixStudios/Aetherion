@@ -1,5 +1,6 @@
 #pragma once
 #include <Shared.Common.h>
+#include <cmath>
 
 #if CURRENT_ARCH(ARCH_X64)
 #include <Math/GPU/Mat4_SSE.h>
@@ -13,3 +14,184 @@ inline Mat4
 operator*(float s, const Mat4& m) {
 	return m * s;
 }
+
+inline Mat4 
+MakeMat4(const float* m) {
+	return Mat4(
+		m[0], m[1], m[2], m[3],
+		m[4], m[5], m[6], m[7],
+		m[8], m[9], m[10], m[11],
+		m[12], m[13], m[14], m[15]
+	);
+}
+
+inline void 
+StoreMat4(const Mat4& m, float* pOut) {
+	m.Store(pOut);
+}
+
+inline Mat4
+Transpose(const Mat4& m) {
+	float a[16];
+	float r[16];
+
+	StoreMat4(m, a);
+
+	for (int i = 0; i < 4; ++i) {
+		for (int j = 0; j < 4; ++j) {
+			r[i * 4 + j] = a[j * 4 + i];
+		}
+	}
+
+	return MakeMat4(r);
+}
+
+/**
+* Inverse 4x4
+* 
+* @returns false if the matrix is singular
+*/
+inline bool
+Inverse(const Mat4& m, Mat4& out) {
+	float a[4][8] = {};
+
+	float values[16];
+	StoreMat4(m, values);
+
+	for (int i = 0; i < 4; ++i) {
+		for (int j = 0; j < 4; ++j) {
+			a[i][j] = values[i * 4 + j];
+		}
+		a[i][i + 4] = 1.f;
+	}
+
+	for (int i = 0; i < 4; ++i) {
+		int pivot = i;
+
+		for (int j = i + 1; j < 4; ++j) {
+			if (std::fabs(a[j][i]) > std::fabs(a[pivot][i])) {
+				pivot = j;
+			}
+		}
+
+		if (std::fabs(a[pivot][i]) < 1e-8f) {
+			return false;
+		}
+
+		if (pivot != i) {
+			for (int j = 0; j < 8; ++j) {
+				const float temp = a[i][j];
+				a[i][j] = a[pivot][j];
+				a[pivot][j] = temp;
+			}
+		}
+
+		const float divisor = a[i][i];
+		for (int j = 0; j < 8; ++j) {
+			a[i][j] /= divisor;
+		}
+
+		for (int j = 0; j < 4; ++j) {
+			if (j == i)
+				continue;
+
+			const float factor = a[j][i];
+			for (int k = 0; k < 8; ++k) {
+				a[j][k] -= factor * a[i][k];
+			}
+		}
+	}
+
+	float result[16];
+	for (int i = 0; i < 4; ++i) {
+		for (int j = 0; j < 4; ++j) {
+			result[i * 4 + j] = a[i][j + 4];
+		}
+	}
+
+	out = MakeMat4(result);
+	return true;
+}
+
+/**
+* Affine inverse
+* 
+* Assumes last row = [0, 0, 0, 1]
+*/
+inline bool 
+AffineInverse(const Mat4& m, Mat4& out) {
+	float v[16];
+	StoreMat4(m, v);
+
+	float a[3][6] = {};
+
+	for (int i = 0; i < 3; ++i) {
+		for (int j = 0; j < 3; ++j) {
+			a[i][j] = v[i * 4 + j];
+		}
+
+		a[i][i + 3] = 1.f;
+	}
+
+	for (int i = 0; i < 3; ++i) {
+		int pivot = i;
+
+		for (int j = i + 1; j < 3; ++j) {
+			if (std::fabs(a[j][i]) > std::fabs(a[pivot][i])) {
+				pivot = j;
+			}
+		}
+
+		if (std::fabs(a[pivot][i]) < 1e-8f) {
+			return false;
+		}
+
+		if (pivot != i) {
+			for (int j = 0; j < 6; ++j) {
+				const float temp = a[i][j];
+				a[i][j] = a[pivot][j];
+				a[pivot][j] = temp;
+			}
+		}
+
+		const float divisor = a[i][i];
+
+		for (int j = 0; j < 6; ++j) {
+			a[i][j] /= divisor;
+		}
+
+		for (int j = 0; j < 3; ++j) {
+			if (j == i)
+				continue;
+
+			const float factor = a[j][i];
+
+			for (int k = 0; k < 6; ++k) {
+				a[j][k] -= factor * a[i][k];
+			}
+		}
+	}
+
+	float r[16] = {};
+
+	for (int i = 0; i < 3; ++i) {
+		for (int j = 0; j < 3; ++j) {
+			r[i * 4 + j] = a[i][j + 3];
+		}
+	}
+
+	// Inverse translation = -R^-1 * T
+
+	for (int i = 0; i < 3; ++i) {
+		r[i * 4 + 3] =
+			-(r[i * 4 + 0] * v[3] +
+				r[i * 4 + 1] * v[7] +
+				r[i * 4 + 2] * v[11]);
+	}
+
+	r[15] = 1.f;
+
+	out = MakeMat4(r);
+	return true;
+}
+
