@@ -21,7 +21,7 @@ GBufferPass::Init(Ref<Device> device) {
 * @param nHeight Height
 */
 void
-GBufferPass::Resize(uint32_t nWidth, uint32_t nHeight) {
+GBufferPass::Resize(u32 nWidth, u32 nHeight) {
 	this->SetDimensions(nWidth, nHeight);
 	this->m_gbuffer.Resize(nWidth, nHeight);
 }
@@ -65,7 +65,7 @@ GBufferPass::SetupNode(RenderGraphBuilder& builder) {
 * Executes the G-Buffer pass
 */
 void
-GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex) {
+GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex) {
 	context->BindPipeline(this->m_pipeline);
 	
 	const Viewport vp { 0.f, 0.f, static_cast<float>(this->m_nWidth), static_cast<float>(this->m_nHeight), 0.f, 1.f };
@@ -74,11 +74,11 @@ GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx,
 
 	context->BindDescriptorSets(0, { this->m_sceneSet, this->m_bindlessSet });
 
-	uint32_t nCurrentOffset = 0;
+	u32 nCurrentOffset = 0;
 
 	struct {
-		uint32_t nWvpAlignment;
-		uint32_t nMaterialAlignment;
+		u32 nWvpAlignment;
+		u32 nMaterialAlignment;
 	} pcData;
 
 	pcData.nWvpAlignment = this->m_nWvpAlignment;
@@ -86,7 +86,7 @@ GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx,
 
 	context->PushConstants(this->m_pipelineLayout, EShaderStage::VERTEX, 0, sizeof(pcData), &pcData);
 
-	for (uint32_t i = 0; i < this->m_nBlockCount; i++) {
+	for (u32 i = 0; i < this->m_nBlockCount; i++) {
 		Ref<GPUBuffer> VBO = this->m_blocks[i].vertexBuffer;
 		Ref<GPUBuffer> IBO = this->m_blocks[i].indexBuffer;
 
@@ -97,7 +97,7 @@ GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx,
 			this->m_indirectBuffer->GetBuffer(),
 			nCurrentOffset,
 			this->m_countBuffer,
-			i * sizeof(uint32_t),
+			i * sizeof(u32),
 			this->m_nMaxBatchesPerBlock,
 			sizeof(DrawIndexedIndirectCommand)
 		);
@@ -125,14 +125,14 @@ GBufferPass::SetSceneData(
 	Ref<DescriptorSet> bindlessSet,
 	Ref<DescriptorSetLayout> bindlessSetLayout,
 	const Vector<MegaBuffer::Block>& blocks,
-	uint32_t nBlockCount,
+	u32 nBlockCount,
 	Ref<GPUBuffer> countBuffer,
 	Ref<GPURingBuffer> indirectBuffer,
-	uint32_t nIndirectOffset,
-	uint32_t nTotalBatches,
-	uint32_t nMaxBatchesPerBlock,
-	uint32_t nWvpAlignment,
-	uint32_t nMaterialAlignment
+	u32 nIndirectOffset,
+	u32 nTotalBatches,
+	u32 nMaxBatchesPerBlock,
+	u32 nWvpAlignment,
+	u32 nMaterialAlignment
 ) {
 	this->m_sceneSet = sceneSet;
 	this->m_sceneSetLayout = sceneSetLayout;
@@ -165,7 +165,7 @@ GBufferPass::CreatePipeline() {
 	PipelineLayoutCreateInfo plInfo = { };
 	plInfo.setLayouts = { this->m_sceneSetLayout, this->m_bindlessSetLayout };
 	plInfo.pushConstantRanges = {
-		{ EShaderStage::VERTEX, 0, 2 * sizeof(uint32_t)} // wvpAlignment
+		{ EShaderStage::VERTEX, 0, 2 * sizeof(u32)} // wvpAlignment
 	};
 
 	this->m_pipelineLayout = this->m_device->CreatePipelineLayout(plInfo);

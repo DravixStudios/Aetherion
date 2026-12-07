@@ -19,9 +19,9 @@ enum class EPresentMode {
 };
 
 struct SwapchainCreateInfo {
-	uint32_t width = 0;
-	uint32_t height = 0;
-	uint32_t nImageCount = 3; // Default triple buffering
+	u32 width = 0;
+	u32 height = 0;
+	u32 nImageCount = 3; // Default triple buffering
 	bool bEnableDepthStencil = true;
 
 	/* Swapchain reconstruct (resize) */
@@ -54,8 +54,8 @@ public:
 	* 
 	* @returns Acquired image index or UINT32_MAX if failed
 	*/
-	virtual uint32_t AcquireNextImage(
-		uint64_t nTimeout,
+	virtual u32 AcquireNextImage(
+		u64 nTimeout,
 		Ref<Semaphore> signalSemaphore,
 		Ref<Fence> signalFence
 	) = 0;
@@ -69,7 +69,7 @@ public:
 	* @returns True if presentation was successful
 	*/
 	virtual bool Present(
-		uint32_t nImageIndex,
+		u32 nImageIndex,
 		const Vector<Ref<Semaphore>>& pWaitSemaphores = {}
 	) = 0;
 	/**
@@ -78,14 +78,14 @@ public:
 	* @param nNewWidth New width
 	* @param nNewHeight New height
 	*/
-	virtual void Rebuild(uint32_t nNewWidth, uint32_t nNewHeight) = 0;
+	virtual void Rebuild(u32 nNewWidth, u32 nNewHeight) = 0;
 
 	/**
 	* Gets swap chain's image count
 	* 
 	* @returns Swap chain image count
 	*/
-	virtual uint32_t GetImageCount() const = 0;
+	virtual u32 GetImageCount() const = 0;
 
 	/**
 	* Gets a swap chain image by index
@@ -94,7 +94,7 @@ public:
 	* 
 	* @returns The image on that index
 	*/
-	virtual Ref<GPUTexture> GetImage(uint32_t nIndex) const = 0;
+	virtual Ref<GPUTexture> GetImage(u32 nIndex) const = 0;
 	
 	/**
 	* Gets a swap chain image view by index
@@ -103,7 +103,7 @@ public:
 	* 
 	* @returns The image view on that index
 	*/
-	virtual Ref<ImageView> GetImageView(uint32_t nIndex) const = 0;
+	virtual Ref<ImageView> GetImageView(u32 nIndex) const = 0;
 
 	/**
 	* Gets depth image

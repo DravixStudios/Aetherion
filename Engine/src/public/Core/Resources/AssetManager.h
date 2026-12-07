@@ -17,12 +17,12 @@ using AssetVariant = std::variant<MeshAsset, TextureAsset, SceneAsset, MaterialA
 
 /* Asset version structure */
 struct AssetVersion {
-	uint16_t major = 1;
-	uint16_t minor = 0;
-	uint16_t patch = 0;
+	u16 major = 1;
+	u16 minor = 0;
+	u16 patch = 0;
 
 	AssetVersion() = default;
-	constexpr AssetVersion(uint16_t maj, uint16_t min, uint16_t patch) : major(maj), minor(min), patch(patch) {}
+	constexpr AssetVersion(u16 maj, u16 min, u16 patch) : major(maj), minor(min), patch(patch) {}
 
 	bool 
 	operator==(const AssetVersion& other) const {
@@ -58,20 +58,20 @@ struct AssetVersion {
 		return !(*this < other);
 	}
 
-	uint64_t
+	u64
 	Serialize() const {
-		return (static_cast<uint64_t>(this->major) << 32)
-			| (static_cast<uint64_t>(this->minor) << 16)
-			| static_cast<uint64_t>(this->patch);
+		return (static_cast<u64>(this->major) << 32)
+			| (static_cast<u64>(this->minor) << 16)
+			| static_cast<u64>(this->patch);
 	}
 	
 	static constexpr AssetVersion 
-	Deserialize(uint64_t nValue) {
+	Deserialize(u64 nValue) {
 		AssetVersion v = { };
 
-		v.major = static_cast<uint16_t>((nValue >> 32) & 0xFFFF);
-		v.minor = static_cast<uint16_t>((nValue >> 16) & 0xFFFF);
-		v.patch = static_cast<uint16_t>(nValue & 0xFFFF);
+		v.major = static_cast<u16>((nValue >> 32) & 0xFFFF);
+		v.minor = static_cast<u16>((nValue >> 16) & 0xFFFF);
+		v.patch = static_cast<u16>(nValue & 0xFFFF);
 
 		return v;
 	}
@@ -93,7 +93,7 @@ inline static HashMap<EAssetType, AssetVersion> s_assetVersions = {
 };
 
 /* File magic number */
-static constexpr uint32_t MAGIC_NUMBER = 0x48544541; // AETH
+static constexpr u32 MAGIC_NUMBER = 0x48544541; // AETH
 
 class AssetManager {
 public:

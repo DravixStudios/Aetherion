@@ -110,6 +110,6 @@ SceneManager::GetInstance() {
 * @param nHeight Height
 */
 void 
-SceneManager::SetDimensions(uint32_t nWidth, uint32_t nHeight) {
+SceneManager::SetDimensions(u32 nWidth, u32 nHeight) {
 	this->m_currentScene->m_currentCamera->Resize(nWidth, nHeight);
 }

@@ -19,7 +19,7 @@ Core* Core::m_instance;
 /* Drop callback for GLFW */
 void
 DropCallback(GLFWwindow* window, int nCount, const char** paths) {
-    for (uint32_t i = 0; i < nCount; i++) {
+    for (u32 i = 0; i < nCount; i++) {
         const char* path = paths[i];
 
         ProjectManager* projMgr = ProjectManager::GetInstance();
@@ -107,7 +107,7 @@ Core::Init() {
 
     /* Create graphics context */
     this->m_contexts.resize(this->m_nImageCount);
-    for (uint32_t i = 0; i < this->m_nImageCount; i++) {
+    for (u32 i = 0; i < this->m_nImageCount; i++) {
         this->m_contexts[i] = this->m_device->CreateContext(this->m_pool);
     }
     
@@ -157,7 +157,7 @@ Core::Update() {
             this->m_device->WaitIdle();
 
             this->m_deferredRenderer.Invalidate();
-            this->m_swapchain->Rebuild(static_cast<uint32_t>(nWidth), static_cast<uint32_t>(nHeight));
+            this->m_swapchain->Rebuild(static_cast<u32>(nWidth), static_cast<u32>(nHeight));
             this->m_deferredRenderer.Resize(nWidth, nHeight);
 
             SceneManager::GetInstance()->SetDimensions(nWidth, nHeight);
@@ -168,7 +168,7 @@ Core::Update() {
         this->m_device->WaitForFence(this->m_inFlightFences[this->m_nImageIndex]);
         this->m_inFlightFences[this->m_nImageIndex]->Reset();
 
-        uint32_t nImgIdx = this->m_swapchain->AcquireNextImage(
+        u32 nImgIdx = this->m_swapchain->AcquireNextImage(
             UINT64_MAX, 
             this->m_imageAvailableSemaphores[this->m_nImageIndex],
             Ref<Fence>()
@@ -260,7 +260,7 @@ Core::CreateSyncObjects() {
     FenceCreateInfo fenceInfo = { };
     fenceInfo.flags = EFenceFlags::SIGNALED;
 
-    for (uint32_t i = 0; i < this->m_nImageCount; i++) {
+    for (u32 i = 0; i < this->m_nImageCount; i++) {
         Ref<Semaphore> renderSemaphore = this->m_device->CreateSemaphore();
         Ref<Semaphore> imageAvailableSemaphore = this->m_device->CreateSemaphore();
         Ref<Fence> inFlightFence = this->m_device->CreateFence(fenceInfo);

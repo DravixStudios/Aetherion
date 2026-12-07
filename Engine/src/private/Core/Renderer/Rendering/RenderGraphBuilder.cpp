@@ -93,7 +93,7 @@ RenderGraphBuilder::UseDepthOutput(TextureHandle handle, EImageLayout finalLayou
  * @param nHeight Height
  */
 void
-RenderGraphBuilder::SetDimensions(uint32_t nWidth, uint32_t nHeight) {
+RenderGraphBuilder::SetDimensions(u32 nWidth, u32 nHeight) {
     this->m_node->nWidth = nWidth;
     this->m_node->nHeight = nHeight;
 }

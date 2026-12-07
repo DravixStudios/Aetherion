@@ -44,26 +44,26 @@ struct Directory {
 
 struct ProjectTree {
 	struct TreeNode {
-		uint32_t id = -1;
+		u32 id = -1;
 
 		Directory dir;
-		Map<uint32_t, Ref<TreeNode>> subNodes;
+		Map<u32, Ref<TreeNode>> subNodes;
 		Vector<AssetHandle> assets;
 
 		WeakRef<TreeNode> parent;
 
-		uint32_t nSubNodes() const { return static_cast<uint32_t>(subNodes.size()); }
+		u32 nSubNodes() const { return static_cast<u32>(subNodes.size()); }
 	};
 
 	/* Tree root node */
 	Ref<TreeNode> root;
 
 	/* Asset and node indexing */
-	Map<uint32_t, Ref<TreeNode>> nodeIndices; /* ID -> Node */
-	Map<Name, Vector<uint32_t>> assetIndices; /* Name -> Node IDs */
+	Map<u32, Ref<TreeNode>> nodeIndices; /* ID -> Node */
+	Map<Name, Vector<u32>> assetIndices; /* Name -> Node IDs */
 	
 	/* Current unique ID */
-	uint32_t currentId = 0;
+	u32 currentId = 0;
 
 	/**
 	* Static method that creates
@@ -87,7 +87,7 @@ struct ProjectTree {
 	* 
 	* @returns Generated ID
 	*/
-	uint32_t 
+	u32 
 	GenerateID() {
 		return this->currentId++;
 	}
@@ -126,7 +126,7 @@ struct ProjectTree {
 	* @returns The node if found. nullptr if not found
 	*/
 	Ref<TreeNode>
-	GetNode(uint32_t id) {
+	GetNode(u32 id) {
 		if (this->nodeIndices.contains(id)) {
 			return this->nodeIndices[id];
 		}
@@ -170,7 +170,7 @@ struct ProjectTree {
 		/* Remove assets from index */
 		for (AssetHandle& handle : node->assets) {
 			Name name = ProjectManagerHelpers::GetAssetName(handle);
-			Vector<uint32_t>& vec = this->assetIndices[name];
+			Vector<u32>& vec = this->assetIndices[name];
 			vec.erase(std::remove(vec.begin(), vec.end(), node->id), vec.end());
 		}
 
@@ -219,7 +219,7 @@ struct ProjectTree {
 		/* Get asset name */
 		const Name& name = ProjectManagerHelpers::GetAssetName(node->assets.back());
 		
-		Vector<uint32_t>& vec = this->assetIndices[name];
+		Vector<u32>& vec = this->assetIndices[name];
 		if (std::find(vec.begin(), vec.end(), node->id) == vec.end()) {
 			vec.push_back(node->id);
 		}
@@ -271,7 +271,7 @@ struct ProjectTree {
 				bool bMatch = ProjectManagerHelpers::GetAssetName(h) == name;
 
 				if (bMatch) {
-					Vector<uint32_t>& vec = this->assetIndices[name];
+					Vector<u32>& vec = this->assetIndices[name];
 					vec.erase(std::remove(vec.begin(), vec.end(), node->id), vec.end());
 				}
 
@@ -294,7 +294,7 @@ struct ProjectTree {
 
 		if (!this->assetIndices.contains(name)) return result;
 
-		for (uint32_t nNodeID : this->assetIndices[name]) {
+		for (u32 nNodeID : this->assetIndices[name]) {
 			Ref<TreeNode> node = this->nodeIndices[nNodeID];
 			for (AssetHandle& handle : node->assets) {
 				if (ProjectManagerHelpers::GetAssetName(handle) == name) {

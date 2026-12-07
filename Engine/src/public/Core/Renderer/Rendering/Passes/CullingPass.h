@@ -4,12 +4,12 @@
 class CullingPass : public BasePass {
 public:
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
 	void SetupNode(RenderGraphBuilder& builder) override;
 	void Execute(
 		Ref<GraphicsContext> context,
 		RenderGraphContext& graphCtx,
-		uint32_t nFrameIndex = 0
+		u32 nFrameIndex = 0
 	) override;
 
 	Ref<GPURingBuffer> GetInstanceBuffer() { return this->m_instanceBuffer; }
@@ -19,14 +19,14 @@ public:
 	Ref<GPURingBuffer> GetWVPBuffer() { return this->m_wvpBuffer; }
 	Ref<GPUBuffer> GetCountBuffer() { return this->m_countBuffer; }
 
-	void SetTotalBatches(uint32_t nBatchCount) { this->m_nTotalBatches = nBatchCount; }
-	uint32_t GetTotalBatches() const { return this->m_nTotalBatches; }
+	void SetTotalBatches(u32 nBatchCount) { this->m_nTotalBatches = nBatchCount; }
+	u32 GetTotalBatches() const { return this->m_nTotalBatches; }
 
-	void SetTotalBlocks(uint32_t nBlockCount) { this->m_nBlockCount = nBlockCount; }
-	uint32_t GetBlockCount() const { return this->m_nBlockCount; }
+	void SetTotalBlocks(u32 nBlockCount) { this->m_nBlockCount = nBlockCount; }
+	u32 GetBlockCount() const { return this->m_nBlockCount; }
 
-	void SetBatchesPerBlock(uint32_t nBatchesPerBlock) { this->m_nMaxBatchesPerBlock = nBatchesPerBlock; }
-	uint32_t GetMaxBatchesPerBlock() const { return this->m_nMaxBatchesPerBlock; }
+	void SetBatchesPerBlock(u32 nBatchesPerBlock) { this->m_nMaxBatchesPerBlock = nBatchesPerBlock; }
+	u32 GetMaxBatchesPerBlock() const { return this->m_nMaxBatchesPerBlock; }
 
 	Ref<Pipeline> GetPipeline() const { return this->m_computePipeline; }
 	Ref<PipelineLayout> GetPipelineLayout() const { return this->m_pipelineLayout; }
@@ -52,13 +52,13 @@ private:
 	Vector<Ref<DescriptorSet>> m_cullingSets;
 	Ref<Pipeline> m_computePipeline;
 
-	uint32_t m_nTotalBatches = 0;
-	uint32_t m_nBlockCount = 0;
-	uint32_t m_nMaxBatchesPerBlock = 0;
+	u32 m_nTotalBatches = 0;
+	u32 m_nBlockCount = 0;
+	u32 m_nMaxBatchesPerBlock = 0;
 
 	Ref<DescriptorSetLayout> m_setLayout;
 
-	uint32_t m_nFramesInFlight = 0;
+	u32 m_nFramesInFlight = 0;
 
 	Vector<FrameIndirectData> m_frameData;
 

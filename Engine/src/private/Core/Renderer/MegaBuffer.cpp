@@ -8,7 +8,7 @@
 * @param nMaxIndices Max index count
 */
 void
-MegaBuffer::Init(Ref<Device> device, uint32_t nMaxVertices, uint32_t nMaxIndices) {
+MegaBuffer::Init(Ref<Device> device, u32 nMaxVertices, u32 nMaxIndices) {
 	this->m_device = device;
 	
 	this->m_nInitialMaxVertices = nMaxVertices;
@@ -27,13 +27,13 @@ MegaBuffer::Init(Ref<Device> device, uint32_t nMaxVertices, uint32_t nMaxIndices
 * @returns Mega buffer allocation data
 */
 MegaBufferAllocation
-MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indices) {
-	const uint32_t nVertexCount = static_cast<uint32_t>(vertices.size());
-	const uint32_t nIndexCount = static_cast<uint32_t>(indices.size());
+MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<u32>& indices) {
+	const u32 nVertexCount = static_cast<u32>(vertices.size());
+	const u32 nIndexCount = static_cast<u32>(indices.size());
 	
 	/* Check if fits inside of a free memory allocation */
 	Vector<Block>& blocks = this->m_blocks;
-	for (uint32_t nBlockIdx = 0; nBlockIdx < blocks.size(); nBlockIdx++) {
+	for (u32 nBlockIdx = 0; nBlockIdx < blocks.size(); nBlockIdx++) {
 		Block& block = blocks[nBlockIdx];
 
 		if (block.freeVertices.empty() || block.freeIndices.empty())
@@ -64,8 +64,8 @@ MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indic
 			continue;
 
 		/* Calculate vertices and indices index */
-		const uint32_t nVertexSegmentIdx = vertexIter - block.freeVertices.begin();
-		const uint32_t nIndexSegmentIdx = indexIter - block.freeIndices.begin();
+		const u32 nVertexSegmentIdx = vertexIter - block.freeVertices.begin();
+		const u32 nIndexSegmentIdx = indexIter - block.freeIndices.begin();
 
 		const FreeSegment vertexSegment = block.freeVertices[nVertexSegmentIdx];
 		const FreeSegment indexSegment = block.freeIndices[nIndexSegmentIdx];
@@ -81,7 +81,7 @@ MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indic
 		Ref<GPUBuffer> stagingVertex = this->m_device->CreateBuffer(bufferInfo);
 
 		bufferInfo.pcData = indices.data();
-		bufferInfo.nSize = nIndexCount * sizeof(uint32_t);
+		bufferInfo.nSize = nIndexCount * sizeof(u32);
 
 		Ref<GPUBuffer> stagingIndex = this->m_device->CreateBuffer(bufferInfo);
 
@@ -94,8 +94,8 @@ MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indic
 
 		block.indexBuffer->CopyBuffer(
 			stagingIndex,
-			nIndexCount * sizeof(uint32_t),
-			indexSegment.nCount * sizeof(uint32_t)
+			nIndexCount * sizeof(u32),
+			indexSegment.nCount * sizeof(u32)
 		);
 
 		/* TODO: Modify segments to don't lose all of the segment space */
@@ -118,8 +118,8 @@ MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indic
 
 	/* If it doesn't fit, create a new block with the double of capacity */
 	if (!bVertexFits || !bIndexFits) {
-		uint32_t nNewMaxVertices = currentBlock.nMaxVertices * 2;
-		uint32_t nNewMaxIndices = currentBlock.nMaxIndices * 2;
+		u32 nNewMaxVertices = currentBlock.nMaxVertices * 2;
+		u32 nNewMaxIndices = currentBlock.nMaxIndices * 2;
 
 		/* Assert new block can store the mesh */
 		nNewMaxVertices = std::max(nNewMaxVertices, nVertexCount);
@@ -139,13 +139,13 @@ MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indic
 	Ref<GPUBuffer> stagingVertex = this->m_device->CreateBuffer(bufferInfo);
 
 	bufferInfo.pcData = indices.data();
-	bufferInfo.nSize = nIndexCount * sizeof(uint32_t);
+	bufferInfo.nSize = nIndexCount * sizeof(u32);
 
 	Ref<GPUBuffer> stagingIndex = this->m_device->CreateBuffer(bufferInfo);
 
 	/* Write on the block (it can be a new block) */
 	Block& targetBlock = this->m_blocks.back();
-	uint32_t nBlockIdx = static_cast<uint32_t>(this->m_blocks.size() - 1);
+	u32 nBlockIdx = static_cast<u32>(this->m_blocks.size() - 1);
 
 	MegaBufferAllocation alloc = { };
 	alloc.nBlockIndex = nBlockIdx;
@@ -161,8 +161,8 @@ MegaBuffer::Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indic
 
 	targetBlock.indexBuffer->CopyBuffer(
 		stagingIndex, 
-		nIndexCount * sizeof(uint32_t), 
-		targetBlock.nCurrentIndexOffset * sizeof(uint32_t)
+		nIndexCount * sizeof(u32), 
+		targetBlock.nCurrentIndexOffset * sizeof(u32)
 	);
 
 	targetBlock.nCurrentVertexOffset += nVertexCount;
@@ -185,7 +185,7 @@ MegaBuffer::Free(const MegaBufferAllocation& alloc) {
 }
 
 MegaBuffer::Block
-MegaBuffer::CreateBlock(uint32_t nMaxVertices, uint32_t nMaxIndices) {
+MegaBuffer::CreateBlock(u32 nMaxVertices, u32 nMaxIndices) {
 	Block block = { };
 	block.nMaxVertices = nMaxVertices,
 	block.nMaxIndices = nMaxIndices;
@@ -201,7 +201,7 @@ MegaBuffer::CreateBlock(uint32_t nMaxVertices, uint32_t nMaxIndices) {
 
 	/* Create IBO */
 	BufferCreateInfo iboInfo = { };
-	iboInfo.nSize = nMaxIndices * sizeof(uint32_t);
+	iboInfo.nSize = nMaxIndices * sizeof(u32);
 	iboInfo.type = EBufferType::INDEX_BUFFER;
 	iboInfo.usage = EBufferUsage::INDEX_BUFFER | EBufferUsage::TRANSFER_DST;
 	iboInfo.sharingMode = ESharingMode::EXCLUSIVE;

@@ -44,22 +44,22 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 
 	const MeshAsset& meshAsset = std::get<MeshAsset>(assetVariant);
 
-	const uint32_t nSubMeshes = meshAsset.header.nSubMeshCount;
-	for (uint32_t i = 0; i < nSubMeshes; i++) {
+	const u32 nSubMeshes = meshAsset.header.nSubMeshCount;
+	for (u32 i = 0; i < nSubMeshes; i++) {
 		const SubMeshAsset& subMesh = meshAsset.subMeshes[i];
 
-		const uint32_t nVertexCount = subMesh.header.nVertexCount;
-		const uint32_t nVertexStride = subMesh.header.nVertexStride;
-		MAYBE_UNUSED uint32_t nVertexOffset = subMesh.header.nVertexOffset;
+		const u32 nVertexCount = subMesh.header.nVertexCount;
+		const u32 nVertexStride = subMesh.header.nVertexStride;
+		MAYBE_UNUSED u32 nVertexOffset = subMesh.header.nVertexOffset;
 
-		const uint32_t nIndexCount = subMesh.header.nIndexCount;
-		const uint32_t nIndexStride = subMesh.header.nIndexStride;
-		MAYBE_UNUSED uint32_t nIndexOffset = subMesh.header.nIndexOffset;
+		const u32 nIndexCount = subMesh.header.nIndexCount;
+		const u32 nIndexStride = subMesh.header.nIndexStride;
+		MAYBE_UNUSED u32 nIndexOffset = subMesh.header.nIndexOffset;
 
-		const uint32_t nTotalByteSize = subMesh.header.nTotalByteSize;
+		const u32 nTotalByteSize = subMesh.header.nTotalByteSize;
 
-		const uint32_t nVertexSize = nVertexCount * nVertexStride;
-		const uint32_t nIndexSize = nIndexCount * nIndexStride;
+		const u32 nVertexSize = nVertexCount * nVertexStride;
+		const u32 nIndexSize = nIndexCount * nIndexStride;
 
 		/* Check if there's any mismatch with the size */
 		if ((nVertexSize + nIndexSize) != nTotalByteSize) {
@@ -78,7 +78,7 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 		}
 
 		Vector<Vertex> vertices(nVertexCount);
-		Vector<uint32_t> indices(nIndexCount);
+		Vector<u32> indices(nIndexCount);
 
 		const Byte* pVerticesBegin = subMesh.buffer.data();
 		const Byte* pIndicesBegin = subMesh.buffer.data() + nVertexSize;

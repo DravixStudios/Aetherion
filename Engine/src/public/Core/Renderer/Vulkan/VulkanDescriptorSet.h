@@ -23,16 +23,16 @@ public:
 	void Allocate(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout) override;
 	void CreateFromExisting(VkDescriptorSet set);
 
-	void WriteBuffer(uint32_t nBinding, uint32_t nArrayElement, const DescriptorBufferInfo& bufferInfo) override;
-	void WriteTexture(uint32_t nBinding, uint32_t nArrayElement, const DescriptorImageInfo& imageInfo) override;
+	void WriteBuffer(u32 nBinding, u32 nArrayElement, const DescriptorBufferInfo& bufferInfo) override;
+	void WriteTexture(u32 nBinding, u32 nArrayElement, const DescriptorImageInfo& imageInfo) override;
 
 	void WriteBuffers(
-		uint32_t nBinding, 
-		uint32_t nFirstArrayElement,
+		u32 nBinding, 
+		u32 nFirstArrayElement,
 		const Vector<DescriptorBufferInfo>& bufferInfos,
 		EBufferType bufferType = EBufferType::UNIFORM_BUFFER
 	) override;
-	void WriteTextures(uint32_t nBinding, uint32_t nFirstArrayElement, const Vector<DescriptorImageInfo>& imageInfos) override;
+	void WriteTextures(u32 nBinding, u32 nFirstArrayElement, const Vector<DescriptorImageInfo>& imageInfos) override;
 
 	void UpdateWrites() override;
 

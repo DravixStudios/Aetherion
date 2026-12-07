@@ -80,11 +80,11 @@ Shader::AddMacroDefinition(const char* name, const char* value) {
  * @param name Shader name (normally the shader file name)
  * @param shaderStage Shader's stage
  * 
- * @returns The compiled SPIR-V shader in a uint32_t vector.
+ * @returns The compiled SPIR-V shader in a u32 vector.
  * 
  * @throws std::runtime_error if shader preprocessing or compilation fails 
  */
-Vector<uint32_t> 
+Vector<u32> 
 Shader::CompileGLSLToSPIRV(const String& source, const String& name, EShaderStage stage) {
     shaderc::Compiler compiler;
     shaderc::CompileOptions options;
@@ -134,7 +134,7 @@ Shader::CompileGLSLToSPIRV(const String& source, const String& name, EShaderStag
         throw std::runtime_error("Shader::CompileGLSLToSPIRV: Failed compiling shader");
     }
 
-    return Vector<uint32_t>(result.cbegin(), result.cend());
+    return Vector<u32>(result.cbegin(), result.cend());
 }
 
 /**
@@ -184,7 +184,7 @@ Shader::LoadFromReference(const ShaderReference& ref, const String& name, EShade
  * @returns The transpiled GLSL Shader
  */
 String 
-Shader::TranspileSPIRVToGLSL(const Vector<uint32_t>& spirv, uint32_t nVersion) {
+Shader::TranspileSPIRVToGLSL(const Vector<u32>& spirv, u32 nVersion) {
     spirv_cross::CompilerGLSL glsl(spirv);
 
     spirv_cross::CompilerGLSL::Options options;

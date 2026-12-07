@@ -12,14 +12,14 @@
 #include "Core/Renderer/Pipeline.h"
 #include "Core/Renderer/PipelineLayout.h"
 
-static constexpr uint32_t SKYBOX_FACE_SIZE = 1024;
+static constexpr u32 SKYBOX_FACE_SIZE = 1024;
 
 class SkyAtmosphere {
 public:
 	~SkyAtmosphere() = default;
 
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
-	void Update(Ref<GraphicsContext> context, uint32_t nFrameIdx);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
+	void Update(Ref<GraphicsContext> context, u32 nFrameIdx);
 
 	void SetSunDirection(const Vector3& sunDir);
 	void SetViewProjection(const GPUMath::Mat4& view, const GPUMath::Mat4& proj);
@@ -39,7 +39,7 @@ private:
 	};
 
 	Ref<Device> m_device;
-	uint32_t m_nFramesInFlight = 0;
+	u32 m_nFramesInFlight = 0;
 
 	Vector3 m_sunDir = Vector3(0.f, 1.f, 0.f);
 
@@ -48,7 +48,7 @@ private:
 
 	Ref<GPUBuffer> m_cubeVBO;
 	Ref<GPUBuffer> m_cubeIBO;
-	uint32_t m_nIndexCount = 0;
+	u32 m_nIndexCount = 0;
 
 	Ref<GPURingBuffer> m_sunDataBuff;
 	Ref<GPURingBuffer> m_camDataBuff;

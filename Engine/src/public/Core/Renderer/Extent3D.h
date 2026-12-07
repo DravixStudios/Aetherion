@@ -2,7 +2,7 @@
 #include <cstdint>
 
 struct Extent3D {
-	uint32_t width;
-	uint32_t height;
-	uint32_t depth;
+	u32 width;
+	u32 height;
+	u32 depth;
 };

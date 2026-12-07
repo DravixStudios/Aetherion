@@ -20,7 +20,7 @@ public:
 	virtual void Execute(
 		Ref<GraphicsContext> context, 
 		RenderGraphContext& graphCtx, 
-		uint32_t nFrameIndex = 0
+		u32 nFrameIndex = 0
 	) = 0;
 
 	/**
@@ -29,14 +29,14 @@ public:
 	* @param nWidth Width
 	* @param nHeight Height
 	*/
-	virtual void SetDimensions(uint32_t nWidth, uint32_t nHeight) {
+	virtual void SetDimensions(u32 nWidth, u32 nHeight) {
 		this->m_nWidth = nWidth;
 		this->m_nHeight = nHeight;
 	}
 
 protected:
-	uint32_t m_nWidth = 0;
-	uint32_t m_nHeight = 0;
+	u32 m_nWidth = 0;
+	u32 m_nHeight = 0;
 
 	Ref<Device> m_device;
 	Ref<Pipeline> m_pipeline;

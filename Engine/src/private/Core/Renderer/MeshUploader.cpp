@@ -2,7 +2,7 @@
 #include <stb/stb_image.h>
 #include <xxhash.h>
 
-String HashToString(uint64_t hash) {
+String HashToString(u64 hash) {
 	std::ostringstream oss;
 	oss << std::hex << std::setw(16) << std::setfill('0') << hash;
 	return oss.str();
@@ -51,7 +51,7 @@ MeshUploader::Upload(const MeshData& meshData) {
 		material.ao = subData.ao;
 		material.roughness = subData.roughness;
 		material.metallic = subData.metallic;
-		material.materialFlags = static_cast<uint32_t>(subData.materialFlags);
+		material.materialFlags = static_cast<u32>(subData.materialFlags);
 
 		/* SubMesh */
 		UploadedSubMesh uploaded = { };
@@ -72,14 +72,14 @@ MeshUploader::Upload(const MeshData& meshData) {
 * 
 * @returns Texture index
 */
-uint32_t 
+u32 
 MeshUploader::QueueTextureUpload(const TextureData& textureData) {
 	/* Check if texture has name and data */
 	if (textureData.name.empty() || textureData.data.empty()) {
 		return UINT32_MAX;
 	}
 
-	const uint64_t hash = XXH64(textureData.data.data(), textureData.data.size(), 0);
+	const u64 hash = XXH64(textureData.data.data(), textureData.data.size(), 0);
 	const String hashString = HashToString(hash);
 
 	if (this->m_resourceMgr->IsTextureRegistered(hashString)) {
@@ -138,7 +138,7 @@ MeshUploader::QueueTextureUpload(const TextureData& textureData) {
 
 	auto future = textureUploader->QueueUpload(textureInfo, std::move(pixelData), hashString);
 
-	const uint32_t nTextureIndex = this->m_nNextTextureIndex++;
+	const u32 nTextureIndex = this->m_nNextTextureIndex++;
 
 	PendingTextureUpload pendingUpload = { };
 	pendingUpload.future = std::move(future);

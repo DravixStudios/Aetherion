@@ -71,7 +71,7 @@ private:
     Ref<Swapchain> m_swapchain;
 
     ESampleCount m_sampleCount;
-    uint32_t m_nImageCount;
+    u32 m_nImageCount;
 
     DeferredRenderer m_deferredRenderer;
 
@@ -81,7 +81,7 @@ private:
 
     SceneCollector m_sceneCollector;
 
-    uint32_t m_nImageIndex = 0;
+    u32 m_nImageIndex = 0;
 
     bool m_bWindowResized = false;
 

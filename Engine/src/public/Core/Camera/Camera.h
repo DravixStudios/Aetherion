@@ -14,7 +14,7 @@ public:
 	virtual void Start();
 	virtual void Update();
 
-	void Resize(uint32_t nWidth, uint32_t nHeight);
+	void Resize(u32 nWidth, u32 nHeight);
 
 	GPUMath::Mat4 GetView() const { return this->m_view; }
 	GPUMath::Mat4 GetProjection() const { return this->m_projection; }
@@ -32,6 +32,6 @@ protected:
 	GPUMath::Mat4 m_projection = GPUMath::Mat4::Identity();
 
 
-	uint32_t m_nWidth = 1;
-	uint32_t m_nHeight = 1;
+	u32 m_nWidth = 1;
+	u32 m_nHeight = 1;
 };

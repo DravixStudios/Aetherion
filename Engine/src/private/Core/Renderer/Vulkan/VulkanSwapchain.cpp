@@ -51,7 +51,7 @@ VulkanSwapchain::Create(const SwapchainCreateInfo& createInfo) {
 	scInfo.preTransform = details.capabilities.currentTransform;
 
 	const QueueFamilyIndices indices = this->m_device->FindQueueFamilies();
-	const uint32_t queueIndices[] = { indices.graphicsFamily.value(), indices.presentFamily.value() };
+	const u32 queueIndices[] = { indices.graphicsFamily.value(), indices.presentFamily.value() };
 
 	if (indices.graphicsFamily != indices.presentFamily) {
 		scInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
@@ -73,7 +73,7 @@ VulkanSwapchain::Create(const SwapchainCreateInfo& createInfo) {
 		), 
 		"Failed creating swap chain");
 
-	uint32_t nImageCount;
+	u32 nImageCount;
 	vkGetSwapchainImagesKHR(this->m_device->GetVkDevice(), this->m_swapchain, &nImageCount, nullptr);
 	
 	Vector<VkImage> images;
@@ -90,7 +90,7 @@ VulkanSwapchain::Create(const SwapchainCreateInfo& createInfo) {
 	Logger::Debug("VulkanSwapchain::Create: Swapchain created. Image count: {}", this->m_nImageCount);
 
 	this->m_imageViews.resize(nImageCount);
-	for (uint32_t i = 0; i < nImageCount; i++) {
+	for (u32 i = 0; i < nImageCount; i++) {
 		VkImageViewCreateInfo viewInfo = { };
 		viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
 		viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
@@ -136,13 +136,13 @@ VulkanSwapchain::Create(const SwapchainCreateInfo& createInfo) {
 *
 * @returns Acquired image index or UINT32_MAX if failed
 */
-uint32_t 
+u32 
 VulkanSwapchain::AcquireNextImage(
-	uint64_t nTimeout,
+	u64 nTimeout,
 	Ref<Semaphore> signalSemaphore,
 	Ref<Fence> signalFence
 ) {
-	uint32_t nImageIndex = UINT32_MAX;
+	u32 nImageIndex = UINT32_MAX;
 
 	VkSemaphore semaphore = signalSemaphore.As<VulkanSemaphore>()->GetVkSemaphore();
 	VkFence fence = signalFence ? signalFence.As<VulkanFence>()->GetVkFence() : VK_NULL_HANDLE;
@@ -170,13 +170,13 @@ VulkanSwapchain::AcquireNextImage(
 */
 bool 
 VulkanSwapchain::Present(
-	uint32_t nImageIndex,
+	u32 nImageIndex,
 	const Vector<Ref<Semaphore>>& pWaitSemaphores
 ) {
 	Vector<VkSemaphore> semaphores;
 	semaphores.resize(pWaitSemaphores.size());
 
-	for (uint32_t i = 0; i < pWaitSemaphores.size(); i++) {
+	for (u32 i = 0; i < pWaitSemaphores.size(); i++) {
 		semaphores[i] = pWaitSemaphores[i].As<VulkanSemaphore>()->GetVkSemaphore();
 	}
 
@@ -201,7 +201,7 @@ VulkanSwapchain::Present(
 * @param nNewHeight New height
 */
 void 
-VulkanSwapchain::Rebuild(uint32_t nNewWidth, uint32_t nNewHeight) {
+VulkanSwapchain::Rebuild(u32 nNewWidth, u32 nNewHeight) {
 	this->m_device->WaitIdle();
 
 	const VkSwapchainKHR oldSwapchain = this->m_swapchain;
@@ -251,7 +251,7 @@ VulkanSwapchain::Rebuild(uint32_t nNewWidth, uint32_t nNewHeight) {
 	scInfo.preTransform = details.capabilities.currentTransform;
 
 	const QueueFamilyIndices indices = this->m_device->FindQueueFamilies();
-	const uint32_t queueIndices[] = { indices.graphicsFamily.value(), indices.presentFamily.value() };
+	const u32 queueIndices[] = { indices.graphicsFamily.value(), indices.presentFamily.value() };
 
 	if (indices.graphicsFamily != indices.presentFamily) {
 		scInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
@@ -277,7 +277,7 @@ VulkanSwapchain::Rebuild(uint32_t nNewWidth, uint32_t nNewHeight) {
 		vkDestroySwapchainKHR(this->m_device->GetVkDevice(), oldSwapchain, nullptr);
 	}
 
-	uint32_t nImageCount;
+	u32 nImageCount;
 	vkGetSwapchainImagesKHR(this->m_device->GetVkDevice(), this->m_swapchain, &nImageCount, nullptr);
 
 	Vector<VkImage> images;
@@ -294,7 +294,7 @@ VulkanSwapchain::Rebuild(uint32_t nNewWidth, uint32_t nNewHeight) {
 	Logger::Debug("VulkanSwapchain::Create: Swapchain recreated. Image count: {}", this->m_nImageCount);
 
 	this->m_imageViews.resize(nImageCount);
-	for (uint32_t i = 0; i < nImageCount; i++) {
+	for (u32 i = 0; i < nImageCount; i++) {
 		VkImageViewCreateInfo viewInfo = { };
 		viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
 		viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
@@ -342,7 +342,7 @@ VulkanSwapchain::QuerySwapchainSupport(VkPhysicalDevice physicalDevice) {
 
 	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, this->m_surface, &details.capabilities);
 	
-	uint32_t nFormatCount = 0;
+	u32 nFormatCount = 0;
 	vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, this->m_surface, &nFormatCount, nullptr);
 
 	if (nFormatCount != 0) {
@@ -350,7 +350,7 @@ VulkanSwapchain::QuerySwapchainSupport(VkPhysicalDevice physicalDevice) {
 		vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, this->m_surface, &nFormatCount, details.formats.data());
 	}
 
-	uint32_t nPresentModeCount = 0;
+	u32 nPresentModeCount = 0;
 	vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, this->m_surface, &nPresentModeCount, nullptr);
 
 	if (nPresentModeCount != 0) {
@@ -428,7 +428,7 @@ VulkanSwapchain::FindDepthFormat() {
 */
 VkExtent2D 
 VulkanSwapchain::ChooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities) {
-	if (capabilities.currentExtent.width != (std::numeric_limits<uint32_t>::max)()) {
+	if (capabilities.currentExtent.width != (std::numeric_limits<u32>::max)()) {
 		return capabilities.currentExtent;
 	}
 	else {
@@ -436,8 +436,8 @@ VulkanSwapchain::ChooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities) 
 		glfwGetFramebufferSize(this->m_pWindow, &nWidth, &nHeight);
 
 		VkExtent2D extent = {
-			static_cast<uint32_t>(nWidth),
-			static_cast<uint32_t>(nHeight)
+			static_cast<u32>(nWidth),
+			static_cast<u32>(nHeight)
 		};
 
 		extent.width = std::clamp(

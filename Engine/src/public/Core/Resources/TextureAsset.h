@@ -3,9 +3,9 @@
 #include "Core/Renderer/GPUFormat.h"
 
 struct TextureAssetHeader {
-	uint32_t nWidth;
-	uint32_t nHeight;
-	uint32_t nTotalByteSize;
+	u32 nWidth;
+	u32 nHeight;
+	u32 nTotalByteSize;
 	bool bCompressed = false;
 	GPUFormat format;
 	Name displayName;

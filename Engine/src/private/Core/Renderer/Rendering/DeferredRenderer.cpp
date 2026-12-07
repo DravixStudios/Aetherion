@@ -14,7 +14,7 @@
 * @param pWindow Output window
 */
 void
-DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nFramesInFlight, GLFWwindow* pWindow) {
+DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain, u32 nFramesInFlight, GLFWwindow* pWindow) {
     this->m_device = device;
     this->m_nFramesInFlight = nFramesInFlight;
     this->m_pWindow = pWindow;
@@ -102,7 +102,7 @@ DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nF
 * @param nHeight Height
 */
 void
-DeferredRenderer::Resize(uint32_t nWidth, uint32_t nHeight, bool bImGuiCall) {
+DeferredRenderer::Resize(u32 nWidth, u32 nHeight, bool bImGuiCall) {
     if (nWidth == 0 || nHeight == 0) {
         return;
     }
@@ -143,12 +143,12 @@ DeferredRenderer::Render(
 	Ref<GraphicsContext> context,
 	Ref<Swapchain> swapchain,
 	const CollectedDrawData& drawData,
-	uint32_t nImgIdx
+	u32 nImgIdx
 ) {
     if (this->m_imguiPass.HasPendingResize()) {
         ImVec2 sz = this->m_imguiPass.GetPendingSize();
-        uint32_t nNewWidth = static_cast<uint32_t>(sz.x);
-        uint32_t nNewHeight = static_cast<uint32_t>(sz.y);
+        u32 nNewWidth = static_cast<u32>(sz.x);
+        u32 nNewHeight = static_cast<u32>(sz.y);
         this->Resize(nNewWidth, nNewHeight, true);
         SceneManager::GetInstance()->SetDimensions(nNewWidth, nNewHeight);
         this->m_imguiPass.ClearPendingResize();
@@ -192,17 +192,17 @@ DeferredRenderer::Render(
     this->m_gbuffPass.ImportResources(this->m_graph);
    
     const Vector<MegaBuffer::Block>& blocks = this->m_megaBuffer.GetBlocks();
-    const uint32_t nBlockCount = this->m_megaBuffer.GetBlockCount();
+    const u32 nBlockCount = this->m_megaBuffer.GetBlockCount();
 
-    Vector<uint32_t> batchesPerBlock(nBlockCount, 0);
+    Vector<u32> batchesPerBlock(nBlockCount, 0);
     for (const DrawBatch& batch : drawData.batches) {
         if (batch.nBlockIdx < nBlockCount) {
             batchesPerBlock[batch.nBlockIdx]++;
         }
     }
 
-    uint32_t nMaxBatchesPerBlock = 0;
-    for (uint32_t nCount : batchesPerBlock) {
+    u32 nMaxBatchesPerBlock = 0;
+    for (u32 nCount : batchesPerBlock) {
         nMaxBatchesPerBlock = std::max(nMaxBatchesPerBlock, nCount);
     }
     nMaxBatchesPerBlock = std::max(nMaxBatchesPerBlock, 1u);
@@ -376,7 +376,7 @@ DeferredRenderer::Render(
 * @param nFrameIdx Current frame index
 */
 void 
-DeferredRenderer::UploadSceneData(const CollectedDrawData& data, uint32_t nFrameIdx) {
+DeferredRenderer::UploadSceneData(const CollectedDrawData& data, u32 nFrameIdx) {
     /* Reset ring buffers */
     this->m_cullingPass.GetInstanceBuffer()->Reset(nFrameIdx);
     this->m_cullingPass.GetMaterialBuffer()->Reset(nFrameIdx);
@@ -388,11 +388,11 @@ DeferredRenderer::UploadSceneData(const CollectedDrawData& data, uint32_t nFrame
     if (data.batches.empty()) return;
 
     /* Copy data to ring buffers */
-    uint32_t nOffset = 0;
+    u32 nOffset = 0;
 
     /* Object instance data */
     void* ptr = this->m_cullingPass.GetInstanceBuffer()->Allocate(
-        static_cast<uint32_t>(data.instances.size() * sizeof(ObjectInstanceData)),
+        static_cast<u32>(data.instances.size() * sizeof(ObjectInstanceData)),
         nOffset
     );
 
@@ -400,7 +400,7 @@ DeferredRenderer::UploadSceneData(const CollectedDrawData& data, uint32_t nFrame
 
     /* Material instance data */
     ptr = this->m_cullingPass.GetMaterialBuffer()->Allocate(
-        static_cast<uint32_t>(data.materials.size() * sizeof(MaterialInstanceData)),
+        static_cast<u32>(data.materials.size() * sizeof(MaterialInstanceData)),
         nOffset
     );
 
@@ -408,7 +408,7 @@ DeferredRenderer::UploadSceneData(const CollectedDrawData& data, uint32_t nFrame
 
     /* Draw batches */
     ptr = this->m_cullingPass.GetBatchBuffer()->Allocate(
-        static_cast<uint32_t>(data.batches.size() * sizeof(DrawBatch)),
+        static_cast<u32>(data.batches.size() * sizeof(DrawBatch)),
         nOffset
     );
 
@@ -416,7 +416,7 @@ DeferredRenderer::UploadSceneData(const CollectedDrawData& data, uint32_t nFrame
 
     /* WVP */
     ptr = this->m_cullingPass.GetWVPBuffer()->Allocate(
-        static_cast<uint32_t>(data.wvps.size() * sizeof(WVP)),
+        static_cast<u32>(data.wvps.size() * sizeof(WVP)),
         nOffset
     );
 
@@ -576,7 +576,7 @@ DeferredRenderer::CreateSceneDescriptors() {
 
     /* Allocate sets */
     this->m_sceneSets.resize(this->m_nFramesInFlight);
-    for (uint32_t i = 0; i < this->m_nFramesInFlight; i++) {
+    for (u32 i = 0; i < this->m_nFramesInFlight; i++) {
         this->m_sceneSets[i] = this->m_device->CreateDescriptorSet(this->m_scenePool, this->m_sceneSetLayout);
     }
 }
@@ -587,7 +587,7 @@ DeferredRenderer::CreateSceneDescriptors() {
 * @param nImgIdx Frame/Image index
 */
 void
-DeferredRenderer::UpdateSceneDescriptors(uint32_t nImgIdx) {
+DeferredRenderer::UpdateSceneDescriptors(u32 nImgIdx) {
     Ref<DescriptorSet> currentSceneSet = this->m_sceneSets[nImgIdx];
 
     /* Binding 0: Instance data (from CullingPass) */
@@ -620,8 +620,8 @@ DeferredRenderer::UpdateSceneDescriptors(uint32_t nImgIdx) {
 void
 DeferredRenderer::LoadSkybox() {
     //void* pData = nullptr;
-    //uint32_t nSize = 0;
-    //uint32_t nFaceSize = 0;
+    //u32 nSize = 0;
+    //u32 nFaceSize = 0;
     //bool bSkyboxLoaded = LoadCubemap("zwartkops_curve_afternoon_4k.exr", &pData, nSize, nFaceSize);
     //if (!bSkyboxLoaded) {
     //    Logger::Error("DeferredRenderer::Init: Failed loading skybox");
@@ -698,7 +698,7 @@ DeferredRenderer::CreateScreenquadBuffer() {
         { { 1.f, -1.f, 0.f }, { 1.f, 1.f } }
     };
 
-    Vector<uint16_t> sqIndices = {
+    Vector<u16> sqIndices = {
         0, 1, 2,
         2, 1, 3
     };
@@ -713,7 +713,7 @@ DeferredRenderer::CreateScreenquadBuffer() {
     this->m_sqVBO = this->m_device->CreateBuffer(vboInfo);
 
     BufferCreateInfo iboInfo = { };
-    iboInfo.nSize = sqIndices.size() * sizeof(uint16_t);
+    iboInfo.nSize = sqIndices.size() * sizeof(u16);
     iboInfo.pcData = sqIndices.data();
     iboInfo.sharingMode = ESharingMode::EXCLUSIVE;
     iboInfo.type = EBufferType::INDEX_BUFFER;

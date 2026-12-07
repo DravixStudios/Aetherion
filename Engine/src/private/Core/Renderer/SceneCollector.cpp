@@ -48,8 +48,8 @@ SceneCollector::Collect(Scene* scene) {
 		GPUMath::Mat4 world = gameObject->transform.GetWorldMatrix();
 
 		for (auto& [idx, subMesh] : uploadedMesh.subMeshes) {
-			const uint32_t nWvpIdx = static_cast<uint32_t>(result.wvps.size());
-			const uint32_t nMaterialIdx = static_cast<uint32_t>(result.materials.size());
+			const u32 nWvpIdx = static_cast<u32>(result.wvps.size());
+			const u32 nMaterialIdx = static_cast<u32>(result.materials.size());
 
 			WVP wvp = { };
 			wvp.World = GPUMath::Transpose(world);
@@ -76,7 +76,7 @@ SceneCollector::Collect(Scene* scene) {
 			result.materials.push_back(material);
 
 			ObjectInstanceData instance = { };
-			instance.wvpOffset = static_cast<uint32_t>(nWvpIdx * sizeof(WVP));
+			instance.wvpOffset = static_cast<u32>(nWvpIdx * sizeof(WVP));
 			instance.materialOffset = nMaterialIdx * sizeof(MaterialInstanceData);
 
 			result.instances.push_back(instance);
@@ -85,14 +85,14 @@ SceneCollector::Collect(Scene* scene) {
 			batch.indexCount = subMesh.geometry.nIndexCount;
 			batch.firstIndex = subMesh.geometry.nFirstIndex;
 			batch.vertexOffset = subMesh.geometry.nVertexOffset;
-			batch.instanceDataIndex = static_cast<uint32_t>(result.instances.size() - 1);
+			batch.instanceDataIndex = static_cast<u32>(result.instances.size() - 1);
 			batch.nBlockIdx = subMesh.nBlockIdx;
 
 			result.batches.push_back(batch);
 		}
 	}
 
-	result.nTotalBatches = static_cast<uint32_t>(result.batches.size());
+	result.nTotalBatches = static_cast<u32>(result.batches.size());
 
 	return result;
 }

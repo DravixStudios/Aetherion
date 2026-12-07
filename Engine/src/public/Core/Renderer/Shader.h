@@ -18,11 +18,11 @@ enum class EShaderStage {
 };
 
 inline EShaderStage operator|(EShaderStage a, EShaderStage b) {
-	return static_cast<EShaderStage>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EShaderStage>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EShaderStage operator&(EShaderStage a, EShaderStage b) {
-	return static_cast<EShaderStage>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EShaderStage>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 
@@ -54,8 +54,8 @@ public:
 	* @return Constant reference to the SPIR-V bytecode
 	* 
 	*/
-	const Vector<uint32_t>& GetSPIRV() const { return this->m_spirvCode; }
-	String GetGLSL(uint32_t nVersion = 450);
+	const Vector<u32>& GetSPIRV() const { return this->m_spirvCode; }
+	String GetGLSL(u32 nVersion = 450);
 
 	/**
 	* Returns the Shader's stage
@@ -69,7 +69,7 @@ public:
 		return CreateRef<Shader>();
 	}
 private:
-	Vector<uint32_t> m_spirvCode;
+	Vector<u32> m_spirvCode;
 
 	String m_sourceGLSL;
 	String m_filename;
@@ -77,6 +77,6 @@ private:
 
 	Map<const char*, const char*> m_macros;
 
-	Vector<uint32_t> CompileGLSLToSPIRV(const String& source, const String& name, EShaderStage stage);
-	String TranspileSPIRVToGLSL(const Vector<uint32_t>& spirv, uint32_t nVersion);
+	Vector<u32> CompileGLSLToSPIRV(const String& source, const String& name, EShaderStage stage);
+	String TranspileSPIRVToGLSL(const Vector<u32>& spirv, u32 nVersion);
 };

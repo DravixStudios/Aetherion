@@ -13,7 +13,7 @@ enum class EImageViewType {
 	TYPE_CUBE_ARRAY
 };
 
-enum class EImageAspect : uint32_t {
+enum class EImageAspect : u32 {
 	COLOR = 1,
 	DEPTH = 1 << 1,
 	STENCIL = 1 << 2,
@@ -22,12 +22,12 @@ enum class EImageAspect : uint32_t {
 
 inline EImageAspect 
 operator|(EImageAspect a, EImageAspect b) {
-	return static_cast<EImageAspect>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EImageAspect>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EImageAspect 
 operator&(EImageAspect a, EImageAspect b) {
-	return static_cast<EImageAspect>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EImageAspect>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 struct ComponentMapping {
@@ -49,10 +49,10 @@ struct ComponentMapping {
 
 struct ImageSubresourceRange {
 	EImageAspect aspectMask = EImageAspect::COLOR;
-	uint32_t nBaseMipLevel = 0;
-	uint32_t nLevelCount = 1;
-	uint32_t nBaseArrayLayer = 0;
-	uint32_t nLayerCount = 1;
+	u32 nBaseMipLevel = 0;
+	u32 nLevelCount = 1;
+	u32 nBaseArrayLayer = 0;
+	u32 nLayerCount = 1;
 };
 
 struct ImageViewCreateInfo {

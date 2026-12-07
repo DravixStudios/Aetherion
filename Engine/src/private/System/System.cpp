@@ -27,12 +27,12 @@ extern char** environ;
 #include <Heartbeat/HeartbeatMessages.h>
 
 // TODO: Promote this to a config file
-static constexpr uint16_t HANDLER_PORT = 25785;
-static constexpr uint8_t TICKS_PER_SECOND = 8;
-static constexpr uint16_t GRACE_PERIOD_SECONDS = 2;
+static constexpr u16 HANDLER_PORT = 25785;
+static constexpr u8 TICKS_PER_SECOND = 8;
+static constexpr u16 GRACE_PERIOD_SECONDS = 2;
 
 static bool g_bQuitThread = false;
-static uint32_t g_nCurrentTick = 0;
+static u32 g_nCurrentTick = 0;
 
 static std::thread heartbeatThread{};
 
@@ -99,8 +99,8 @@ ExceptionHandler(EXCEPTION_POINTERS* exceptionInfo) {
 
     frame.AddrPC.Mode = frame.AddrFrame.Mode = frame.AddrStack.Mode = AddrModeFlat;
 
-    uint64_t stack[128];
-    uint16_t nFrameCount = 0;
+    u64 stack[128];
+    u16 nFrameCount = 0;
 
     while (nFrameCount < 128) {
         if (!StackWalk64(
@@ -202,7 +202,7 @@ System::InitializeHeartbeatSocket() {
 
 void
 HeartbeatThread(Socket socket) {
-    static constexpr uint16_t msPerTick = 1000 / TICKS_PER_SECOND;
+    static constexpr u16 msPerTick = 1000 / TICKS_PER_SECOND;
     while (!g_bQuitThread) {
         std::chrono::nanoseconds tickInterval =
             std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::milliseconds(msPerTick));

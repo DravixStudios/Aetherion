@@ -43,7 +43,7 @@ VulkanRenderPass::Create(const RenderPassCreateInfo& createInfo) {
 	depthRefs.resize(createInfo.subpasses.size());
 	depthResolveRefs.resize(createInfo.subpasses.size());
 
-	for(uint32_t i = 0; i < createInfo.subpasses.size(); ++i) {
+	for(u32 i = 0; i < createInfo.subpasses.size(); ++i) {
 		const SubpassDescription& subpass = createInfo.subpasses[i];
 
 		/* Color attachments */

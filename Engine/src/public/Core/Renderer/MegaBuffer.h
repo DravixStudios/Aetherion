@@ -4,48 +4,48 @@
 #include "Core/Renderer/GPUBuffer.h"
 
 struct MegaBufferAllocation {
-	uint32_t nBlockIndex;
-	uint32_t nVertexOffset;
-	uint32_t nFirstIndex;
-	uint32_t nIndexCount;
+	u32 nBlockIndex;
+	u32 nVertexOffset;
+	u32 nFirstIndex;
+	u32 nIndexCount;
 };
 
 
 class MegaBuffer {
 public:
 	struct FreeSegment {
-		uint32_t nOffset;
-		uint32_t nCount;
+		u32 nOffset;
+		u32 nCount;
 	};
 
 	struct Block {
 		Ref<GPUBuffer> vertexBuffer;
 		Ref<GPUBuffer> indexBuffer;
 
-		uint32_t nMaxVertices = 0;
-		uint32_t nMaxIndices = 0;
+		u32 nMaxVertices = 0;
+		u32 nMaxIndices = 0;
 
-		uint32_t nCurrentVertexOffset = 0;
-		uint32_t nCurrentIndexOffset = 0;
+		u32 nCurrentVertexOffset = 0;
+		u32 nCurrentIndexOffset = 0;
 
 		Vector<FreeSegment> freeVertices;
 		Vector<FreeSegment> freeIndices;
 	};
 
-	void Init(Ref<Device> device, uint32_t nMaxVertices, uint32_t nMaxIndices);
-	MegaBufferAllocation Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indices);
+	void Init(Ref<Device> device, u32 nMaxVertices, u32 nMaxIndices);
+	MegaBufferAllocation Upload(const Vector<Vertex>& vertices, const Vector<u32>& indices);
 
 	void Free(const MegaBufferAllocation& alloc);
 
 	const Vector<Block>& GetBlocks() const { return this->m_blocks; }
-	uint32_t GetBlockCount() const { return static_cast<uint32_t>(this->m_blocks.size()); }
+	u32 GetBlockCount() const { return static_cast<u32>(this->m_blocks.size()); }
 private:
 	Ref<Device> m_device;
 
 	Vector<Block> m_blocks;
 
-	uint32_t m_nInitialMaxVertices = 0;
-	uint32_t m_nInitialMaxIndices = 0;
+	u32 m_nInitialMaxVertices = 0;
+	u32 m_nInitialMaxIndices = 0;
 
-	Block CreateBlock(uint32_t nMaxVertices, uint32_t nMaxIndices);
+	Block CreateBlock(u32 nMaxVertices, u32 nMaxIndices);
 };

@@ -94,10 +94,10 @@ VulkanTexture::Create(const TextureCreateInfo& createInfo, const String& debugNa
 		);
 
 		/* One copy region per array layer */
-		const uint32_t nLayerBytes = createInfo.extent.width * createInfo.extent.height * VulkanHelpers::GetFormatSize(createInfo.format);
+		const u32 nLayerBytes = createInfo.extent.width * createInfo.extent.height * VulkanHelpers::GetFormatSize(createInfo.format);
 		Vector<VkBufferImageCopy> regions(createInfo.nArrayLayers);
 
-		for (uint32_t i = 0; i < createInfo.nArrayLayers; i++) {
+		for (u32 i = 0; i < createInfo.nArrayLayers; i++) {
 			regions[i] = { };
 			regions[i].bufferOffset = i * nLayerBytes;
 			regions[i].bufferRowLength = 0;
@@ -115,7 +115,7 @@ VulkanTexture::Create(const TextureCreateInfo& createInfo, const String& debugNa
 			buffer->GetVkBuffer(), 
 			this->m_image, 
 			VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-			static_cast<uint32_t>(regions.size()), regions.data()
+			static_cast<u32>(regions.size()), regions.data()
 		);
 		
 		barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
@@ -137,7 +137,7 @@ VulkanTexture::Create(const TextureCreateInfo& createInfo, const String& debugNa
 		VK_SET_NAME(
 			vkDevice,
 			VK_OBJECT_TYPE_IMAGE,
-			reinterpret_cast<uint64_t>(this->m_image),
+			reinterpret_cast<u64>(this->m_image),
 			debugName
 		);
 	}

@@ -11,8 +11,8 @@
 class VulkanDevice;
 
 struct QueueFamilyIndices {
-	std::optional<uint32_t> graphicsFamily;
-	std::optional<uint32_t> presentFamily;
+	std::optional<u32> graphicsFamily;
+	std::optional<u32> presentFamily;
 
 	bool IsComplete() {
 		return graphicsFamily.has_value() && presentFamily.has_value();

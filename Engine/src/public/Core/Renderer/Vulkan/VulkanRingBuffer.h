@@ -18,14 +18,14 @@ public:
 	~VulkanRingBuffer() override;
 
 	void Create(const RingBufferCreateInfo& createInfo, bool bPersistentlyMapped = true) override;
-	void* Allocate(uint32_t nDataSize, uint32_t& outOffset) override;
-	uint32_t Align(uint32_t nValue, uint32_t nAlignment) override;
-	void Reset(uint32_t nImageIndex) override;
+	void* Allocate(u32 nDataSize, u32& outOffset) override;
+	u32 Align(u32 nValue, u32 nAlignment) override;
+	void Reset(u32 nImageIndex) override;
 
-	uint32_t GetPerFrameSize() const { return this->m_nPerFrameSize; }
-	uint32_t GetOffset() const { return this->m_nOffset; }
+	u32 GetPerFrameSize() const { return this->m_nPerFrameSize; }
+	u32 GetOffset() const { return this->m_nOffset; }
 
-	uint64_t GetSize() const override { return this->m_nBufferSize; }
+	u64 GetSize() const override { return this->m_nBufferSize; }
 
 	static Ptr
 	CreateShared(Ref<VulkanDevice> device) {
@@ -34,7 +34,7 @@ public:
 private:
 	Ref<VulkanDevice> m_device;
 
-	uint32_t m_nOffset;
+	u32 m_nOffset;
 
 	void* pMap;
 };

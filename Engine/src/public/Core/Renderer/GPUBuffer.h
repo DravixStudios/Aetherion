@@ -12,7 +12,7 @@ enum class EBufferType {
 	UNKNOWN_BUFFER 
 };
 
-enum class EBufferUsage : uint32_t {
+enum class EBufferUsage : u32 {
 	NONE = 0,
 	TRANSFER_SRC = 1,
 	TRANSFER_DST = 1 << 1,
@@ -25,12 +25,12 @@ enum class EBufferUsage : uint32_t {
 
 inline EBufferUsage
 operator|(EBufferUsage a, EBufferUsage b) {
-	return static_cast<EBufferUsage>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EBufferUsage>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EBufferUsage
 operator&(EBufferUsage a, EBufferUsage b) {
-	return static_cast<EBufferUsage>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EBufferUsage>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 enum class EIndexType {
@@ -39,7 +39,7 @@ enum class EIndexType {
 	UINT32
 };
 
-enum class EAccess : uint32_t {
+enum class EAccess : u32 {
 	NONE = 0,
 	INDIRECT_COMMAND_READ = 1,
 	INDEX_READ = 1 << 1,
@@ -62,15 +62,15 @@ enum class EAccess : uint32_t {
 
 inline EAccess
 operator|(EAccess a, EAccess b) {
-	return static_cast<EAccess>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EAccess>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EAccess
 operator&(EAccess a, EAccess b) {
-	return static_cast<EAccess>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EAccess>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
-enum class EBufferCreateFlags : uint32_t {
+enum class EBufferCreateFlags : u32 {
 	SPARSE_BINDING = 1,
 	SPARSE_RESIDENCY = 1 << 1,
 	SPARSE_ALIASED = 1 << 2,
@@ -79,12 +79,12 @@ enum class EBufferCreateFlags : uint32_t {
 
 inline EBufferCreateFlags
 operator|(EBufferCreateFlags a, EBufferCreateFlags b) {
-	return static_cast<EBufferCreateFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EBufferCreateFlags>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EBufferCreateFlags
 operator&(EBufferCreateFlags a, EBufferCreateFlags b) {
-	return static_cast<EBufferCreateFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EBufferCreateFlags>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 enum class ESharingMode {
@@ -94,7 +94,7 @@ enum class ESharingMode {
 
 struct BufferCreateInfo {
 	EBufferCreateFlags flags;
-	uint32_t nSize; // ~0ULL = WHOLE_SIZE
+	u32 nSize; // ~0ULL = WHOLE_SIZE
 	EBufferUsage usage;
 	ESharingMode sharingMode;
 	EBufferType type = EBufferType::UNKNOWN_BUFFER;
@@ -137,7 +137,7 @@ public:
 	* @param srcBuff Source buffer
 	* @param nSize Size of the buffer
 	*/
-	virtual void CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize, uint32_t nOffset = 0) = 0;
+	virtual void CopyBuffer(Ref<GPUBuffer> srcBuff, u32 nSize, u32 nOffset = 0) = 0;
 protected:
 	EBufferType m_bufferType = EBufferType::UNKNOWN_BUFFER;
 	EBufferUsage m_bufferUsage;

@@ -37,14 +37,14 @@ TransientResourcePool::Init(Ref<Device> device) {
 TextureHandle
 TransientResourcePool::AcquireTexture(const TextureDesc& desc) {
     /* Search for a reusable texture */
-    for(uint32_t i = 0; i < this->m_entries.size(); ++i) {
+    for(u32 i = 0; i < this->m_entries.size(); ++i) {
         Entry& entry = this->m_entries[i];
         if(!entry.bImported &&
             entry.desc.format == desc.format &&
             entry.desc.nWidth == desc.nWidth &&
             entry.desc.nHeight == desc.nHeight &&
             entry.desc.samples == desc.samples &&
-            static_cast<uint32_t>(entry.desc.usage) == static_cast<uint32_t>(desc.usage) &&
+            static_cast<u32>(entry.desc.usage) == static_cast<u32>(desc.usage) &&
             entry.nLastFrame != this->m_nFrame
         ) {
             entry.nLastFrame = this->m_nFrame;
@@ -91,7 +91,7 @@ TransientResourcePool::AcquireTexture(const TextureDesc& desc) {
     entry.bImported = false;
     entry.nLastFrame = this->m_nFrame;
 
-    const uint32_t idx = static_cast<uint32_t>(this->m_entries.size());
+    const u32 idx = static_cast<u32>(this->m_entries.size());
     this->m_entries.push_back(std::move(entry));
     return { idx, 0 };
 }
@@ -112,7 +112,7 @@ TransientResourcePool::ImportTexture(Ref<GPUTexture> texture, Ref<ImageView> vie
     entry.bImported = true;
     entry.nLastFrame = this->m_nFrame;
 
-    const uint32_t idx = static_cast<uint32_t>(this->m_entries.size());
+    const u32 idx = static_cast<u32>(this->m_entries.size());
     this->m_entries.push_back(std::move(entry));
     return { idx, 0 };
 }

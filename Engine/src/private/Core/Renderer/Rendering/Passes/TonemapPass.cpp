@@ -14,7 +14,7 @@ TonemapPass::Init(Ref<Device> device) {
 * Initializes the pass
 */
 void 
-TonemapPass::Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nFramesInFlight) {
+TonemapPass::Init(Ref<Device> device, Ref<Swapchain> swapchain, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 
@@ -56,7 +56,7 @@ TonemapPass::SetupNode(RenderGraphBuilder& builder) {
 * Executes the pass
 */
 void 
-TonemapPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex) {
+TonemapPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex) {
 	/* Get the actual view for the input textures */
 	Ref<ImageView> hdrView = graphCtx.GetImageView(this->m_input.hdrInput);
 	Ref<ImageView> emissiveView = graphCtx.GetImageView(this->m_input.emissiveInput);
@@ -89,7 +89,7 @@ TonemapPass::SetInput(TextureHandle hdrInput, TextureHandle emissiveInput) {
 }
 
 void 
-TonemapPass::SetScreenQuad(Ref<GPUBuffer> vertexBuffer, Ref<GPUBuffer> indexBuffer, uint32_t nIndexCount) {
+TonemapPass::SetScreenQuad(Ref<GPUBuffer> vertexBuffer, Ref<GPUBuffer> indexBuffer, u32 nIndexCount) {
 	this->m_vertexBuffer = vertexBuffer;
 	this->m_indexBuffer = indexBuffer;
 	this->m_nIndexCount = nIndexCount;
@@ -114,13 +114,13 @@ TonemapPass::CreateDescriptorSets() {
 
 	/* Sets */
 	this->m_sets.resize(this->m_nFramesInFlight);
-	for (uint32_t i = 0; i < this->m_nFramesInFlight; i++) {
+	for (u32 i = 0; i < this->m_nFramesInFlight; i++) {
 		this->m_sets[i] = this->m_device->CreateDescriptorSet(this->m_pool, this->m_setLayout);
 	}
 }
 
 void 
-TonemapPass::UpdateDescriptorSet(uint32_t nFrameIndex, Ref<ImageView> hdrView, Ref<ImageView> emissiveView) {
+TonemapPass::UpdateDescriptorSet(u32 nFrameIndex, Ref<ImageView> hdrView, Ref<ImageView> emissiveView) {
 	// TODO: Bulk texture write
 	DescriptorImageInfo hdrInfo = { };
 	hdrInfo.imageView = hdrView;

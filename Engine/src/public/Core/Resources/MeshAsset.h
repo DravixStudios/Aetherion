@@ -3,13 +3,13 @@
 #include "Core/Resources/AssetHandle.h"
 
 struct SubMeshAssetHeader {
-	uint32_t nVertexCount;
-	uint32_t nVertexOffset;
-	uint32_t nVertexStride;
-	uint32_t nIndexCount;
-	uint32_t nIndexOffset;
-	uint32_t nIndexStride;
-	uint32_t nTotalByteSize;
+	u32 nVertexCount;
+	u32 nVertexOffset;
+	u32 nVertexStride;
+	u32 nIndexCount;
+	u32 nIndexOffset;
+	u32 nIndexStride;
+	u32 nTotalByteSize;
 	AssetHandle materialHandle;
 	Name displayName;
 };
@@ -20,7 +20,7 @@ struct SubMeshAsset {
 };
 
 struct MeshAssetHeader {
-	uint32_t nSubMeshCount;
+	u32 nSubMeshCount;
 	Name displayName;
 };
 

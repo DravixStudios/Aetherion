@@ -20,7 +20,7 @@ public:
 	void Start();
 	void Update();
 
-	void SetDimensions(uint32_t nWidth, uint32_t nHeight);
+	void SetDimensions(u32 nWidth, u32 nHeight);
 
 	static SceneManager* GetInstance();
 private:

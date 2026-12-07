@@ -20,9 +20,9 @@ enum class EDescriptorType {
 };
 
 struct DescriptorSetLayoutBinding {
-	uint32_t nBinding;
+	u32 nBinding;
 	EDescriptorType descriptorType;
-	uint32_t nDescriptorCount;
+	u32 nDescriptorCount;
 	EShaderStage stageFlags;
 	bool bUpdateAfterBind = false; // For bindless
 };

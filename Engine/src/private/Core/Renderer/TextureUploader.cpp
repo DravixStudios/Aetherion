@@ -11,12 +11,12 @@ TextureUploader::TextureUploader(Ref<Device> device) : m_device(device) { }
 * @param nMaxConcurrentUploads Max concurrent uploads (default = 4)
 */
 void
-TextureUploader::Init(uint32_t nMaxConcurrentUploads) {
+TextureUploader::Init(u32 nMaxConcurrentUploads) {
 	this->m_nMaxConcurrentUploads = nMaxConcurrentUploads;
 
 	/* Use hardware concurrency or specified limit */
-	const uint32_t nNumThreads = std::min(
-		static_cast<uint32_t>(std::thread::hardware_concurrency()),
+	const u32 nNumThreads = std::min(
+		static_cast<u32>(std::thread::hardware_concurrency()),
 		this->m_nMaxConcurrentUploads
 	);
 
@@ -37,7 +37,7 @@ TextureUploader::Init(uint32_t nMaxConcurrentUploads) {
 std::future<GPUTexture::Ptr>
 TextureUploader::QueueUpload(
 	const TextureCreateInfo& createInfo, 
-	Vector<uint8_t> pixelData, 
+	Vector<u8> pixelData, 
 	const String& debugName
 ) {
 	/* Submit upload task to thread pool */
@@ -64,7 +64,7 @@ TextureUploader::QueueUpload(
 GPUTexture::Ptr
 TextureUploader::UploadTextureTask(
 	const TextureCreateInfo& createInfo,
-	Vector<uint8_t> pixelData,
+	Vector<u8> pixelData,
 	const String& debugName
 ) {
 	struct ThreadLocalContext {
@@ -85,7 +85,7 @@ TextureUploader::UploadTextureTask(
 
 	try {
 		/* Create staging buffer */
-		const uint32_t nBufferSize = pixelData.size();
+		const u32 nBufferSize = pixelData.size();
 
 		BufferCreateInfo bufferInfo = { };
 		bufferInfo.pcData = pixelData.data();

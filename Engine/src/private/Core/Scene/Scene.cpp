@@ -92,13 +92,13 @@ Scene::UpdateHierarchy(Ref<Hierarchy::HierarchyNode> node) {
 const SceneAsset 
 Scene::SerializeScene() {
 	/* Get GameObject count */
-	const uint32_t nObjectCount = this->m_gameObjects.size();
+	const u32 nObjectCount = this->m_gameObjects.size();
 	std::vector<GameObjectAsset> assets(nObjectCount);
 
 	SceneAsset sceneAsset = { };
 
 	/* Serialize GameObjects */
-	uint32_t objectIt = 0;
+	u32 objectIt = 0;
 	for (auto& [name, pObj] : this->m_gameObjects) {
 
 		/* Create a GameObjectAsset */
@@ -142,9 +142,9 @@ Scene::SerializeScene() {
 */
 void 
 Scene::SetupFromAsset(const SceneAsset& sceneAsset) {
-	const uint32_t nObjectCount = sceneAsset.header.nObjectCount;
+	const u32 nObjectCount = sceneAsset.header.nObjectCount;
 	
-	for (uint32_t i = 0; i < nObjectCount; i++) {
+	for (u32 i = 0; i < nObjectCount; i++) {
 		const GameObjectAsset& objAsset = sceneAsset.objects[i];
 		
 		GameObject* pObj = new GameObject(String(objAsset.header.displayName));

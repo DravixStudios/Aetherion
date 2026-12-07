@@ -20,7 +20,7 @@ CullingPass::Init(Ref<Device> device) {
 * @param nFramesInFlight Frames in flight count
 */
 void
-CullingPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+CullingPass::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 	
@@ -50,13 +50,13 @@ void
 CullingPass::Execute(
 	Ref<GraphicsContext> context,
 	RenderGraphContext& graphCtx,
-	uint32_t nFrameIndex
+	u32 nFrameIndex
 ) {
 	this->m_frustumBuffer->Reset(nFrameIndex);
 
 	Ref<DescriptorSet> cullingSet = this->m_cullingSets[nFrameIndex];
 
-	context->FillBuffer(this->m_countBuffer, 0, 64 * sizeof(uint32_t), 0);
+	context->FillBuffer(this->m_countBuffer, 0, 64 * sizeof(u32), 0);
 	context->BufferMemoryBarrier(this->m_countBuffer, EAccess::TRANSFER_WRITE, EAccess::SHADER_WRITE);
 
 	if (this->m_nTotalBatches == 0) {
@@ -66,7 +66,7 @@ CullingPass::Execute(
 	context->BindPipeline(this->m_computePipeline);
 	context->BindDescriptorSets(0, { this->m_cullingSets[nFrameIndex]});
 	
-	const uint32_t nGroups = (this->m_nTotalBatches + 255) / 256;
+	const u32 nGroups = (this->m_nTotalBatches + 255) / 256;
 
 	const GPUMath::Mat4 viewProj = this->m_viewProj;
 	Vector4 frustumPlanes[6];
@@ -78,18 +78,18 @@ CullingPass::Execute(
 	memcpy(frustumData.frustumPlanes, frustumPlanes, sizeof(frustumPlanes));
 
 	/* Allocate frustum data on the ring buffer */
-	uint32_t nFrustumDataOffset = 0;
+	u32 nFrustumDataOffset = 0;
 	void* pFrustumData = this->m_frustumBuffer->Allocate(sizeof(frustumData), nFrustumDataOffset);
 	memcpy(pFrustumData, &frustumData, sizeof(frustumData));
 
 	/* Push constants */
 	struct {
-		uint32_t nTotalBatches;
-		uint32_t nWvpAlignment;
-		uint32_t nMaterialAlignment;
-		uint32_t nFrustumOffset;
-		uint32_t nFrustumAlignment;
-		uint32_t nMaxDrawsPerBlock;
+		u32 nTotalBatches;
+		u32 nWvpAlignment;
+		u32 nMaterialAlignment;
+		u32 nFrustumOffset;
+		u32 nFrustumAlignment;
+		u32 nMaxDrawsPerBlock;
 	} pushData;
 
 	pushData.nTotalBatches = this->m_nTotalBatches;
@@ -121,7 +121,7 @@ CullingPass::CreatePipeline() {
 	PushConstantRange pushRange = { };
 	pushRange.stage = EShaderStage::COMPUTE;
 	pushRange.nOffset = 0;
-	pushRange.nSize = 6 * sizeof(uint32_t);
+	pushRange.nSize = 6 * sizeof(u32);
 
 	ComputePipelineCreateInfo pipelineInfo = { };
 	pipelineInfo.shader = computeShader;
@@ -137,15 +137,15 @@ CullingPass::CreatePipeline() {
 */
 void 
 CullingPass::CreateResources() {
-	static constexpr uint32_t MAX_OBJECT = 131072; // Max objects (2^17)
-	static constexpr uint32_t MAX_MATERIALS = 131072; // Max objects (2^17)
-	static constexpr uint32_t MAX_BATCHES = 131072; // Max objects (2^17)
-	static constexpr uint32_t MAX_DRAWS = 131072; // Max objects (2^17)
+	static constexpr u32 MAX_OBJECT = 131072; // Max objects (2^17)
+	static constexpr u32 MAX_MATERIALS = 131072; // Max objects (2^17)
+	static constexpr u32 MAX_BATCHES = 131072; // Max objects (2^17)
+	static constexpr u32 MAX_DRAWS = 131072; // Max objects (2^17)
 
 	/* 
 		ObjectInstanceData ring buffer 
 		
-		Alignment: 8 (2 uint32_t)
+		Alignment: 8 (2 u32)
 	*/
 	RingBufferCreateInfo instanceInfo = { };
 	instanceInfo.nAlignment = 8;
@@ -194,15 +194,15 @@ CullingPass::CreateResources() {
 	/* Draw count buffer (4 bytes, max 64 blocks) */
 	BufferCreateInfo countInfo = { };
 	countInfo.sharingMode = ESharingMode::EXCLUSIVE;
-	countInfo.nSize = sizeof(uint32_t) * 64;
+	countInfo.nSize = sizeof(u32) * 64;
 	countInfo.usage = EBufferUsage::STORAGE_BUFFER | EBufferUsage::TRANSFER_DST | EBufferUsage::INDIRECT_BUFFER;
 	countInfo.type = EBufferType::STORAGE_BUFFER;
 
 	this->m_countBuffer = this->m_device->CreateBuffer(countInfo);
 
 	/* Frustum data ring buffer */
-	const uint32_t nFrustumDataSize = sizeof(FrustumData);
-	const uint32_t nAlignedFrustumSize = NextPowerOf2(nFrustumDataSize);
+	const u32 nFrustumDataSize = sizeof(FrustumData);
+	const u32 nAlignedFrustumSize = NextPowerOf2(nFrustumDataSize);
 
 	RingBufferCreateInfo frustumInfo = { };
 	frustumInfo.nAlignment = nAlignedFrustumSize;
@@ -296,14 +296,14 @@ CullingPass::CreateDescriptors() {
 	/* Allocate descriptor sets */
 	this->m_cullingSets.resize(this->m_nFramesInFlight);
 
-	for (uint32_t i = 0; i < this->m_nFramesInFlight; i++) {
+	for (u32 i = 0; i < this->m_nFramesInFlight; i++) {
 		this->m_cullingSets[i] = this->m_device->CreateDescriptorSet(this->m_pool, this->m_setLayout);
 	}
 
 	/* Writes descriptor sets */
 	Vector<DescriptorBufferInfo> bufferInfos(7);
 	
-	std::array<uint32_t, 7> frameSizes = {
+	std::array<u32, 7> frameSizes = {
 		this->m_instanceBuffer->GetPerFrameSize(), // 0
 		this->m_materialBuffer->GetPerFrameSize(), // 1
 		this->m_batchBuffer->GetPerFrameSize(), // 2
@@ -336,7 +336,7 @@ CullingPass::CreateDescriptors() {
 	/* Binding 4: Draw count */
 	bufferInfos[4].buffer = this->m_countBuffer;
 	bufferInfos[4].nOffset = 0;
-	bufferInfos[4].nRange = 64 * sizeof(uint32_t);
+	bufferInfos[4].nRange = 64 * sizeof(u32);
 
 	/* Binding 5: WVP Buffer */
 	bufferInfos[5].buffer = this->m_wvpBuffer->GetBuffer();
@@ -348,10 +348,10 @@ CullingPass::CreateDescriptors() {
 	bufferInfos[6].nOffset = 0;
 	bufferInfos[6].nRange = this->m_frustumBuffer->GetPerFrameSize();
 
-	for (uint32_t i = 0; i < this->m_nFramesInFlight; i++) {
+	for (u32 i = 0; i < this->m_nFramesInFlight; i++) {
 		Ref<DescriptorSet> set = this->m_cullingSets[i];
 		
-		for (uint32_t j = 0; j < 7; j++) {
+		for (u32 j = 0; j < 7; j++) {
 			DescriptorBufferInfo& bufferInfo = bufferInfos[j];
 			bufferInfo.nOffset = frameSizes[j] * i;
 			set->WriteBuffer(j, 0, bufferInfo);
@@ -411,7 +411,7 @@ CullingPass::ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 planes[
 	);
 
 	/* Normalize planes */
-	for (uint32_t i = 0; i < 6; i++) {
+	for (u32 i = 0; i < 6; i++) {
 		const float length = Vector3::Length(Vector3(planes[i].x, planes[i].y, planes[i].z));
 		planes[i] /= length;
 	}

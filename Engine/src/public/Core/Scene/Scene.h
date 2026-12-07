@@ -18,7 +18,7 @@ struct Hierarchy {
 	using OnNodeDeleted = std::function<void(GameObject*)>;
 
 	struct HierarchyNode {
-		uint32_t id = UINT32_MAX;
+		u32 id = UINT32_MAX;
 
 		Name name;
 		WeakRef<HierarchyNode> parent;
@@ -45,11 +45,11 @@ struct Hierarchy {
 	};
 
 	Ref<HierarchyNode> root;
-	Map<uint32_t, Ref<HierarchyNode>> nodeIndices; /* ID -> Node */
-	Map<Name, Vector<uint32_t>> nameIndices; /* Name -> Node IDs */
+	Map<u32, Ref<HierarchyNode>> nodeIndices; /* ID -> Node */
+	Map<Name, Vector<u32>> nameIndices; /* Name -> Node IDs */
 	OnNodeDeleted nodeDeletedCb = nullptr;
 
-	uint32_t nCurrentId = 0;
+	u32 nCurrentId = 0;
 
 	void
 	SetOnNodeDeleted(OnNodeDeleted callback) { 
@@ -62,7 +62,7 @@ struct Hierarchy {
 	* 
 	* @returns Generated ID
 	*/
-	uint32_t 
+	u32 
 	GenerateID() {
 		return this->nCurrentId++;
 	}
@@ -92,7 +92,7 @@ struct Hierarchy {
 		node->parent = parent.Get();
 		node->pObj = pObj;
 
-		Vector<uint32_t>& indices = this->nameIndices[name];
+		Vector<u32>& indices = this->nameIndices[name];
 		indices.push_back(node->id);
 
 		if (parent) {

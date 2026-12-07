@@ -16,13 +16,13 @@ public:
 	};
 
 	struct SkyboxPushConstant {
-		uint32_t nSampleCount;
+		u32 nSampleCount;
 	};
 
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
 	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex = 0) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex = 0) override;
 
 	void SetInput(const Input& input) { this->m_input = input; }
 
@@ -31,7 +31,7 @@ public:
 		Ref<DescriptorSetLayout> skyboxSetLayout,
 		Ref<GPUBuffer> vertexBuffer, 
 		Ref<GPUBuffer> indexBuffer,
-		uint32_t nIndexCount
+		u32 nIndexCount
 	);
 
 	Ref<PipelineLayout> GetPipelineLayout() const { return this->m_pipelineLayout; }
@@ -51,7 +51,7 @@ private:
 
 	Ref<RenderPass> m_compatRenderPass;
 
-	uint32_t m_nIndexCount = 0;
+	u32 m_nIndexCount = 0;
 
 	Ref<DescriptorSet> m_skyboxSet;
 	Ref<DescriptorSetLayout> m_skyboxSetLayout;
@@ -69,7 +69,7 @@ private:
 	GPUMath::Mat4 m_proj;
 	Vector3 m_cameraPosition;
 
-	uint32_t m_nFramesInFlight;
+	u32 m_nFramesInFlight;
 
 	ESampleCount m_sampleCount = ESampleCount::SAMPLE_1;
 

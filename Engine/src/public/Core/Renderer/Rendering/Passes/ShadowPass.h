@@ -6,8 +6,8 @@
 
 #include <array>
 
-static constexpr uint32_t CSM_CASCADE_COUNT = 4;
-static constexpr uint32_t CSM_SHADOW_MAP_SIZE = 2048;
+static constexpr u32 CSM_CASCADE_COUNT = 4;
+static constexpr u32 CSM_SHADOW_MAP_SIZE = 2048;
 
 class ShadowPass : public BasePass {
 public:
@@ -17,12 +17,12 @@ public:
 	};
 
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
 
-	void Resize(uint32_t nWidth, uint32_t nHeight);
+	void Resize(u32 nWidth, u32 nHeight);
 	void SetupNode(RenderGraphBuilder& builder) override;
 
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIdx = 0) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIdx = 0) override;
 
 	void SetSunDirection(const Vector3& dir) { this->m_sunDirection = dir; }
 
@@ -49,7 +49,7 @@ public:
 		Ref<DescriptorSet> sceneSet,
 		Ref<DescriptorSetLayout> sceneSetLayout,
 		const Vector<MegaBuffer::Block>& blocks,
-		uint32_t nBlockCount
+		u32 nBlockCount
 	);
 
 	Ref<GPUTexture> GetShadowTexture() const { return this->m_shadowArray; }
@@ -65,8 +65,8 @@ private:
 	void CreateCullingResources();
 	void CreatePipeline();
 	void CalculateCascadeSplits();
-	void CalculateCascadeViewProj(uint32_t nCascadeIdx, float nearSplit, float farSplit);
-	void DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascadeIdx, uint32_t nFrameIdx);
+	void CalculateCascadeViewProj(u32 nCascadeIdx, float nearSplit, float farSplit);
+	void DispatchShadowCulling(Ref<GraphicsContext> context, u32 nCascadeIdx, u32 nFrameIdx);
 
 	void ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 frustumPlanes[6]);
 
@@ -107,11 +107,11 @@ private:
 	Ref<DescriptorSetLayout> m_sceneSetLayout;
 	
 	Vector<MegaBuffer::Block> m_blocks;
-	uint32_t m_nBlockCount = 0;
+	u32 m_nBlockCount = 0;
 
 	/* Cascade buffer */
 	Ref<GPURingBuffer> m_cascadeBuff;
 
-	uint32_t m_nFramesInFlight = 0;
+	u32 m_nFramesInFlight = 0;
 	bool m_bResourcesCreated = false;
 };

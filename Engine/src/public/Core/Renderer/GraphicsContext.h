@@ -36,8 +36,8 @@ public:
 	* @param dynamicOffsets Dynamic offsets (optional)
 	*/
 	virtual void BindDescriptorSets(
-		uint32_t nFirstSet, 
-		const Vector<Ref<DescriptorSet>>& sets, const Vector<uint32_t>& dynamicOffsets = {}) = 0;
+		u32 nFirstSet, 
+		const Vector<Ref<DescriptorSet>>& sets, const Vector<u32>& dynamicOffsets = {}) = 0;
 
 	/**
 	* Binds vertex buffers
@@ -64,10 +64,10 @@ public:
 	* @param nFirstInstance First instance (default = 0)
 	*/
 	virtual void Draw(
-		uint32_t nVertexCount, 
-		uint32_t nInstanceCount = 1,
-		uint32_t nFirstVertex = 0, 
-		uint32_t nFirstInstance = 0) = 0;
+		u32 nVertexCount, 
+		u32 nInstanceCount = 1,
+		u32 nFirstVertex = 0, 
+		u32 nFirstInstance = 0) = 0;
 
 	/**
 	* Performs a indexed draw call
@@ -79,11 +79,11 @@ public:
 	* @param nFirstInstance First instance (default = 0)
 	*/
 	virtual void DrawIndexed(
-		uint32_t nIndexCount,
-		uint32_t nInstanceCount = 1, 
-		uint32_t nFirstIndex = 0, 
-		uint32_t nVertexOffset = 0, 
-		uint32_t nFirstInstance = 0) = 0;
+		u32 nIndexCount,
+		u32 nInstanceCount = 1, 
+		u32 nFirstIndex = 0, 
+		u32 nVertexOffset = 0, 
+		u32 nFirstInstance = 0) = 0;
 
 	/**
 	* Performs an indirect indexed draw call
@@ -97,11 +97,11 @@ public:
 	*/
 	virtual void DrawIndexedIndirect(
 		Ref<GPUBuffer> buffer,
-		uint32_t nOffset,
+		u32 nOffset,
 		Ref<GPUBuffer> countBuffer,
-		uint32_t nCountBufferOffset,
-		uint32_t nMaxDrawCount,
-		uint32_t nStride) = 0;
+		u32 nCountBufferOffset,
+		u32 nMaxDrawCount,
+		u32 nStride) = 0;
 
 	/**
 	* Push constants to pipeline layout
@@ -115,8 +115,8 @@ public:
 	virtual void PushConstants(
 		Ref<PipelineLayout> layout, 
 		EShaderStage stages, 
-		uint32_t nOffset, 
-		uint32_t nSize, 
+		u32 nOffset, 
+		u32 nSize, 
 		const void* pcData) = 0;
 
 	/**
@@ -158,7 +158,7 @@ public:
 	* @param nSize Size of the fill
 	* @param nData Fill data 
 	*/
-	virtual void FillBuffer(Ref<GPUBuffer> buffer, uint32_t nOffset, uint32_t nSize, uint32_t nData) = 0;
+	virtual void FillBuffer(Ref<GPUBuffer> buffer, u32 nOffset, u32 nSize, u32 nData) = 0;
 
 	/**
 	* Dispatches compute work items
@@ -167,7 +167,7 @@ public:
 	* @param y Y dimension
 	* @param z Z dimension
 	*/
-	virtual void Dispatch(uint32_t x, uint32_t y, uint32_t z) = 0;
+	virtual void Dispatch(u32 x, u32 y, u32 z) = 0;
 
 	/**
 	* Buffer memory barrier
@@ -205,9 +205,9 @@ public:
 		Ref<GPUTexture> image,
 		EImageLayout oldLayout,
 		EImageLayout newLayout,
-		uint32_t nLayerCount,
-		uint32_t nBaseMipLevel,
-		uint32_t nBaseArrayLayer = 0
+		u32 nLayerCount,
+		u32 nBaseMipLevel,
+		u32 nBaseArrayLayer = 0
 	) = 0;
 
 	/**

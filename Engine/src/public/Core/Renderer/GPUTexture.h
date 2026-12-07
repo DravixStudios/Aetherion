@@ -19,7 +19,7 @@ enum class ETextureDimensions {
 	TYPE_3D
 };
 
-enum class ETextureFlags : uint32_t {
+enum class ETextureFlags : u32 {
 	SPARSE_BINDING = 1,
 	SPARSE_RESIDENCY = 1 << 1,
 	SPARSE_ALIASED = 1 << 2,
@@ -29,15 +29,15 @@ enum class ETextureFlags : uint32_t {
 
 inline ETextureFlags 
 operator|(ETextureFlags a, ETextureFlags b) {
-	return static_cast<ETextureFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<ETextureFlags>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline ETextureFlags
 operator&(ETextureFlags a, ETextureFlags b) {
-	return static_cast<ETextureFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<ETextureFlags>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
-enum class ESampleCount : uint32_t {
+enum class ESampleCount : u32 {
 	SAMPLE_1 = 1,
 	SAMPLE_2 = 2,
 	SAMPLE_4 = 4,
@@ -52,7 +52,7 @@ enum class ETextureTiling {
 	LINEAR
 };
 
-enum class ETextureUsage : uint32_t {
+enum class ETextureUsage : u32 {
 	TRANSFER_SRC = 1,
 	TRANSFER_DST = 1 << 2,
 	SAMPLED = 1 << 3,
@@ -65,12 +65,12 @@ enum class ETextureUsage : uint32_t {
 
 inline ETextureUsage
 operator|(ETextureUsage a, ETextureUsage b) {
-	return static_cast<ETextureUsage>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<ETextureUsage>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline ETextureUsage
 operator&(ETextureUsage a, ETextureUsage b) {
-	return static_cast<ETextureUsage>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<ETextureUsage>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 enum class ETextureLayout {
@@ -92,14 +92,14 @@ struct TextureCreateInfo {
 	ETextureDimensions imageType;
 	GPUFormat format;
 	Extent3D extent;
-	uint32_t nMipLevels = 1;
-	uint32_t nArrayLayers = 1;
+	u32 nMipLevels = 1;
+	u32 nArrayLayers = 1;
 	ESampleCount samples = ESampleCount::SAMPLE_1;
 	ETextureTiling tiling = ETextureTiling::OPTIMAL;
 	ETextureUsage usage = ETextureUsage::COLOR_ATTACHMENT;
 	ESharingMode sharingMode = ESharingMode::EXCLUSIVE;
-	uint32_t nQueueFamilyIndexCount = 0;
-	const uint32_t* pQueueFamilyIndices = nullptr;
+	u32 nQueueFamilyIndexCount = 0;
+	const u32* pQueueFamilyIndices = nullptr;
 	ETextureLayout initialLayout = ETextureLayout::UNDEFINED;
 };
 
@@ -118,7 +118,7 @@ public:
 	*/
 	virtual void Create(const TextureCreateInfo& createInfo, const String& debugName = "GPUTexture") = 0;
 
-	virtual uint32_t GetSize() const = 0;
+	virtual u32 GetSize() const = 0;
 
 	virtual void Reset() = 0;
 

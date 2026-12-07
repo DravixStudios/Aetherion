@@ -33,7 +33,7 @@ LightingPass::Init(Ref<Device> device) {
 }
 
 void 
-LightingPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+LightingPass::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 }
@@ -69,7 +69,7 @@ LightingPass::SetupNode(RenderGraphBuilder& builder) {
 * @param graphCtx Render graph context
 */
 void
-LightingPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex) {
+LightingPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex) {
 	context->BindPipeline(this->m_pipeline);
 
 	const Viewport vp { 0.f, 0.f, static_cast<float>(this->m_nWidth), static_cast<float>(this->m_nHeight), 0.f, 1.f };
@@ -82,8 +82,8 @@ LightingPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx
 	pushData.cameraPosition = Vector4(this->m_cameraPosition, 1.f);
 	pushData.sunDirection = this->m_sunDirection;
 	pushData.sunIntensity = this->m_sunIntensity;
-	pushData.debugView = (static_cast<uint16_t>(this->m_debugViewType) << 16) | (this->m_debugView & 0xFFFF);
-	pushData.sampleCount = static_cast<uint32_t>(this->m_sampleCount);
+	pushData.debugView = (static_cast<u16>(this->m_debugViewType) << 16) | (this->m_debugView & 0xFFFF);
+	pushData.sampleCount = static_cast<u32>(this->m_sampleCount);
 
 	context->PushConstants(
 		this->m_pipelineLayout, 
@@ -138,7 +138,7 @@ LightingPass::SetLightData(
 	Ref<GPUBuffer> indexBuffer,
 	Ref<Sampler> cubeSampler,
 	Ref<Sampler> linearSampler,
-	uint32_t nIndexCount
+	u32 nIndexCount
 ) {
 	this->m_irradiance = irradiance;
 	this->m_prefilter = prefilter;
@@ -354,7 +354,7 @@ LightingPass::CreatePipeline() {
 	};
 
 	/* Multisampling */
-	pipelineInfo.multisampleState.nSampleCount = static_cast<uint32_t>(this->m_sampleCount);
+	pipelineInfo.multisampleState.nSampleCount = static_cast<u32>(this->m_sampleCount);
 
 	/* Rasterization */
 	pipelineInfo.rasterizationState.cullMode = ECullMode::BACK;

@@ -9,14 +9,14 @@
 struct TextureData {
 	String name;
 	Vector<Byte> data;
-	uint32_t nWidth = 0;
-	uint32_t nHeight = 0;
+	u32 nWidth = 0;
+	u32 nHeight = 0;
 	bool bCompressed = false;
 };
 
 struct SubMeshData {
 	Vector<Vertex> vertices;
-	Vector<uint32_t> indices;
+	Vector<u32> indices;
 
 	/**
 	* Check if SubMes material data has specified flag
@@ -49,6 +49,6 @@ struct SubMeshData {
 
 struct MeshData {
 	String name;
-	Map<uint32_t, SubMeshData> subMeshes;
+	Map<u32, SubMeshData> subMeshes;
 	bool bLoaded = false;
 };

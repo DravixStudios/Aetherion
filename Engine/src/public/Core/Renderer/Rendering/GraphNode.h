@@ -24,12 +24,12 @@ struct GraphNode {
 	Ref<RenderPass> renderPass;
 	Ref<Framebuffer> framebuffer;
 
-	uint32_t nWidth = 0;
-	uint32_t nHeight = 0;
+	u32 nWidth = 0;
+	u32 nHeight = 0;
 
 	bool bIsComputeOnly = false;
 
 	std::function<void(Ref<GraphicsContext>, RenderGraphContext&)> execute;
 
-	Vector<uint32_t> dependsOn; // Indices of the nodes that depends on
+	Vector<u32> dependsOn; // Indices of the nodes that depends on
 };
