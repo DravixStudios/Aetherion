@@ -10,272 +10,273 @@
 #include <Math/GPU/Mat4_Scalar.h>
 #endif
 
-inline Mat4
-operator*(float s, const Mat4& m) {
-	return m * s;
-}
-
-inline Mat4 
-MakeMat4(const float* m) {
-	return Mat4(
-		m[0], m[1], m[2], m[3],
-		m[4], m[5], m[6], m[7],
-		m[8], m[9], m[10], m[11],
-		m[12], m[13], m[14], m[15]
-	);
-}
-
-inline void 
-StoreMat4(const Mat4& m, float* pOut) {
-	m.Store(pOut);
-}
-
-inline Mat4
-Transpose(const Mat4& m) {
-	float a[16];
-	float r[16];
-
-	StoreMat4(m, a);
-
-	for (int i = 0; i < 4; ++i) {
-		for (int j = 0; j < 4; ++j) {
-			r[i * 4 + j] = a[j * 4 + i];
-		}
+namespace GPUMath {
+	inline Mat4
+		operator*(float s, const Mat4& m) {
+		return m * s;
 	}
 
-	return MakeMat4(r);
-}
-
-/**
-* Inverse 4x4
-* 
-* @returns false if the matrix is singular
-*/
-inline bool
-Inverse(const Mat4& m, Mat4& out) {
-	float a[4][8] = {};
-
-	float values[16];
-	StoreMat4(m, values);
-
-	for (int i = 0; i < 4; ++i) {
-		for (int j = 0; j < 4; ++j) {
-			a[i][j] = values[i * 4 + j];
-		}
-		a[i][i + 4] = 1.f;
+	inline Mat4
+		MakeMat4(const float* m) {
+		return Mat4(
+			m[0], m[1], m[2], m[3],
+			m[4], m[5], m[6], m[7],
+			m[8], m[9], m[10], m[11],
+			m[12], m[13], m[14], m[15]
+		);
 	}
 
-	for (int i = 0; i < 4; ++i) {
-		int pivot = i;
+	inline void
+		StoreMat4(const Mat4& m, float* pOut) {
+		m.Store(pOut);
+	}
 
-		for (int j = i + 1; j < 4; ++j) {
-			if (std::fabs(a[j][i]) > std::fabs(a[pivot][i])) {
-				pivot = j;
+	inline Mat4
+		Transpose(const Mat4& m) {
+		float a[16];
+		float r[16];
+
+		StoreMat4(m, a);
+
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				r[i * 4 + j] = a[j * 4 + i];
 			}
 		}
 
-		if (std::fabs(a[pivot][i]) < 1e-8f) {
-			return false;
+		return MakeMat4(r);
+	}
+
+	/**
+	* Inverse 4x4
+	*
+	* @returns false if the matrix is singular
+	*/
+	inline bool
+		Inverse(const Mat4& m, Mat4& out) {
+		float a[4][8] = {};
+
+		float values[16];
+		StoreMat4(m, values);
+
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				a[i][j] = values[i * 4 + j];
+			}
+			a[i][i + 4] = 1.f;
 		}
 
-		if (pivot != i) {
+		for (int i = 0; i < 4; ++i) {
+			int pivot = i;
+
+			for (int j = i + 1; j < 4; ++j) {
+				if (std::fabs(a[j][i]) > std::fabs(a[pivot][i])) {
+					pivot = j;
+				}
+			}
+
+			if (std::fabs(a[pivot][i]) < 1e-8f) {
+				return false;
+			}
+
+			if (pivot != i) {
+				for (int j = 0; j < 8; ++j) {
+					const float temp = a[i][j];
+					a[i][j] = a[pivot][j];
+					a[pivot][j] = temp;
+				}
+			}
+
+			const float divisor = a[i][i];
 			for (int j = 0; j < 8; ++j) {
-				const float temp = a[i][j];
-				a[i][j] = a[pivot][j];
-				a[pivot][j] = temp;
+				a[i][j] /= divisor;
+			}
+
+			for (int j = 0; j < 4; ++j) {
+				if (j == i)
+					continue;
+
+				const float factor = a[j][i];
+				for (int k = 0; k < 8; ++k) {
+					a[j][k] -= factor * a[i][k];
+				}
 			}
 		}
 
-		const float divisor = a[i][i];
-		for (int j = 0; j < 8; ++j) {
-			a[i][j] /= divisor;
-		}
-
-		for (int j = 0; j < 4; ++j) {
-			if (j == i)
-				continue;
-
-			const float factor = a[j][i];
-			for (int k = 0; k < 8; ++k) {
-				a[j][k] -= factor * a[i][k];
-			}
-		}
-	}
-
-	float result[16];
-	for (int i = 0; i < 4; ++i) {
-		for (int j = 0; j < 4; ++j) {
-			result[i * 4 + j] = a[i][j + 4];
-		}
-	}
-
-	out = MakeMat4(result);
-	return true;
-}
-
-/**
-* Affine inverse
-* 
-* Assumes last row = [0, 0, 0, 1]
-*/
-inline bool 
-AffineInverse(const Mat4& m, Mat4& out) {
-	float v[16];
-	StoreMat4(m, v);
-
-	float a[3][6] = {};
-
-	for (int i = 0; i < 3; ++i) {
-		for (int j = 0; j < 3; ++j) {
-			a[i][j] = v[i * 4 + j];
-		}
-
-		a[i][i + 3] = 1.f;
-	}
-
-	for (int i = 0; i < 3; ++i) {
-		int pivot = i;
-
-		for (int j = i + 1; j < 3; ++j) {
-			if (std::fabs(a[j][i]) > std::fabs(a[pivot][i])) {
-				pivot = j;
+		float result[16];
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				result[i * 4 + j] = a[i][j + 4];
 			}
 		}
 
-		if (std::fabs(a[pivot][i]) < 1e-8f) {
-			return false;
+		out = MakeMat4(result);
+		return true;
+	}
+
+	/**
+	* Affine inverse
+	*
+	* Assumes last row = [0, 0, 0, 1]
+	*/
+	inline bool
+		AffineInverse(const Mat4& m, Mat4& out) {
+		float v[16];
+		StoreMat4(m, v);
+
+		float a[3][6] = {};
+
+		for (int i = 0; i < 3; ++i) {
+			for (int j = 0; j < 3; ++j) {
+				a[i][j] = v[i * 4 + j];
+			}
+
+			a[i][i + 3] = 1.f;
 		}
 
-		if (pivot != i) {
+		for (int i = 0; i < 3; ++i) {
+			int pivot = i;
+
+			for (int j = i + 1; j < 3; ++j) {
+				if (std::fabs(a[j][i]) > std::fabs(a[pivot][i])) {
+					pivot = j;
+				}
+			}
+
+			if (std::fabs(a[pivot][i]) < 1e-8f) {
+				return false;
+			}
+
+			if (pivot != i) {
+				for (int j = 0; j < 6; ++j) {
+					const float temp = a[i][j];
+					a[i][j] = a[pivot][j];
+					a[pivot][j] = temp;
+				}
+			}
+
+			const float divisor = a[i][i];
+
 			for (int j = 0; j < 6; ++j) {
-				const float temp = a[i][j];
-				a[i][j] = a[pivot][j];
-				a[pivot][j] = temp;
+				a[i][j] /= divisor;
+			}
+
+			for (int j = 0; j < 3; ++j) {
+				if (j == i)
+					continue;
+
+				const float factor = a[j][i];
+
+				for (int k = 0; k < 6; ++k) {
+					a[j][k] -= factor * a[i][k];
+				}
 			}
 		}
 
-		const float divisor = a[i][i];
+		float r[16] = {};
 
-		for (int j = 0; j < 6; ++j) {
-			a[i][j] /= divisor;
-		}
-
-		for (int j = 0; j < 3; ++j) {
-			if (j == i)
-				continue;
-
-			const float factor = a[j][i];
-
-			for (int k = 0; k < 6; ++k) {
-				a[j][k] -= factor * a[i][k];
+		for (int i = 0; i < 3; ++i) {
+			for (int j = 0; j < 3; ++j) {
+				r[i * 4 + j] = a[i][j + 3];
 			}
 		}
-	}
 
-	float r[16] = {};
+		// Inverse translation = -R^-1 * T
 
-	for (int i = 0; i < 3; ++i) {
-		for (int j = 0; j < 3; ++j) {
-			r[i * 4 + j] = a[i][j + 3];
+		for (int i = 0; i < 3; ++i) {
+			r[i * 4 + 3] =
+				-(r[i * 4 + 0] * v[3] +
+					r[i * 4 + 1] * v[7] +
+					r[i * 4 + 2] * v[11]);
 		}
+
+		r[15] = 1.f;
+
+		out = MakeMat4(r);
+		return true;
 	}
 
-	// Inverse translation = -R^-1 * T
+	/**
+	* Left handed perspective FOV
+	*/
+	inline Mat4
+		PerspectiveFovLH(float fovY, float aspect, float nearZ, float farZ) {
+		const float yScale = 1.f / std::tan(fovY * .5f);
+		const float xScale = yScale / aspect;
 
-	for (int i = 0; i < 3; ++i) {
-		r[i * 4 + 3] =
-			-(r[i * 4 + 0] * v[3] +
-				r[i * 4 + 1] * v[7] +
-				r[i * 4 + 2] * v[11]);
+		const float range = farZ / (farZ - nearZ);
+
+		return Mat4(
+			xScale, 0.f, 0.f, 0.f,
+			0.f, yScale, 0.f, 0.f,
+			0.f, 0.f, range, -nearZ * range,
+			0.f, 0.f, 1.f, 0.f
+		);
 	}
 
-	r[15] = 1.f;
+	/**
+	* Right handed perspective FOV
+	*/
+	inline Mat4
+		PerspectiveFovRH(float fovY, float aspect, float nearZ, float farZ) {
+		const float yScale = 1.f / std::tan(fovY * .5f);
+		const float xScale = yScale / aspect;
 
-	out = MakeMat4(r);
-	return true;
-}
+		const float range = farZ / (nearZ - farZ);
 
-/**
-* Left handed perspective FOV
-*/
-inline Mat4
-PerspectiveFovLH(float fovY, float aspect, float nearZ, float farZ) {
-	const float yScale = 1.f / std::tan(fovY * .5f);
-	const float xScale = yScale / aspect;
+		return Mat4(
+			xScale, 0.f, 0.f, 0.f,
+			0.f, yScale, 0.f, 0.f,
+			0.f, 0.f, range, nearZ * range,
+			0.f, 0.f, -1.f, 0.f
+		);
+	}
 
-	const float range = farZ / (farZ - nearZ);
+	/**
+	* Left handed perspective Width / Height
+	*/
+	inline Mat4
+		PerspectiveLH(float width, float height, float nearZ, float farZ) {
+		const float xScale = 2.f * nearZ / width;
+		const float yScale = 2.f * nearZ / height;
 
-	return Mat4(
-		xScale, 0.f, 0.f, 0.f,
-		0.f, yScale, 0.f, 0.f,
-		0.f, 0.f, range, -nearZ * range,
-		0.f, 0.f, 1.f, 0.f
-	);
-}
+		const float range = farZ / (farZ - nearZ);
 
-/**
-* Right handed perspective FOV
-*/
-inline Mat4
-PerspectiveFovRH(float fovY, float aspect, float nearZ, float farZ) {
-	const float yScale = 1.f / std::tan(fovY * .5f);
-	const float xScale = yScale / aspect;
+		return Mat4(
+			xScale, 0.f, 0.f, 0.f,
+			0.f, yScale, 0.f, 0.f,
+			0.f, 0.f, range, -nearZ * range,
+			0.f, 0.f, 1.f, 0.f
+		);
+	}
 
-	const float range = farZ / (nearZ - farZ);
+	/**
+	* Left handed orthographic
+	*/
+	inline Mat4
+		OrthographicLH(float width, float height, float nearZ, float farZ) {
+		const float range = 1.f / (farZ - nearZ);
 
-	return Mat4(
-		xScale, 0.f, 0.f, 0.f,
-		0.f, yScale, 0.f, 0.f,
-		0.f, 0.f, range, nearZ * range,
-		0.f, 0.f, -1.f, 0.f
-	);
-}
+		return Mat4(
+			2.f / width, 0.f, 0.f, 0.f,
+			0.f, 2.f / height, 0.f, 0.f,
+			0.f, 0.f, range, -nearZ * range,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
 
-/**
-* Left handed perspective Width / Height
-*/
-inline Mat4
-PerspectiveLH(float width, float height, float nearZ, float farZ) {
-	const float xScale = 2.f * nearZ / width;
-	const float yScale = 2.f * nearZ / height;
+	/**
+	* Right handed orthographic
+	*/
+	inline Mat4
+		OrthographicRH(float width, float height, float nearZ, float farZ) {
+		const float range = 1.f / (nearZ - farZ);
 
-	const float range = farZ / (farZ - nearZ);
-
-	return Mat4(
-		xScale, 0.f, 0.f, 0.f,
-		0.f, yScale, 0.f, 0.f,
-		0.f, 0.f, range, -nearZ * range,
-		0.f, 0.f, 1.f, 0.f
-	);
-}
-
-/**
-* Left handed orthographic
-*/
-inline Mat4
-OrthographicLH(float width, float height, float nearZ, float farZ) {
-	const float range = 1.f / (farZ - nearZ);
-
-	return Mat4(
-		2.f / width, 0.f, 0.f, 0.f,
-		0.f, 2.f / height, 0.f, 0.f,
-		0.f, 0.f, range, -nearZ * range,
-		0.f, 0.f, 0.f, 1.f
-	);
-}
-
-/**
-* Right handed orthographic
-*/
-inline Mat4
-OrthographicRH(float width, float height, float nearZ, float farZ) {
-	const float range = 1.f / (nearZ - farZ);
-
-	return Mat4(
-		2.f / width, 0.f, 0.f, 0.f,
-		0.f, 2.f / height, 0.f, 0.f,
-		0.f, 0.f, range, nearZ * range,
-		0.f, 0.f, 0.f, 1.f
-	);
-}
-
+		return Mat4(
+			2.f / width, 0.f, 0.f, 0.f,
+			0.f, 2.f / height, 0.f, 0.f,
+			0.f, 0.f, range, nearZ * range,
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+} // namespace GPUMath
