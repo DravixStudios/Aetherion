@@ -39,6 +39,7 @@ public class ImGuizmoExternal :  ExternalRules, IExtendedBuild
            Name = "ImGuizmo";
            Repo = "https://github.com/CedricGuillemet/ImGuizmo";
            BuildWithCMake = true;
+           CMakeArguments = "-DIMGUIZMO_BUILD_EXAMPLE=OFF";
            IncludePaths.Add("src");
 
            libDir = Path.Combine(cacheDir, Name);
@@ -109,7 +110,7 @@ public class FmtExternal : ExternalRules
         Repo = "https://github.com/fmtlib/fmt";
         Branch = "11.2.0";
         BuildWithCMake = true;
-        CMakeArguments = "-DFMT_TEST=OFF -DFMT_DOC=OFF -DFMT_INSTALL=OFF";
+        CMakeArguments = "-DFMT_TEST=OFF -DFMT_DOC=OFF -DFMT_INSTALL=ON";
     }
 }
 
@@ -434,7 +435,8 @@ public class AetherionTarget : TargetRules
                 : (HasLibraryFile("libshaderc_shared.so") ? "shaderc_shared" : "shaderc_combined"));
             Libraries.Add("spirv-cross-c");
             Libraries.Add("spirv-cross-glsl");
-            Libraries.Add("spirv-cross-hlsl");
+            if (HasLibraryFile("libspirv-cross-hlsl.a") || HasLibraryFile("libspirv-cross-hlsl.so"))
+                Libraries.Add("spirv-cross-hlsl");
             Libraries.Add("spirv-cross-msl");
             Libraries.Add("spirv-cross-core");
 
