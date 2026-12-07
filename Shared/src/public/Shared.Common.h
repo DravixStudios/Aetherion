@@ -3,6 +3,7 @@
 // TODO: Contemplate no-spdlog use case
 #include <spdlog/spdlog.h>
 
+/* OS Detection */
 #if defined(_MSC_VER)
 #define PLATFORM_WINDOWS 1
 #else
@@ -23,19 +24,67 @@
 
 #define CURRENT_PLATFORM(platform) ((platform) != 0)
 
-#define MAYBE_UNUSED [[maybe_unused]]
-
-#if defined(USING_CMAKE)
-#if !defined(NDEBUG)
-#define IS_DEBUG_BUILD 1
-#endif
-#elif defined(_MSC_VER)
-#if defined(_DEBUG)
-#define IS_DEBUG_BUILD 1
-#endif
+/* Architecture detection */
+#if defined(__x86_64__) || defined(_M_X64)
+#define ARCH_X64 1
 #else
-#define IS_DEBUG_BUILD 0
+#define ARCH_X64 0
 #endif
+
+#if defined(__i386__) || defined(_M_IX86) || defined(i386) || defined(__i386)
+#define ARCH_X86 1
+#else
+#define ARCH_X86 0
+#endif
+
+#if defined(__aarch64__) || defined(_M_ARM64)
+#define ARCH_ARM64 1
+#else
+#define ARCH_ARM64 0
+#endif
+
+#if (defined(__arm__) || defined(_M_ARM)) && !ARCH_ARM64
+#define ARCH_ARM32 1
+#else
+#define ARCH_ARM32 0
+#endif
+
+#if ARCH_ARM32 || ARCH_ARM64
+#define ARCH_ARM 1
+#else
+#define ARCH_ARM 0
+#endif
+
+#if defined(__riscv)
+#define ARCH_RISCV 1
+#if __riscv_xlen == 64
+#define ARCH_RISCV64 1
+#define ARCH_RISCV32 0
+#else
+#define ARCH_RISCV64 0
+#define ARCH_RISCV32 1
+#endif // __riscv_xlen == 64
+#else
+#define ARCH_RISCV 0
+#define ARCH_RISCV64 0
+#define ARCH_RISCV32 0
+#endif // __riscv
+
+#define CURRENT_ARCH(arch) ((arch) != 0)
+
+/* Bitness helpers */
+#if ARCH_X64 || ARCH_ARM64 || ARCH_RISCV64
+#define ARCH_64BIT 1
+#define ARCH_32BIT 0
+#elif ARCH_X86 || ARCH_ARM32 || ARCH_RISCV32
+#define ARCH_64BIT 0
+#define ARCH_32BIT 1
+#else
+#define ARCH_64BIT 0
+#define ARCH_32BIT 0
+#endif
+
+#define MAYBE_UNUSED [[maybe_unused]]
 
 #if IS_DEBUG_BUILD
     #if defined(_MSC_VER)
@@ -45,7 +94,7 @@
     #elif defined(__linux__)
     #include <signal.h>
     #define DEBUG_BREAK() raise(SIGTRAP)
-#endif
+    #endif
 
 namespace DebugAssert {
 
