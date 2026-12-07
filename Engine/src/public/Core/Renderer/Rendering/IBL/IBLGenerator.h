@@ -43,8 +43,8 @@ private:
 	void CreateResources();
 
 	struct ViewProjection {
-		glm::mat4 View;
-		glm::mat4 Projection;
+		GPUMath::Mat4 View;
+		GPUMath::Mat4 Projection;
 	};
 
 	Ref<Device> m_device;

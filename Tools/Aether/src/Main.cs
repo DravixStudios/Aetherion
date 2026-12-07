@@ -321,9 +321,12 @@ exit /b %EXIT_CODE%
             project.AppendLine(@"  <ItemDefinitionGroup>");
             project.AppendLine(@"    <ClCompile>");
             string includeDirectories = GetVisualStudioIncludeDirectories(repoRoot);
+            string debugDefine = presetConfig.Equals("Debug", StringComparison.OrdinalIgnoreCase)
+                ? "IS_DEBUG_BUILD;"
+                : string.Empty;
             project.AppendLine($@"      <AdditionalIncludeDirectories>{EscapeXml(includeDirectories)};%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>");
             project.AppendLine(@"      <LanguageStandard>stdcpp20</LanguageStandard>");
-            project.AppendLine(@"      <PreprocessorDefinitions>SPDLOG_FMT_EXTERNAL=1;LOGGING_USE_SPDLOG=1;RENDERER_USE_VULKAN=1;EXCEPTION_HANDLER_PATH=&quot;\&quot;ExceptionHandler.exe\&quot;&quot;;GIT_COMMIT=&quot;\&quot;dev\&quot;&quot;;NOMINMAX;WIN32;_WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>");
+            project.AppendLine($@"      <PreprocessorDefinitions>{debugDefine}SPDLOG_FMT_EXTERNAL=1;LOGGING_USE_SPDLOG=1;RENDERER_USE_VULKAN=1;EXCEPTION_HANDLER_PATH=&quot;\&quot;ExceptionHandler.exe\&quot;&quot;;GIT_COMMIT=&quot;\&quot;dev\&quot;&quot;;NOMINMAX;WIN32;_WIN32;%(PreprocessorDefinitions)</PreprocessorDefinitions>");
             project.AppendLine(@"      <AdditionalOptions>/Zc:preprocessor /permissive- /utf-8 %(AdditionalOptions)</AdditionalOptions>");
             project.AppendLine(@"      <ConformanceMode>true</ConformanceMode>");
             project.AppendLine(@"      <DisableLanguageExtensions>false</DisableLanguageExtensions>");
@@ -399,6 +402,7 @@ exit /b %EXIT_CODE%
       ""type"": ""default"",
       ""name"": ""{targetName} (Aether/Ninja)"",
       ""project"": ""${{workspaceRoot}}\\{targetName}.vcxproj"",
+      ""preLaunchTask"": ""Aether Build"",
       ""program"": ""${{workspaceRoot}}\\Bin\\{targetName}\\{presetConfig}\\{targetName}.exe"",
       ""currentDir"": ""${{workspaceRoot}}\\Bin\\{targetName}\\{presetConfig}"",
       ""cwd"": ""${{workspaceRoot}}\\Bin\\{targetName}\\{presetConfig}"",

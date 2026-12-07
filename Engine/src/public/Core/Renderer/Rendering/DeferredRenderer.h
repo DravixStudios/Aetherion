@@ -24,6 +24,8 @@
 
 #include "Core/Renderer/GPUBuffer.h"
 
+#include "Math/Quaternion.h"
+
 #include <glm/glm.hpp>
 
 class DeferredRenderer {
@@ -109,7 +111,7 @@ private:
     Ref<DescriptorPool> m_skyboxPool;
     Ref<DescriptorSet> m_skyboxSet;
 
-    glm::vec3 m_sunDirection = glm::vec3(1.f);
+    Vector3 m_sunDirection = Vector3(1.f);
 
     GLFWwindow* m_pWindow = nullptr;
 

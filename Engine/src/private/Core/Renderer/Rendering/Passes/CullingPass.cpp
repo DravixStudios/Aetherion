@@ -68,13 +68,13 @@ CullingPass::Execute(
 	
 	const uint32_t nGroups = (this->m_nTotalBatches + 255) / 256;
 
-	const glm::mat4 viewProj = this->m_viewProj;
-	glm::vec4 frustumPlanes[6];
+	const GPUMath::Mat4 viewProj = this->m_viewProj;
+	Vector4 frustumPlanes[6];
 	this->ExtractFrustumPlanes(viewProj, frustumPlanes);
 
 	/* Copy frustum data */
 	FrustumData frustumData = { };
-	frustumData.viewProj = viewProj;
+	frustumData.viewProj = GPUMath::Transpose(viewProj);
 	memcpy(frustumData.frustumPlanes, frustumPlanes, sizeof(frustumPlanes));
 
 	/* Allocate frustum data on the ring buffer */
@@ -361,46 +361,58 @@ CullingPass::CreateDescriptors() {
 }
 
 void 
-CullingPass::ExtractFrustumPlanes(const glm::mat4& viewProj, glm::vec4 planes[6]) {
+CullingPass::ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 planes[6]) {
 	/* Left plane */
-	planes[0].x = viewProj[0][3] + viewProj[0][0];
-	planes[0].y = viewProj[1][3] + viewProj[1][0];
-	planes[0].z = viewProj[2][3] + viewProj[2][0];
-	planes[0].w = viewProj[3][3] + viewProj[3][0];
+	planes[0] = Vector4(
+		viewProj[3][0] + viewProj[0][0],
+		viewProj[3][1] + viewProj[0][1],
+		viewProj[3][2] + viewProj[0][2],
+		viewProj[3][3] + viewProj[0][3]
+	);
 
 	/* Right plane */
-	planes[1].x = viewProj[0][3] - viewProj[0][0];
-	planes[1].y = viewProj[1][3] - viewProj[1][0];
-	planes[1].z = viewProj[2][3] - viewProj[2][0];
-	planes[1].w = viewProj[3][3] - viewProj[3][0];
+	planes[1] = Vector4(
+		viewProj[3][0] - viewProj[0][0],
+		viewProj[3][1] - viewProj[0][1],
+		viewProj[3][2] - viewProj[0][2],
+		viewProj[3][3] - viewProj[0][3]
+	);
 
 	/* Bottom plane */
-	planes[2].x = viewProj[0][3] + viewProj[0][1];
-	planes[2].y = viewProj[1][3] + viewProj[1][1];
-	planes[2].z = viewProj[2][3] + viewProj[2][1];
-	planes[2].w = viewProj[3][3] + viewProj[3][1];
+	planes[2] = Vector4(
+		viewProj[3][0] + viewProj[1][0],
+		viewProj[3][1] + viewProj[1][1],
+		viewProj[3][2] + viewProj[1][2],
+		viewProj[3][3] + viewProj[1][3]
+	);
 
 	/* Top plane */
-	planes[3].x = viewProj[0][3] - viewProj[0][1];
-	planes[3].y = viewProj[1][3] - viewProj[1][1];
-	planes[3].z = viewProj[2][3] - viewProj[2][1];
-	planes[3].w = viewProj[3][3] - viewProj[3][1];
+	planes[3] = Vector4(
+		viewProj[3][0] - viewProj[1][0],
+		viewProj[3][1] - viewProj[1][1],
+		viewProj[3][2] - viewProj[1][2],
+		viewProj[3][3] - viewProj[1][3]
+	);
 
-	/* Near plane */
-	planes[4].x = viewProj[0][3] + viewProj[0][2];
-	planes[4].y = viewProj[1][3] + viewProj[1][2];
-	planes[4].z = viewProj[2][3] + viewProj[2][2];
-	planes[4].w = viewProj[3][3] + viewProj[3][2];
+	/* Near plane (Vulkan depth range 0..1) */
+	planes[4] = Vector4(
+		viewProj[2][0],
+		viewProj[2][1],
+		viewProj[2][2],
+		viewProj[2][3]
+	);
 
 	/* Far plane */
-	planes[5].x = viewProj[0][3] - viewProj[0][2];
-	planes[5].y = viewProj[1][3] - viewProj[1][2];
-	planes[5].z = viewProj[2][3] - viewProj[2][2];
-	planes[5].w = viewProj[3][3] - viewProj[3][2];
+	planes[5] = Vector4(
+		viewProj[3][0] - viewProj[2][0],
+		viewProj[3][1] - viewProj[2][1],
+		viewProj[3][2] - viewProj[2][2],
+		viewProj[3][3] - viewProj[2][3]
+	);
 
 	/* Normalize planes */
 	for (uint32_t i = 0; i < 6; i++) {
-		const float length = glm::length(glm::vec3(planes[i]));
+		const float length = Vector3::Length(Vector3(planes[i].x, planes[i].y, planes[i].z));
 		planes[i] /= length;
 	}
 }		   

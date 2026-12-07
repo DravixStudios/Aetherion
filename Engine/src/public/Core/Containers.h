@@ -1,10 +1,16 @@
 #pragma once
+#include <algorithm>
+#include <cstddef>
+#include <cstdio>
+#include <cstring>
 #include <iostream>
 #include <vector>
 #include <map>
 #include <unordered_map>
 #include <deque>
 #include <memory>
+#include <string>
+#include <utility>
 
 /* Pointer type aliases */
 template<typename T>

@@ -10,9 +10,9 @@ public:
 	};
 
 	struct SkyboxCamera {
-		glm::mat4 inverseView;
-		glm::mat4 inverseProj;
-		glm::vec3 camPos;
+		GPUMath::Mat4 inverseView;
+		GPUMath::Mat4 inverseProj;
+		Vector3 camPos;
 	};
 
 	struct SkyboxPushConstant {
@@ -65,16 +65,16 @@ private:
 	void CreateDescriptors();
 	void CreatePipeline();
 
-	glm::mat4 m_view;
-	glm::mat4 m_proj;
-	glm::vec3 m_cameraPosition;
+	GPUMath::Mat4 m_view;
+	GPUMath::Mat4 m_proj;
+	Vector3 m_cameraPosition;
 
 	uint32_t m_nFramesInFlight;
 
 	ESampleCount m_sampleCount = ESampleCount::SAMPLE_1;
 
 public:
-	void UpdateCamera(const glm::mat4& view, const glm::mat4& proj, const glm::vec3& cameraPos) {
+	void UpdateCamera(const GPUMath::Mat4& view, const GPUMath::Mat4& proj, const Vector3& cameraPos) {
 		this->m_view = view;
 		this->m_proj = proj;
 		this->m_cameraPosition = cameraPos;

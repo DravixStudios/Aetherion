@@ -9,6 +9,21 @@ namespace Aether.Rules;
 
 public static class TargetLoader
 {
+    private static void DeleteDirectory(string path)
+    {
+        if (!Directory.Exists(path))
+            return;
+
+        foreach (string file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
+        {
+            FileAttributes attributes = File.GetAttributes(file);
+            if ((attributes & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
+        }
+
+        Directory.Delete(path, recursive: true);
+    }
+
     public static TargetRules ResolveTarget(string workspaceRoot, string targetName, string cmakePath, string ninjaPath, string binDir, Preset preset)
     {
         string cachePath = Path.Combine(workspaceRoot, ".cache");
@@ -100,7 +115,7 @@ public static class TargetLoader
                 var psi = new ProcessStartInfo
                 {
                     FileName = "git",
-                    Arguments = $"clone{branchArgs} {externalRule.Repo} \"{externalPath}\"",
+                    Arguments = $"clone --recurse-submodules{branchArgs} {externalRule.Repo} \"{externalPath}\"",
                     UseShellExecute = false,
                     WorkingDirectory = cachePath
                 };
@@ -125,6 +140,25 @@ public static class TargetLoader
 
                 using var checkoutProcess = Process.Start(checkout);
                 checkoutProcess?.WaitForExit();
+            }
+
+            if (File.Exists(Path.Combine(externalPath, ".gitmodules")))
+            {
+                var submoduleUpdate = new ProcessStartInfo
+                {
+                    FileName = "git",
+                    Arguments = $"-C \"{externalPath}\" submodule update --init --recursive",
+                    UseShellExecute = false,
+                    WorkingDirectory = cachePath
+                };
+
+                using var submoduleProcess = Process.Start(submoduleUpdate)
+                    ?? throw new Exception($"Failed to start git submodule update for {externalRule.Name}");
+                submoduleProcess.WaitForExit();
+                if (submoduleProcess.ExitCode != 0)
+                {
+                    throw new Exception($"git submodule update exited with code {submoduleProcess.ExitCode} for {externalRule.Name}");
+                }
             }
 
             EnsureCacheIncludeAlias(cachePath, externalRule.Name, externalPath);
@@ -162,10 +196,8 @@ public static class TargetLoader
 
                 if (!alreadyBuilt)
                 {
-                    if (Directory.Exists(staticLibDir))
-                        Directory.Delete(staticLibDir, recursive: true);
-                    if (Directory.Exists(buildDir))
-                        Directory.Delete(buildDir, recursive: true);
+                    DeleteDirectory(staticLibDir);
+                    DeleteDirectory(buildDir);
 
                     BuildWithCMake(cmakePath, ninjaPath, externalPath, binDir, externalRule.CMakeArguments, target.Configuration);
                     Directory.CreateDirectory(staticLibDir);

@@ -33,7 +33,7 @@ public:
 
 	Ref<DescriptorSetLayout> GetSetLayout() const { return this->m_setLayout; }
 
-	void SetViewProj(const glm::mat4& viewProj) { this->m_viewProj = viewProj; }
+	void SetViewProj(const GPUMath::Mat4& viewProj) { this->m_viewProj = viewProj; }
 private:
 	Ref<Device> m_device;
 
@@ -64,11 +64,11 @@ private:
 
 	Ref<DescriptorPool> m_pool;
 
-	glm::mat4 m_viewProj = glm::mat4(1.f);
+	GPUMath::Mat4 m_viewProj = GPUMath::Mat4::Identity();
 
 	void CreatePipeline();
 	void CreateResources();
 	void CreateDescriptors();
 
-	void ExtractFrustumPlanes(const glm::mat4& viewProj, glm::vec4 planes[6]);
+	void ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 planes[6]);
 };

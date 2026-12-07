@@ -1,4 +1,4 @@
-name: CMake Preset Build
+name: Aether Build
 
 on:
   pull_request:
@@ -10,17 +10,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Windows
           - os: windows-latest
             preset: x64-debug-spdlog
           - os: windows-latest
             preset: x64-release-spdlog
-          # Linux
           - os: ubuntu-latest
             preset: linux-debug-spdlog
           - os: ubuntu-latest
             preset: linux-release-spdlog
-          # macOS
           - os: macos-latest
             preset: macos-debug-spdlog
           - os: macos-latest
@@ -32,81 +29,14 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # ── Windows ────────────────────────────────────────────────────────────
-      - name: Setup MSVC Dev Cmd (Windows)
+      - name: Setup MSVC (Windows)
         if: runner.os == 'Windows'
         uses: ilammy/msvc-dev-cmd@v1
 
-      - name: Cache vcpkg installed (Windows)
-        if: runner.os == 'Windows'
-        uses: actions/cache@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
         with:
-          path: ${{ runner.temp }}/vcpkg/installed
-          key: vcpkg-windows-${{ hashFiles('**/vcpkg.json') }}
-          restore-keys: vcpkg-windows-
-
-      - name: Cache vcpkg installed (Linux/macOS)
-        if: runner.os != 'Windows'
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/vcpkg/installed
-          key: vcpkg-${{ runner.os }}-${{ hashFiles('**/vcpkg.json') }}
-          restore-keys: vcpkg-${{ runner.os }}-
-
-      - name: Setup vcpkg (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          git clone https://github.com/microsoft/vcpkg.git $env:RUNNER_TEMP/vcpkg
-          & "$env:RUNNER_TEMP/vcpkg/bootstrap-vcpkg.bat" -disableMetrics
-          echo "VCPKG_ROOT=$env:RUNNER_TEMP/vcpkg" >> $env:GITHUB_ENV
-          echo "$env:RUNNER_TEMP/vcpkg" >> $env:GITHUB_PATH
-
-      - name: Setup vcpkg (Linux/macOS)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          git clone https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
-          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
-          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
-          echo "$RUNNER_TEMP/vcpkg" >> "$GITHUB_PATH"
-
-      - name: Detect vcpkg manifest path (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          if (Test-Path "$env:GITHUB_WORKSPACE/vcpkg.json") {
-            echo "VCPKG_MANIFEST_DIR=$env:GITHUB_WORKSPACE" >> $env:GITHUB_ENV
-          } elseif (Test-Path "$env:GITHUB_WORKSPACE/Engine/vcpkg.json") {
-            echo "VCPKG_MANIFEST_DIR=$env:GITHUB_WORKSPACE/Engine" >> $env:GITHUB_ENV
-          } else {
-            throw "Could not find vcpkg.json in repository root or Engine/"
-          }
-
-      - name: Detect vcpkg manifest path (Linux/macOS)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          if [ -f "$GITHUB_WORKSPACE/vcpkg.json" ]; then
-            echo "VCPKG_MANIFEST_DIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
-          elif [ -f "$GITHUB_WORKSPACE/Engine/vcpkg.json" ]; then
-            echo "VCPKG_MANIFEST_DIR=$GITHUB_WORKSPACE/Engine" >> "$GITHUB_ENV"
-          else
-            echo "Could not find vcpkg.json in repository root or Engine/" >&2
-            exit 1
-          fi
-
-      - name: Install vcpkg manifest deps (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          & "$env:VCPKG_ROOT/vcpkg.exe" install --x-manifest-root="$env:VCPKG_MANIFEST_DIR"
-
-      - name: Install vcpkg manifest deps (Linux/macOS)
-        if: runner.os != 'Windows'
-        shell: bash
-        run: |
-          "$VCPKG_ROOT/vcpkg" install --x-manifest-root="$VCPKG_MANIFEST_DIR"
+          dotnet-version: 10.0.x
 
       - name: Install Vulkan SDK (Windows)
         if: runner.os == 'Windows'
@@ -114,35 +44,48 @@ jobs:
         run: |
           $version = (Invoke-RestMethod "https://vulkan.lunarg.com/sdk/latest/windows.txt").Trim()
           $installer = "$env:RUNNER_TEMP\VulkanSDK-Installer.exe"
+          $sdkRoot = "$env:RUNNER_TEMP\VulkanSDK"
           Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$version/windows/vulkansdk-windows-X64-$version.exe" -OutFile $installer
-          & $installer --root C:\VulkanSDK --accept-licenses --default-answer --confirm-command install
-          echo "VULKAN_SDK=C:\VulkanSDK" >> $env:GITHUB_ENV
-          echo "C:\VulkanSDK\Bin" >> $env:GITHUB_PATH
+          & $installer --root $sdkRoot --accept-licenses --default-answer --confirm-command install
+          if ($LASTEXITCODE -ne 0) {
+            throw "Vulkan SDK installer failed with exit code $LASTEXITCODE"
+          }
+          $sdk = Get-ChildItem $sdkRoot -Directory | Where-Object { Test-Path (Join-Path $_.FullName "Include") } | Select-Object -First 1
+          if (-not $sdk -and (Test-Path (Join-Path $sdkRoot "Include"))) {
+            $sdkRoot = (Resolve-Path $sdkRoot).Path
+          } elseif ($sdk) {
+            $sdkRoot = $sdk.FullName
+          } else {
+            throw "Could not locate the installed Vulkan SDK under $sdkRoot"
+          }
+          "VULKAN_SDK=$sdkRoot" >> $env:GITHUB_ENV
+          "$sdkRoot\Bin" >> $env:GITHUB_PATH
 
-      # ── Linux ──────────────────────────────────────────────────────────────
-      - name: Install deps (Linux)
+      - name: Install dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt update
-          sudo apt install -y \
-            ninja-build \
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
             libvulkan-dev \
-            glslang-tools
+            libshaderc-dev \
+            libspirv-cross-c-shared-dev \
+            libgtk-3-dev \
+            libdbus-1-dev \
+            pkg-config
 
-      # ── macOS ──────────────────────────────────────────────────────────────
-      - name: Install deps (macOS)
+      - name: Install dependencies (macOS)
         if: runner.os == 'macOS'
         run: |
           brew install \
-            ninja \
             molten-vk \
-            glfw
+            vulkan-headers \
+            vulkan-loader \
+            shaderc \
+            spirv-cross \
+            gtk+3 \
+            pkg-config
           echo "VULKAN_SDK=$(brew --prefix molten-vk)" >> "$GITHUB_ENV"
-          echo "$(brew --prefix molten-vk)/bin" >> "$GITHUB_PATH"
 
-      # ── Build ──────────────────────────────────────────────────────────────
-      - name: Configure CMake
-        run: cmake --preset ${{ matrix.preset }}
-
-      - name: Build
-        run: cmake --build --preset ${{ matrix.preset }}
+      - name: Build with Aether
+        run: dotnet run --project Tools/Aether/Aether.csproj --configuration Release -- build Aetherion ${{ matrix.preset }}

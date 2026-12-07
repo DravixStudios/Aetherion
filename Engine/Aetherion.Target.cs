@@ -38,8 +38,18 @@ public class ImGuizmoExternal :  ExternalRules, IExtendedBuild
        {
            Name = "ImGuizmo";
            Repo = "https://github.com/CedricGuillemet/ImGuizmo";
-           BuildWithCMake = true;
+           BuildWithCMake = false;
            IncludePaths.Add("src");
+           IncludePaths.Add("include");
+           SourceFiles.AddRange(new[]
+           {
+               "src/ImGuizmo.cpp",
+               "src/GraphEditor.cpp",
+               "src/ImCurveEdit.cpp",
+               "src/ImGradient.cpp",
+               "src/ImSequencer.cpp",
+               "src/ImVectorEditor.cpp"
+           });
 
            libDir = Path.Combine(cacheDir, Name);
        }
@@ -109,7 +119,7 @@ public class FmtExternal : ExternalRules
         Repo = "https://github.com/fmtlib/fmt";
         Branch = "11.2.0";
         BuildWithCMake = true;
-        CMakeArguments = "-DFMT_TEST=OFF -DFMT_DOC=OFF -DFMT_INSTALL=OFF";
+        CMakeArguments = "-DFMT_TEST=OFF -DFMT_DOC=OFF -DFMT_INSTALL=ON";
     }
 }
 
@@ -201,17 +211,6 @@ public class NlohmannExternal : ExternalRules
     }
 }
 
-public class GlmExternal : ExternalRules
-{
-    public GlmExternal()
-    {
-        Name = "glm";
-        Repo = "https://github.com/g-truc/glm";
-        BuildWithCMake = false;
-        IncludePaths.Add(".");
-    }
-}
-
 public class AetherionTarget : TargetRules
 {
     private static void CopyDirectory(string sourceDir, string destinationDir)
@@ -263,6 +262,11 @@ public class AetherionTarget : TargetRules
                 return true;
         }
         return false;
+    }
+
+    private void AddConfigurationLibrary(string debugLibrary, string releaseLibrary, bool isDebug)
+    {
+        Libraries.Add(isDebug && HasLibraryFile(debugLibrary) ? debugLibrary : releaseLibrary);
     }
 
     private static List<string> QueryPkgConfigLibs(string packages)
@@ -353,24 +357,12 @@ public class AetherionTarget : TargetRules
                 AddUniqueIncludePath(Path.Combine(vulkanSdk, "Include"));
                 AddUniqueLibraryPath(Path.Combine(vulkanSdk, "Lib"));
                 Libraries.Add("vulkan-1.lib");
-                if (isDebug)
-                {
-                    Libraries.Add("shaderc_combinedd.lib");
-                    Libraries.Add("spirv-cross-cd.lib");
-                    Libraries.Add("spirv-cross-cored.lib");
-                    Libraries.Add("spirv-cross-glsld.lib");
-                    Libraries.Add("spirv-cross-hlsld.lib");
-                    Libraries.Add("spirv-cross-msld.lib");
-                }
-                else
-                {
-                    Libraries.Add("shaderc_combined.lib");
-                    Libraries.Add("spirv-cross-c.lib");
-                    Libraries.Add("spirv-cross-core.lib");
-                    Libraries.Add("spirv-cross-glsl.lib");
-                    Libraries.Add("spirv-cross-hlsl.lib");
-                    Libraries.Add("spirv-cross-msl.lib");
-                }
+                AddConfigurationLibrary("shaderc_combinedd.lib", "shaderc_combined.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-cd.lib", "spirv-cross-c.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-cored.lib", "spirv-cross-core.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-glsld.lib", "spirv-cross-glsl.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-hlsld.lib", "spirv-cross-hlsl.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-msld.lib", "spirv-cross-msl.lib", isDebug);
             }
 
             Libraries.Add("user32.lib");
@@ -434,7 +426,8 @@ public class AetherionTarget : TargetRules
                 : (HasLibraryFile("libshaderc_shared.so") ? "shaderc_shared" : "shaderc_combined"));
             Libraries.Add("spirv-cross-c");
             Libraries.Add("spirv-cross-glsl");
-            Libraries.Add("spirv-cross-hlsl");
+            if (HasLibraryFile("libspirv-cross-hlsl.a") || HasLibraryFile("libspirv-cross-hlsl.so"))
+                Libraries.Add("spirv-cross-hlsl");
             Libraries.Add("spirv-cross-msl");
             Libraries.Add("spirv-cross-core");
 
@@ -470,7 +463,6 @@ public class AetherionTarget : TargetRules
         Externals.Add(new StbExternal());
         Externals.Add(new TinyExrExternal());
         Externals.Add(new NlohmannExternal());
-        Externals.Add(new GlmExternal());
 
         // Assimp in .cache
         Externals.Add(new AssimpExternal());

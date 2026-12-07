@@ -16,11 +16,11 @@ public:
 
 	void Resize(uint32_t nWidth, uint32_t nHeight);
 
-	glm::mat4 GetView() const { return this->m_view; }
-	glm::mat4 GetProjection() const { return this->m_projection; }
-	glm::mat4 GetViewProjection() const { return this->m_view * this->m_projection; }
+	GPUMath::Mat4 GetView() const { return this->m_view; }
+	GPUMath::Mat4 GetProjection() const { return this->m_projection; }
+	GPUMath::Mat4 GetViewProjection() const { return this->m_projection * this->m_view; }
 
-	glm::mat4 GetInvViewProjection() const { return glm::affineInverse(this->m_view) * glm::inverse(this->m_projection);}
+	GPUMath::Mat4 GetInvViewProjection() const { return GPUMath::AffineInverse(this->m_view) * GPUMath::Inverse(this->m_projection);}
 
 private:
 	String m_name;
@@ -28,8 +28,8 @@ private:
 protected:
 	Time* m_time;
 
-	glm::mat4 m_view = glm::mat4(1.f);
-	glm::mat4 m_projection = glm::mat4(1.f);
+	GPUMath::Mat4 m_view = GPUMath::Mat4::Identity();
+	GPUMath::Mat4 m_projection = GPUMath::Mat4::Identity();
 
 
 	uint32_t m_nWidth = 1;

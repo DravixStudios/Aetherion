@@ -78,8 +78,8 @@ LightingPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx
 
 	/* Push constants */
 	LightingPushConstants pushData = { };
-	pushData.invViewProjection = m_invViewProjection;
-	pushData.cameraPosition = glm::vec4(this->m_cameraPosition, 1.f);
+	pushData.invViewProjection = GPUMath::Transpose(m_invViewProjection);
+	pushData.cameraPosition = Vector4(this->m_cameraPosition, 1.f);
 	pushData.sunDirection = this->m_sunDirection;
 	pushData.sunIntensity = this->m_sunIntensity;
 	pushData.debugView = (static_cast<uint16_t>(this->m_debugViewType) << 16) | (this->m_debugView & 0xFFFF);
@@ -163,7 +163,7 @@ LightingPass::SetGBufferDescriptorSet(Ref<DescriptorSet> set) {
 }
 
 void
-LightingPass::SetCameraData(const glm::vec3& position, const glm::mat4& invViewProjection) {
+LightingPass::SetCameraData(const Vector3& position, const GPUMath::Mat4& invViewProjection) {
 	this->m_cameraPosition = position;
 	this->m_invViewProjection = invViewProjection;
 }
@@ -196,7 +196,7 @@ LightingPass::SetShadowData(
 * @param sunIntensity Intensity of the sun
 */
 void 
-LightingPass::SetSunData(const glm::vec3& sunDirection, float sunIntensity) {
+LightingPass::SetSunData(const Vector3& sunDirection, float sunIntensity) {
 	this->m_sunDirection = sunDirection;
 	this->m_sunIntensity = sunIntensity;
 }

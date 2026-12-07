@@ -52,6 +52,8 @@ public static partial class NinjaGenerator
 
         string definePrefix = toolchain.Family == ToolchainFamily.MSVC ? "/D" : "-D";
         string globalDefines = string.Join(" ", preset.Defines.Select(d => $"{definePrefix}{d}"));
+        if (isDebug)
+            globalDefines = $"{globalDefines} {definePrefix}IS_DEBUG_BUILD".Trim();
 
         if (toolchain.Family == ToolchainFamily.MSVC)
         {

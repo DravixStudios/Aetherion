@@ -41,6 +41,8 @@ GameObject::AddComponent(String name, Component* component) {
 
 void 
 GameObject::SetupFromAsset(const GameObjectAsset& asset) {
+	this->transform = asset.transform;
+
 	/* Handle mesh component */
 	if (asset.HasComponent(EAssetComponent::MESH)) {
 		Mesh* pMeshComponent = new Mesh("MeshComponent");
