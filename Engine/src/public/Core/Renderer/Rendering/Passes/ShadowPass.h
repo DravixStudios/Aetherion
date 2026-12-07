@@ -12,7 +12,7 @@ static constexpr uint32_t CSM_SHADOW_MAP_SIZE = 2048;
 class ShadowPass : public BasePass {
 public:
 	struct CascadeData {
-		glm::mat4 viewProj;
+		GPUMath::Mat4 viewProj;
 		float splitDepth;
 	};
 
@@ -24,11 +24,11 @@ public:
 
 	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIdx = 0) override;
 
-	void SetSunDirection(const glm::vec3& dir) { this->m_sunDirection = dir; }
+	void SetSunDirection(const Vector3& dir) { this->m_sunDirection = dir; }
 
 	void SetCameraData(
-		const glm::mat4& view,
-		const glm::mat4& proj,
+		const GPUMath::Mat4& view,
+		const GPUMath::Mat4& proj,
 		float nearPlane,
 		float farPlane
 	);
@@ -68,12 +68,12 @@ private:
 	void CalculateCascadeViewProj(uint32_t nCascadeIdx, float nearSplit, float farSplit);
 	void DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascadeIdx, uint32_t nFrameIdx);
 
-	void ExtractFrustumPlanes(const glm::mat4& viewProj, glm::vec4 frustumPlanes[6]);
+	void ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 frustumPlanes[6]);
 
-	glm::vec3 m_sunDirection = glm::vec3(0.f, -1.f, 0.f);
+	Vector3 m_sunDirection = Vector3(0.f, -1.f, 0.f);
 
-	glm::mat4 m_cameraView = glm::mat4(1.f);
-	glm::mat4 m_cameraProj = glm::mat4(1.f);
+	GPUMath::Mat4 m_cameraView = GPUMath::Mat4::Identity();
+	GPUMath::Mat4 m_cameraProj = GPUMath::Mat4::Identity();
 
 	float m_nearPlane = 1.f;
 	float m_farPlane = 100.f;

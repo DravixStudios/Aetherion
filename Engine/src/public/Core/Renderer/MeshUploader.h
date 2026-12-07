@@ -14,8 +14,8 @@ struct UploadedSubMeshMaterial {
 	uint32_t nEmissiveIndex = INVALID_TEXTURE;
 	uint32_t nNormalIndex = INVALID_TEXTURE;
 
-	glm::vec4 albedoColor;
-	glm::vec4 emissiveColor;
+	Vector4 albedoColor;
+	Vector4 emissiveColor;
 	float ao;
 	float roughness;
 	float metallic;

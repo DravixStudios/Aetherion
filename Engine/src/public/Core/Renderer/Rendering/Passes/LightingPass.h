@@ -19,9 +19,9 @@ public:
 	};
 
 	struct LightingPushConstants {
-		glm::mat4 invViewProjection;
-		glm::vec4 cameraPosition;
-		glm::vec3 sunDirection;
+		GPUMath::Mat4 invViewProjection;
+		Vector4 cameraPosition;
+		Vector3 sunDirection;
 		float sunIntensity;
 		uint32_t debugView;
 		uint32_t sampleCount;
@@ -45,7 +45,7 @@ public:
 		uint32_t nIndexCount
 	);
 	
-	void SetCameraData(const glm::vec3& position, const glm::mat4& invViewProjection);
+	void SetCameraData(const Vector3& position, const GPUMath::Mat4& invViewProjection);
 
 	void SetShadowData(
 		Ref<GPUTexture> shadowArray,
@@ -54,7 +54,7 @@ public:
 		Ref<GPURingBuffer> cascadeBuff
 	);
 
-	void SetSunData(const glm::vec3& sunDirection, float sunIntensity);
+	void SetSunData(const Vector3& sunDirection, float sunIntensity);
 
 	void SetDebugView(EDebugViewType type, DebugView view) { this->m_debugViewType = type; this->m_debugView = view; }
 
@@ -83,8 +83,8 @@ private:
 	Ref<Sampler> m_linearSampler;
 
 	uint32_t m_nFramesInFlight = 0;
-	glm::vec3 m_cameraPosition;
-	glm::mat4 m_invViewProjection;
+	Vector3 m_cameraPosition;
+	GPUMath::Mat4 m_invViewProjection;
 
 	Ref<GPUTexture> m_shadowArray;
 	Ref<ImageView> m_shadowArrayView;
@@ -96,7 +96,7 @@ private:
 	Ref<DescriptorSet> m_shadowSet;
 	Ref<DescriptorPool> m_shadowPool;
 	
-	glm::vec3 m_sunDirection = glm::vec3(1.f);
+	Vector3 m_sunDirection = Vector3(1.f);
 	float m_sunIntensity = 0.f;
 
 	EDebugViewType m_debugViewType = EDebugViewType::DEFAULT;

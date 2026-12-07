@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <iostream>
 
 struct Vector4;
@@ -10,7 +11,7 @@ struct Vector3 {
 
 	/* Constructors */
 	Vector3() : x(0.f), y(0.f), z(0.f) {}
-	Vector3(const Vector3& v);
+	Vector3(const Vector3& v) = default;
 	Vector3(float x, float y, float z);
 	Vector3(float s);
 
@@ -54,7 +55,7 @@ struct Vector3 {
 	static Vector3
 	Normalize(const Vector3& v) {
 		const float lenSq = Dot(v, v);
-		if (lenSq <= 1e16f) {
+		if (!std::isfinite(lenSq) || lenSq <= 1e-16f) {
 			return Vector3(0.f, 0.f, 0.f);
 		}
 

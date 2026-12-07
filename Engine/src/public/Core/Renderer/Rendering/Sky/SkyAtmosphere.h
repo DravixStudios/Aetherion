@@ -21,30 +21,30 @@ public:
 	void Init(Ref<Device> device, uint32_t nFramesInFlight);
 	void Update(Ref<GraphicsContext> context, uint32_t nFrameIdx);
 
-	void SetSunDirection(const glm::vec3& sunDir);
-	void SetViewProjection(const glm::mat4& view, const glm::mat4& proj);
+	void SetSunDirection(const Vector3& sunDir);
+	void SetViewProjection(const GPUMath::Mat4& view, const GPUMath::Mat4& proj);
 
 	Ref<GPUTexture> GetSkyboxTexture() const { return m_skybox; }
 	Ref<ImageView> GetSkyboxView() const { return m_skyboxView; }
 
 private:
 	struct CameraData {
-		glm::mat4 view;
-		glm::mat4 proj;
+		GPUMath::Mat4 view;
+		GPUMath::Mat4 proj;
 	};
 
 	struct SunData {
-		glm::vec3 sunDir;
+		Vector3 sunDir;
 		float sunHeight;
 	};
 
 	Ref<Device> m_device;
 	uint32_t m_nFramesInFlight = 0;
 
-	glm::vec3 m_sunDir = glm::vec3(0.f, 1.f, 0.f);
+	Vector3 m_sunDir = Vector3(0.f, 1.f, 0.f);
 
-	glm::mat4 m_view = glm::mat4(1.f);
-	glm::mat4 m_proj = glm::mat4(1.f);
+	GPUMath::Mat4 m_view = GPUMath::Mat4::Identity();
+	GPUMath::Mat4 m_proj = GPUMath::Mat4::Identity();
 
 	Ref<GPUBuffer> m_cubeVBO;
 	Ref<GPUBuffer> m_cubeIBO;

@@ -73,34 +73,6 @@ namespace GPUMath {
 		operator*(const Mat4& other) const {
 			Mat4 r;
 
-			__m128 b0 = _mm_setr_ps(
-				Extract(other.rows[0], 0),
-				Extract(other.rows[1], 0),
-				Extract(other.rows[2], 0),
-				Extract(other.rows[3], 0)
-			);
-
-			__m128 b1 = _mm_setr_ps(
-				Extract(other.rows[0], 1),
-				Extract(other.rows[1], 1),
-				Extract(other.rows[2], 1),
-				Extract(other.rows[3], 1)
-			);
-
-			__m128 b2 = _mm_setr_ps(
-				Extract(other.rows[0], 2),
-				Extract(other.rows[1], 2),
-				Extract(other.rows[2], 2),
-				Extract(other.rows[3], 2)
-			);
-
-			__m128 b3 = _mm_setr_ps(
-				Extract(other.rows[0], 3),
-				Extract(other.rows[1], 3),
-				Extract(other.rows[2], 3),
-				Extract(other.rows[3], 3)
-			);
-
 			for (int i = 0; i < 4; ++i) {
 				__m128 x = _mm_shuffle_ps(rows[i], rows[i], _MM_SHUFFLE(0, 0, 0, 0));
 				__m128 y = _mm_shuffle_ps(rows[i], rows[i], _MM_SHUFFLE(1, 1, 1, 1));
@@ -108,8 +80,8 @@ namespace GPUMath {
 				__m128 w = _mm_shuffle_ps(rows[i], rows[i], _MM_SHUFFLE(3, 3, 3, 3));
 
 				r.rows[i] = _mm_add_ps(
-					_mm_add_ps(_mm_mul_ps(x, b0), _mm_mul_ps(y, b1)),
-					_mm_add_ps(_mm_mul_ps(z, b2), _mm_mul_ps(w, b3))
+					_mm_add_ps(_mm_mul_ps(x, other.rows[0]), _mm_mul_ps(y, other.rows[1])),
+					_mm_add_ps(_mm_mul_ps(z, other.rows[2]), _mm_mul_ps(w, other.rows[3]))
 				);
 			}
 
@@ -190,14 +162,6 @@ namespace GPUMath {
 		operator[](int row) {
 			ASSERT(row >= 0 && row < 4);
 			return RowProxy{ rows[row] };
-		}
-
-	private:
-		static float
-		Extract(__m128 v, int i) {
-			alignas(16) float tmp[4];
-			_mm_store_ps(tmp, v);
-			return tmp[i];
 		}
 	};
 #endif

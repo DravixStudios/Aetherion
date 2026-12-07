@@ -67,15 +67,15 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 	this->CalculateCascadeSplits();
 
 	struct CascadeShaderData {
-		glm::mat4 cascadeViewProj[CSM_CASCADE_COUNT];
-		glm::vec4 cascadeSplits; /* x=split0, y=split1, z=split2, w=split3 */
+		GPUMath::Mat4 cascadeViewProj[CSM_CASCADE_COUNT];
+		Vector4 cascadeSplits; /* x=split0, y=split1, z=split2, w=split3 */
 	} shaderData;
 
 	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
-		shaderData.cascadeViewProj[i] = this->m_cascades[i].viewProj;
+		shaderData.cascadeViewProj[i] = GPUMath::Transpose(this->m_cascades[i].viewProj);
 	}
 
-	shaderData.cascadeSplits = glm::vec4(
+	shaderData.cascadeSplits = Vector4(
 		this->m_cascades[0].splitDepth,
 		this->m_cascades[1].splitDepth,
 		this->m_cascades[2].splitDepth,
@@ -90,7 +90,7 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 
 
 	struct ShadowPushConstants {
-		glm::mat4 lightViewProj;
+		GPUMath::Mat4 lightViewProj;
 		uint32_t nWvpAlignment;
 	};
 
@@ -121,14 +121,14 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 		context->SetScissor(scissor);
 
 		ShadowPushConstants pc = { };
-		pc.lightViewProj = this->m_cascades[i].viewProj;
+		pc.lightViewProj = GPUMath::Transpose(this->m_cascades[i].viewProj);
 		pc.nWvpAlignment = this->m_pCullingPass->GetWVPBuffer()->GetAlignment();
 
 		context->PushConstants(
 			this->m_pipelineLayout,
 			EShaderStage::VERTEX,
 			0,
-			sizeof(ShadowPushConstants),
+			sizeof(GPUMath::Mat4) + sizeof(uint32_t),
 			&pc
 		);
 
@@ -168,8 +168,8 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 
 void
 ShadowPass::SetCameraData(
-	const glm::mat4& view,
-	const glm::mat4& proj,
+	const GPUMath::Mat4& view,
+	const GPUMath::Mat4& proj,
 	float nearPlane,
 	float farPlane
 ) {
@@ -260,7 +260,7 @@ ShadowPass::CalculateCascadeViewProj(
 	const float hf = farSplit * tanHalfFOVY;
 	const float wf = hf * aspect;
 
-	const glm::vec3 localCorners[8] = {
+	const Vector3 localCorners[8] = {
 		{ -wn, hn, -nearSplit },
 		{ wn, hn, -nearSplit },
 		{ wn, -hn, -nearSplit },
@@ -273,57 +273,60 @@ ShadowPass::CalculateCascadeViewProj(
 
 	};
 
-	glm::vec3 localCenter(0.f);
-	for(const glm::vec3& corner : localCorners) {
+	Vector3 localCenter(0.f);
+	for(const Vector3& corner : localCorners) {
 		localCenter += corner;
 	}
 
 	localCenter /= 8.f;
 
 	float radius = 0.f;
-	for (const glm::vec3& corner : localCorners) {
-		radius = std::max(radius, glm::distance(localCenter, corner));
+	for (const Vector3& corner : localCorners) {
+		radius = std::max(radius, Vector3::Distance(localCenter, corner));
 	}
 
-	const glm::mat4 cameraWorld = glm::inverse(this->m_cameraView);
-	const glm::vec3 worldCenter = glm::vec3(cameraWorld * glm::vec4(localCenter, 1.f));
+	const GPUMath::Mat4 cameraWorld = GPUMath::Inverse(this->m_cameraView);
+	const Vector3 worldCenter = Vector3(cameraWorld * Vector4(localCenter, 1.f));
 
 	/* Stable light direction and view matrix */
-	const glm::vec3 lightDir = glm::normalize(this->m_sunDirection);
-	const glm::vec3 up = (std::abs(lightDir.y) > .99f) ? glm::vec3(0.f, 0.f, 1.f) : glm::vec3(0.f, 1.f, 0.f);
+	const Vector3 lightDir = Vector3::Normalize(this->m_sunDirection);
+	const Vector3 up = (std::abs(lightDir.y) > .99f) ? Vector3(0.f, 0.f, 1.f) : Vector3(0.f, 1.f, 0.f);
 
-	const glm::mat4 lightView = glm::lookAt(
+	const GPUMath::Mat4 lightView = GPUMath::LookAt(
 		worldCenter + lightDir * radius, 
 		worldCenter,
 		up
 	);
 
 	/* Orthographic projection centered on the sphere */
-	glm::mat4 lightOrtho = glm::ortho(-radius, radius, -radius, radius, -radius * 10.f, radius * 10.f);
+	GPUMath::Mat4 lightOrtho = GPUMath::OrthographicRH(2.f * radius, 2.f * radius, -radius * 10.f, radius * 10.f);
 
 	/* Correction Matrix (Flip Y + Map Z 0..1) */
-	const glm::mat4 correction = glm::mat4(
+	const GPUMath::Mat4 correction = GPUMath::Mat4(
 		1.0f, 0.0f, 0.0f, 0.0f,
 		0.0f, -1.0f, 0.0f, 0.0f,
-		0.0f, 0.0f, 0.5f, 0.0f,
-		0.0f, 0.0f, 0.5f, 1.0f
+		0.0f, 0.0f, 0.5f, 0.5f,
+		0.0f, 0.0f, 0.0f, 1.0f
 	);
 	lightOrtho = correction * lightOrtho;
 
 	/*  Eliminate shimmering by snapping the light-space origin to texel increments */
-	const glm::mat4 shadowMatrix = lightOrtho * lightView;
-	glm::vec4 shadowOrigin = shadowMatrix * glm::vec4(0.f, 0.f, 0.f, 1.f);
+	const GPUMath::Mat4 shadowMatrix = lightOrtho * lightView;
+	Vector4 shadowOrigin = shadowMatrix * Vector4(0.f, 0.f, 0.f, 1.f);
 	
 	const float shadowMapSize = static_cast<float>(CSM_SHADOW_MAP_SIZE);
 	shadowOrigin *= shadowMapSize / 2.f;
 
-	const glm::vec4 roundedOrigin = glm::round(shadowOrigin);
-	glm::vec4 roundOffset = roundedOrigin - shadowOrigin;
+	const Vector4 roundedOrigin = Vector4::Round(shadowOrigin);
+	Vector4 roundOffset = roundedOrigin - shadowOrigin;
 	roundOffset = roundOffset * (2.f / shadowMapSize);
 	roundOffset.z = 0.f;
 	roundOffset.w = 0.f;
 
-	lightOrtho[3] += roundOffset;
+	lightOrtho[0].Set(3, lightOrtho[0][3] + roundOffset.x);
+	lightOrtho[1].Set(3, lightOrtho[1][3] + roundOffset.y);
+	lightOrtho[2].Set(3, lightOrtho[2][3] + roundOffset.z);
+	lightOrtho[3].Set(3, lightOrtho[3][3] + roundOffset.w);
 
 	this->m_cascades[nCascadeIdx].viewProj = lightOrtho * lightView;
 
@@ -462,7 +465,7 @@ ShadowPass::CreateShadowResources() {
 			vec4 cascadeSplits;
 		}
 	*/
-	const uint32_t nUBOSize = sizeof(glm::mat4) * CSM_CASCADE_COUNT + sizeof(glm::vec4);
+	const uint32_t nUBOSize = sizeof(GPUMath::Mat4) * CSM_CASCADE_COUNT + sizeof(Vector4);
 	const uint32_t nAlignedSize = NextPowerOf2(nUBOSize);
 
 	RingBufferCreateInfo uboInfo = { };
@@ -627,11 +630,11 @@ ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascad
 	const CascadeData cascade = this->m_cascades[nCascadeIdx];
 
 	/* Calculate frustum planes for this cascade */
-	glm::vec4 frustumPlanes[6];
+	Vector4 frustumPlanes[6];
 	this->ExtractFrustumPlanes(cascade.viewProj, frustumPlanes);
 
 	FrustumData frustumData = { };
-	frustumData.viewProj = cascade.viewProj;
+	frustumData.viewProj = GPUMath::Transpose(cascade.viewProj);
 	memcpy(frustumData.frustumPlanes, frustumPlanes, sizeof(frustumPlanes));
 
 	/* Upload frustum data to the ring buffer */
@@ -695,7 +698,7 @@ ShadowPass::CreatePipeline() {
 
 	/* Create pipeline layout */
 	PushConstantRange pushRange = { };
-	pushRange.nSize = sizeof(glm::mat4) + sizeof(uint32_t);
+	pushRange.nSize = sizeof(GPUMath::Mat4) + sizeof(uint32_t);
 	pushRange.stage = EShaderStage::VERTEX;
 	
 	PipelineLayoutCreateInfo layoutInfo = { };
@@ -749,46 +752,58 @@ ShadowPass::CreatePipeline() {
 * @param planes Out frustum planes array (size = 6)
 */
 void
-ShadowPass::ExtractFrustumPlanes(const glm::mat4& viewProj, glm::vec4 planes[6]) {
+ShadowPass::ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 planes[6]) {
 	/* Left plane */
-	planes[0].x = viewProj[0][3] + viewProj[0][0];
-	planes[0].y = viewProj[1][3] + viewProj[1][0];
-	planes[0].z = viewProj[2][3] + viewProj[2][0];
-	planes[0].w = viewProj[3][3] + viewProj[3][0];
+	planes[0] = Vector4(
+		viewProj[3][0] + viewProj[0][0],
+		viewProj[3][1] + viewProj[0][1],
+		viewProj[3][2] + viewProj[0][2],
+		viewProj[3][3] + viewProj[0][3]
+	);
 
 	/* Right plane */
-	planes[1].x = viewProj[0][3] - viewProj[0][0];
-	planes[1].y = viewProj[1][3] - viewProj[1][0];
-	planes[1].z = viewProj[2][3] - viewProj[2][0];
-	planes[1].w = viewProj[3][3] - viewProj[3][0];
+	planes[1] = Vector4(
+		viewProj[3][0] - viewProj[0][0],
+		viewProj[3][1] - viewProj[0][1],
+		viewProj[3][2] - viewProj[0][2],
+		viewProj[3][3] - viewProj[0][3]
+	);
 
 	/* Bottom plane */
-	planes[2].x = viewProj[0][3] + viewProj[0][1];
-	planes[2].y = viewProj[1][3] + viewProj[1][1];
-	planes[2].z = viewProj[2][3] + viewProj[2][1];
-	planes[2].w = viewProj[3][3] + viewProj[3][1];
+	planes[2] = Vector4(
+		viewProj[3][0] + viewProj[1][0],
+		viewProj[3][1] + viewProj[1][1],
+		viewProj[3][2] + viewProj[1][2],
+		viewProj[3][3] + viewProj[1][3]
+	);
 
 	/* Top plane */
-	planes[3].x = viewProj[0][3] - viewProj[0][1];
-	planes[3].y = viewProj[1][3] - viewProj[1][1];
-	planes[3].z = viewProj[2][3] - viewProj[2][1];
-	planes[3].w = viewProj[3][3] - viewProj[3][1];
+	planes[3] = Vector4(
+		viewProj[3][0] - viewProj[1][0],
+		viewProj[3][1] - viewProj[1][1],
+		viewProj[3][2] - viewProj[1][2],
+		viewProj[3][3] - viewProj[1][3]
+	);
 
-	/* Near plane */
-	planes[4].x = viewProj[0][3] + viewProj[0][2];
-	planes[4].y = viewProj[1][3] + viewProj[1][2];
-	planes[4].z = viewProj[2][3] + viewProj[2][2];
-	planes[4].w = viewProj[3][3] + viewProj[3][2];
+	/* Near plane (Vulkan depth range 0..1) */
+	planes[4] = Vector4(
+		viewProj[2][0],
+		viewProj[2][1],
+		viewProj[2][2],
+		viewProj[2][3]
+	);
 
 	/* Far plane */
-	planes[5].x = viewProj[0][3] - viewProj[0][2];
-	planes[5].y = viewProj[1][3] - viewProj[1][2];
-	planes[5].z = viewProj[2][3] - viewProj[2][2];
-	planes[5].w = viewProj[3][3] - viewProj[3][2];
+	planes[5] = Vector4(
+		viewProj[3][0] - viewProj[2][0],
+		viewProj[3][1] - viewProj[2][1],
+		viewProj[3][2] - viewProj[2][2],
+		viewProj[3][3] - viewProj[2][3]
+	);
 
 	/* Normalize planes */
 	for (uint32_t i = 0; i < 6; i++) {
-		const float length = glm::length(glm::vec3(planes[i]));
+		const float length = Vector3::Length(Vector3(planes[i].x, planes[i].y, planes[i].z));
 		planes[i] /= length;
 	}
 }

@@ -52,8 +52,8 @@ SkyboxPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 	this->m_camBuff->Reset(nFrameIndex);
 
 	SkyboxCamera camData = { };
-	camData.inverseView = glm::affineInverse(this->m_view);
-	camData.inverseProj = glm::inverse(this->m_proj);
+	camData.inverseView = GPUMath::Transpose(GPUMath::AffineInverse(this->m_view));
+	camData.inverseProj = GPUMath::Transpose(GPUMath::Inverse(this->m_proj));
 	camData.camPos = this->m_cameraPosition;
 
 	uint32_t nCamDataSize = 0;

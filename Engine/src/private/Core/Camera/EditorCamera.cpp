@@ -17,9 +17,9 @@ void EditorCamera::Update() {
 	Camera::Update();
 
 	/* Always recalculate projection with current aspect ratio */
-	this->m_projection = glm::perspectiveFovRH(
-		glm::radians(70.f),
-		static_cast<float>(this->m_nWidth), static_cast<float>(this->m_nHeight), 
+	this->m_projection = GPUMath::PerspectiveFovRH(
+		GPUMath::ToRadians(70.f),
+		static_cast<float>(this->m_nWidth) / static_cast<float>(this->m_nHeight),
 		.01f, 1000.f
 	);
 
@@ -72,10 +72,10 @@ void EditorCamera::Update() {
 			)
 		);*/
 
-		this->m_view = glm::mat4(1.f);
-		this->m_view = glm::rotate(this->m_view, glm::radians(this->transform.rotation.x), glm::vec3(1.f, 0.f, 0.f));
-		this->m_view = glm::rotate(this->m_view, glm::radians(this->transform.rotation.y), glm::vec3(0.f, 1.f, 0.f));
-		this->m_view = glm::translate(this->m_view, {
+		this->m_view = GPUMath::Mat4::Identity();
+		this->m_view = this->m_view * GPUMath::RotationX(GPUMath::ToRadians(this->transform.rotation.x));
+		this->m_view = this->m_view * GPUMath::RotationY(GPUMath::ToRadians(this->transform.rotation.y));
+		this->m_view = GPUMath::Translate(this->m_view, Vector3{
 			-this->transform.location.x,
 			-this->transform.location.y,
 			this->transform.location.z

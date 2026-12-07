@@ -1,6 +1,7 @@
 #pragma once
 #include <iostream>
 #include "Math/Vector3.h"
+#include "Math/GPU/Math.h"
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -26,5 +27,5 @@ struct Transform {
 
 	Vector3 RotatePoint(Vector3& point);
 
-	glm::mat4 GetWorldMatrix() const;
+	GPUMath::Mat4 GetWorldMatrix() const;
 };

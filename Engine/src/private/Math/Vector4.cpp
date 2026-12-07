@@ -16,42 +16,42 @@ Vector4::Vector4(const Vector3& v, float w) {
 }
 
 Vector4
-Vector4::operator+(const Vector4& v) {
+Vector4::operator+(const Vector4& v) const {
     return Vector4{ x + v.x, y + v.y, z + v.z, w + v.w };
 }
 
 Vector4
-Vector4::operator-(const Vector4& v) {
+Vector4::operator-(const Vector4& v) const {
     return Vector4{ x - v.x, y - v.y, z - v.z, w - v.w };
 }
 
 Vector4
-Vector4::operator*(const Vector4& v) {
+Vector4::operator*(const Vector4& v) const {
     return Vector4{ x * v.x, y * v.y, z * v.z, w * v.w };
 }
 
 Vector4
-Vector4::operator/(const Vector4& v) {
+Vector4::operator/(const Vector4& v) const {
     return Vector4{ x / v.x, y / v.y, z / v.z, w / v.w };
 }
 
 Vector4
-Vector4::operator+(float value) {
+Vector4::operator+(float value) const {
     return Vector4{ x + value, y + value, z + value, w + value };
 }
 
 Vector4
-Vector4::operator-(float value) {
+Vector4::operator-(float value) const {
     return Vector4{ x - value, y - value, z - value, w - value };
 }
 
 Vector4
-Vector4::operator*(float value) {
+Vector4::operator*(float value) const {
     return Vector4{ x * value, y * value, z * value, w * value };
 }
 
 Vector4
-Vector4::operator/(float value) {
+Vector4::operator/(float value) const {
     return Vector4{ x / value, y / value, z / value, w / value };
 }
 

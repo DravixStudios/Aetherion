@@ -50,14 +50,14 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
     this->m_viewProjBuffer->Reset(nFrameIdx);
 
     /* Projection matrices for each cubemap face */
-    const glm::mat4 captureProjection = glm::perspective(glm::radians(90.f), 1.f, .1f, 10.f);
-    const glm::mat4 captureViews[] = {
-        glm::lookAt(glm::vec3(0.f), glm::vec3(-1.f, 0.f, 0.f), glm::vec3(0.f, 1.f, 0.f)), // +X
-        glm::lookAt(glm::vec3(0.f), glm::vec3(1.f, 0.f, 0.f), glm::vec3(0.f, 1.f, 0.f)), // -X
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, 1.f, 0.f), glm::vec3(0.f, 0.f, -1.f)), // +Y
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, -1.f, 0.f), glm::vec3(0.f, 0.f, 1.f)), // -Y
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, 0.f, 1.f), glm::vec3(0.f, 1.f, 0.f)), // +Z
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, 0.f, -1.f), glm::vec3(0.f, 1.f, 0.f)) // -Z
+    const GPUMath::Mat4 captureProjection = GPUMath::PerspectiveFovRH(GPUMath::ToRadians(90.f), 1.f, .1f, 10.f);
+    const GPUMath::Mat4 captureViews[] = {
+        GPUMath::LookAt(Vector3(0.f), Vector3(-1.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f)), // +X
+        GPUMath::LookAt(Vector3(0.f), Vector3(1.f, 0.f, 0.f),  Vector3(0.f, 1.f, 0.f)), // -X
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 1.f, 0.f),  Vector3(0.f, 0.f, -1.f)), // +Y
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, -1.f, 0.f), Vector3(0.f, 0.f, 1.f)), // -Y
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 0.f, 1.f),  Vector3(0.f, 1.f, 0.f)), // +Z
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 0.f, -1.f), Vector3(0.f, 1.f, 0.f)) // -Z
     };
 
     const ClearValue clearValue{ { 0.f, 0.f, 0.f, 1.f } };
@@ -92,12 +92,12 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
         context->BindDescriptorSets(0, Vector{ this->m_irradianceSet });
 
         struct {
-            glm::mat4 View;
-            glm::mat4 Projection;
+            GPUMath::Mat4 View;
+            GPUMath::Mat4 Projection;
         } pushData;
 
-        pushData.View = captureViews[nFace];
-        pushData.Projection = captureProjection;
+        pushData.View = GPUMath::Transpose(captureViews[nFace]);
+        pushData.Projection = GPUMath::Transpose(captureProjection);
 
         context->PushConstants(this->m_irradianceLayout, EShaderStage::VERTEX, 0, sizeof(pushData), &pushData);
 
@@ -135,8 +135,8 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
             context->BindPipeline(this->m_prefilterPipeline);
 
             ViewProjection viewProj = {
-               captureViews[nFace],
-               captureProjection
+               GPUMath::Transpose(captureViews[nFace]),
+               GPUMath::Transpose(captureProjection)
             };
 
             uint32_t nViewProjectionOffset = 0;
@@ -428,7 +428,7 @@ IBLGenerator::CreatePipelines() {
     irradiancePS->LoadFromGLSL("shaders/IrradianceConvolution.frag", EShaderStage::FRAGMENT);
 
     pushRange.stage = EShaderStage::VERTEX;
-    pushRange.nSize = sizeof(glm::mat4) * 2;
+    pushRange.nSize = sizeof(GPUMath::Mat4) * 2;
 
     PipelineLayoutCreateInfo irradianceLayoutInfo = { };
     irradianceLayoutInfo.setLayouts = { this->m_irradianceSetLayout };

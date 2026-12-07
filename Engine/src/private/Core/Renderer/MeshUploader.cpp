@@ -34,14 +34,14 @@ MeshUploader::Upload(const MeshData& meshData) {
 		material.nEmissiveIndex = this->QueueTextureUpload(subData.emissive);
 		material.nNormalIndex = this->QueueTextureUpload(subData.normal);
 
-		material.albedoColor = glm::vec4(
+		material.albedoColor = Vector4(
 			subData.albedoColor.x,
 			subData.albedoColor.y,
 			subData.albedoColor.z,
 			subData.albedoColor.w
 		);
 
-		material.emissiveColor = glm::vec4(
+		material.emissiveColor = Vector4(
 			subData.emissiveColor.x,
 			subData.emissiveColor.y,
 			subData.emissiveColor.z,

@@ -11,6 +11,11 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 
+#include <Math/Vector2.h>
+#include <Math/Vector3.h>
+#include <Math/Vector4.h>
+#include <Math/GPU/Math.h>
+
 #include <nanosvg/nanosvg.h>
 #include <nanosvg/nanosvgrast.h>
 
@@ -98,20 +103,20 @@ namespace impl {
 }
 
 struct Vertex {
-	glm::vec3 position;
-	glm::vec3 normal;
-	glm::vec2 texCoord;
+	Vector3 position;
+	Vector3 normal;
+	Vector2 texCoord;
 };
 
 struct ScreenQuadVertex {
-    glm::vec3 position;
-    glm::vec2 texCoord;
+    Vector3 position;
+    Vector2 texCoord;
 };
 
 struct WVP {
-	glm::mat4 World;
-	glm::mat4 View;
-	glm::mat4 Projection;
+	GPUMath::Mat4 World;
+	GPUMath::Mat4 View;
+	GPUMath::Mat4 Projection;
 };
 
 struct ObjectInstanceData {
@@ -125,8 +130,8 @@ struct MaterialInstanceData {
     uint32_t emissiveIndex;
     uint32_t normalIndex;
 
-    glm::vec4 albedoColor;
-    glm::vec4 emissiveColor;
+    Vector4 albedoColor;
+    Vector4 emissiveColor;
     float ao;
     float roughness;
     float metallic;
@@ -165,16 +170,16 @@ struct CollectedDrawData {
     Vector<WVP> wvps;
     uint32_t nTotalBatches = 0;
 
-    glm::mat4 viewProj = glm::mat4(1.f);
-    glm::mat4 view = glm::mat4(1.f);
-    glm::mat4 proj = glm::mat4(1.f);
-    glm::mat4 invViewProj = glm::mat4(1.f);
-    glm::vec3 cameraPosition = glm::vec3(1.f);
+    GPUMath::Mat4 viewProj = GPUMath::Mat4::Identity();
+    GPUMath::Mat4 view = GPUMath::Mat4::Identity();
+    GPUMath::Mat4 proj = GPUMath::Mat4::Identity();
+    GPUMath::Mat4 invViewProj = GPUMath::Mat4::Identity();
+    Vector3 cameraPosition = Vector3(1.f);
 };
 
 struct FrustumData {
-    glm::mat4 viewProj = glm::mat4(1.f);
-    glm::vec4 frustumPlanes[6];
+    GPUMath::Mat4 viewProj = GPUMath::Mat4::Identity();
+    Vector4 frustumPlanes[6];
 };
 
 inline String GetExecutableDir() {

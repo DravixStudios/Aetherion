@@ -15,15 +15,15 @@ SceneCollector::Collect(Scene* scene) {
 
 	/* Get the current camera's View and Projection */
 	const Camera* cam = scene->GetCurrentCamera();
-	glm::mat4 view = cam->GetView();
-	glm::mat4 proj = cam->GetProjection();
-	glm::mat4 invViewProj = cam->GetInvViewProjection();
+	GPUMath::Mat4 view = cam->GetView();
+	GPUMath::Mat4 proj = cam->GetProjection();
+	GPUMath::Mat4 invViewProj = cam->GetInvViewProjection();
 
-	result.viewProj = view * proj;
+	result.viewProj = proj * view;
 	result.view = view;
 	result.proj = proj;
 	result.invViewProj = invViewProj;
-	result.cameraPosition = glm::vec3(cam->transform.location.x, cam->transform.location.y, cam->transform.location.z);
+	result.cameraPosition = Vector3(cam->transform.location.x, cam->transform.location.y, cam->transform.location.z);
 
 	Map<String, GameObject*> gameObjects;
 	Ref<Hierarchy::HierarchyNode> rootNode = scene->GetHierarchy().root;
@@ -45,16 +45,16 @@ SceneCollector::Collect(Scene* scene) {
 		if (uploadIt == this->m_uploadedMeshes->end()) continue;
 
 		const UploadedMesh& uploadedMesh = uploadIt->second;
-		glm::mat4 world = gameObject->transform.GetWorldMatrix();
+		GPUMath::Mat4 world = gameObject->transform.GetWorldMatrix();
 
 		for (auto& [idx, subMesh] : uploadedMesh.subMeshes) {
 			const uint32_t nWvpIdx = static_cast<uint32_t>(result.wvps.size());
 			const uint32_t nMaterialIdx = static_cast<uint32_t>(result.materials.size());
 
 			WVP wvp = { };
-			wvp.World = world;
-			wvp.View = view;
-			wvp.Projection = proj;
+			wvp.World = GPUMath::Transpose(world);
+			wvp.View = GPUMath::Transpose(view);
+			wvp.Projection = GPUMath::Transpose(proj);
 
 			result.wvps.push_back(wvp);
 
@@ -76,7 +76,7 @@ SceneCollector::Collect(Scene* scene) {
 			result.materials.push_back(material);
 
 			ObjectInstanceData instance = { };
-			instance.wvpOffset = nWvpIdx * sizeof(WVP);
+			instance.wvpOffset = static_cast<uint32_t>(nWvpIdx * sizeof(WVP));
 			instance.materialOffset = nMaterialIdx * sizeof(MaterialInstanceData);
 
 			result.instances.push_back(instance);

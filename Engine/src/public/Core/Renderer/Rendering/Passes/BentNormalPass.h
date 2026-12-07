@@ -12,7 +12,7 @@ public:
 	void SetInput(TextureHandle normal, TextureHandle depth);
 	void SetOutput(TextureHandle bentNormal);
 
-	void SetCameraData(glm::mat4 view, glm::mat4 projection);
+	void SetCameraData(GPUMath::Mat4 view, GPUMath::Mat4 projection);
 
 	TextureHandle GetOutput() const { return this->m_output; }
 
@@ -23,9 +23,9 @@ public:
 
 private:
 	struct CameraData {
-		glm::mat4 inverseView;
-		glm::mat4 inverseProjection;
-		glm::mat4 projection;
+		GPUMath::Mat4 inverseView;
+		GPUMath::Mat4 inverseProjection;
+		GPUMath::Mat4 projection;
 		float radius = .5f;
 	};
 
@@ -64,8 +64,8 @@ private:
 
 	uint32_t m_nFramesInFlight;
 
-	glm::mat4 m_view = glm::mat4(1.f);
-	glm::mat4 m_projection = glm::mat4(1.f);
+	GPUMath::Mat4 m_view = GPUMath::Mat4::Identity();
+	GPUMath::Mat4 m_projection = GPUMath::Mat4::Identity();
 
 	ESampleCount m_sampleCount = ESampleCount::SAMPLE_1;
 };

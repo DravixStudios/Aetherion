@@ -34,7 +34,7 @@ public:
 	ImVec2 GetPendingSize() const { return this->m_pendingSize; }
 	void ClearPendingResize() { this->m_bPendingResize = false; }
 
-	glm::vec3 GetSunRotation() const { return this->m_sunRotation; }
+	Vector3 GetSunRotation() const { return this->m_sunRotation; }
 	bool SunChanged() { return this->m_bSunChanged; }
 	void NotifySunUpdated() { this->m_bSunChanged = false; }
 
@@ -67,7 +67,7 @@ private:
 
 	uint32_t m_nFramesInFlight = 0;
 
-	glm::vec3 m_sunRotation = glm::vec3(70.f, 70.f, 0.f);
+	Vector3 m_sunRotation = Vector3(70.f, 70.f, 0.f);
 	bool m_bSunChanged = true; // True by default for first calculations
 
 	Ref<DescriptorPool> m_pool;

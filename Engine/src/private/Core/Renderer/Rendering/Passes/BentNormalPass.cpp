@@ -110,9 +110,9 @@ BentNormalPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphC
 	this->m_cameraBuff->Reset(nImgIdx);
 	
 	CameraData cameraData = { };
-	cameraData.inverseView = glm::affineInverse(this->m_view);
-	cameraData.inverseProjection = glm::inverse(this->m_projection);
-	cameraData.projection = this->m_projection;
+	cameraData.inverseView = GPUMath::Transpose(GPUMath::AffineInverse(this->m_view));
+	cameraData.inverseProjection = GPUMath::Transpose(GPUMath::Inverse(this->m_projection));
+	cameraData.projection = GPUMath::Transpose(this->m_projection);
 	cameraData.radius = 1.f;
 
 	uint32_t nCamDataOffset = 0;
@@ -236,7 +236,7 @@ BentNormalPass::CreatePipeline() {
 }
 
 void
-BentNormalPass::SetCameraData(glm::mat4 view, glm::mat4 projection) {
+BentNormalPass::SetCameraData(GPUMath::Mat4 view, GPUMath::Mat4 projection) {
 	this->m_view = view;
 	this->m_projection = projection;
 }

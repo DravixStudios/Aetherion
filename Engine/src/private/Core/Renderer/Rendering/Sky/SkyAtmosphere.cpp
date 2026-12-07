@@ -50,21 +50,21 @@ SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
     const ClearValue clearValue{ { 0.f, 0.f, 0.f, 1.f } };
 
     /* Cubemap capture matrices (same as IBLGenerator) */
-    const glm::mat4 captureProjection = glm::perspective(glm::radians(90.f), 1.f, .1f, 10.f);
-    const glm::mat4 captureViews[] = {
-        glm::lookAt(glm::vec3(0.f), glm::vec3(-1.f, 0.f, 0.f), glm::vec3(0.f, 1.f, 0.f)), // +X
-        glm::lookAt(glm::vec3(0.f), glm::vec3(1.f, 0.f, 0.f), glm::vec3(0.f, 1.f, 0.f)), // -X
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, 1.f, 0.f), glm::vec3(0.f, 0.f, -1.f)), // +Y
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, -1.f, 0.f), glm::vec3(0.f, 0.f, 1.f)), // -Y
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, 0.f, 1.f), glm::vec3(0.f, 1.f, 0.f)), // +Z
-        glm::lookAt(glm::vec3(0.f), glm::vec3(0.f, 0.f, -1.f), glm::vec3(0.f, 1.f, 0.f)) // -Z
+    const GPUMath::Mat4 captureProjection = GPUMath::PerspectiveFovRH(GPUMath::ToRadians(90.f), 1.f, .1f, 10.f);
+    const GPUMath::Mat4 captureViews[] = {
+        GPUMath::LookAt(Vector3(0.f), Vector3(-1.f, 0.f, 0.f), Vector3(0.f, 1.f, 0.f)), // +X
+        GPUMath::LookAt(Vector3(0.f), Vector3(1.f, 0.f, 0.f),  Vector3(0.f, 1.f, 0.f)), // -X
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 1.f, 0.f),  Vector3(0.f, 0.f, -1.f)), // +Y
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, -1.f, 0.f), Vector3(0.f, 0.f, 1.f)), // -Y
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 0.f, 1.f),  Vector3(0.f, 1.f, 0.f)), // +Z
+        GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 0.f, -1.f), Vector3(0.f, 1.f, 0.f)) // -Z
     };
 
     for (uint32_t nFace = 0; nFace < 6; nFace++) {
         /* Allocate per-face camera data from ring buffer */
         CameraData camData = { };
-        camData.view = captureViews[nFace];
-        camData.proj = captureProjection;
+        camData.view = GPUMath::Transpose(captureViews[nFace]);
+        camData.proj = GPUMath::Transpose(captureProjection);
 
         uint32_t nCamDataOffset = 0;
         void* pCamData = this->m_camDataBuff->Allocate(sizeof(camData), nCamDataOffset);
@@ -386,7 +386,7 @@ SkyAtmosphere::CreatePipeline() {
 * @param sunDir Sun direction
 */
 void 
-SkyAtmosphere::SetSunDirection(const glm::vec3& sunDir) {
+SkyAtmosphere::SetSunDirection(const Vector3& sunDir) {
     this->m_sunDir = sunDir;
 }
 
@@ -397,7 +397,7 @@ SkyAtmosphere::SetSunDirection(const glm::vec3& sunDir) {
 * @param proj Camera projection
 */
 void 
-SkyAtmosphere::SetViewProjection(const glm::mat4& view, const glm::mat4& proj) {
+SkyAtmosphere::SetViewProjection(const GPUMath::Mat4& view, const GPUMath::Mat4& proj) {
     this->m_view = view;
     this->m_proj = proj;
 }
