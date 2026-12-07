@@ -21,4 +21,29 @@ struct Vector3 {
 	Vector3 operator-(float value);
 	Vector3 operator*(float value);
 	Vector3 operator/(float value);
+
+	float 
+	Dot(const Vector3& a, const Vector3& b) {
+		return a.x * b.x + a.y * b.y + a.z * b.z;
+	}
+
+	Vector3
+	Cross(const Vector3& a, const Vector3& b) {
+		return Vector3(
+			a.y * b.z - a.z * b.y,
+			a.z * b.x - a.x * b.z,
+			a.x * b.y - a.y * b.x
+		);
+	}
+
+	Vector3
+	Normalize(const Vector3& v) {
+		const float lenSq = Dot(v, v);
+		if (lenSq <= 1e16f) {
+			return Vector3(0.f, 0.f, 0.f);
+		}
+
+		const float invLen = 1.f / std::sqrt(lenSq);
+		return Vector3(v.x * invLen, v.y * invLen, v.z * invLen);
+	}
 };
