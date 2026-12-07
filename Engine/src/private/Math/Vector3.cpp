@@ -1,4 +1,5 @@
 #include "Math/Vector3.h"
+#include "Math/Vector4.h"
 
 Vector3::Vector3(const Vector3& v) {
     this->x = v.x;
@@ -16,6 +17,20 @@ Vector3::Vector3(float s) {
     this->x = s;
     this->y = s;
     this->z = s;
+}
+
+Vector3::Vector3(const Vector4& v) {
+    if (std::fabs(v.w) > 1e-8f) {
+        const float invW = 1.f / v.w;
+        x = v.x * invW;
+        y = v.y * invW;
+        z = v.z * invW;
+    }
+    else {
+        x = v.x;
+        y = v.y;
+        z = v.z;
+    }
 }
 
 Vector3 

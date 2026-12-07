@@ -1,6 +1,8 @@
 #pragma once
 #include <iostream>
 
+struct Vector4;
+
 /* Our Vector3 structure */
 struct Vector3 {
 	/* XYZ */
@@ -11,6 +13,8 @@ struct Vector3 {
 	Vector3(const Vector3& v);
 	Vector3(float x, float y, float z);
 	Vector3(float s);
+
+	explicit Vector3(const Vector4& v);
 
 	/* Operator overloadings */
 	Vector3 operator+(const Vector3& v) const;
@@ -59,13 +63,21 @@ struct Vector3 {
 	}
 
 	static float
-	DistanceSq(const Vector3& a, const Vector3& b) {
-		const Vector3 d = a - b;
-		return Dot(a, b);
+	Length(const Vector3& v) {
+		return std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+	}
+
+	static Vector3
+	Round(const Vector3& v) {
+		return Vector3(
+			std::round(v.x),
+			std::round(v.y),
+			std::round(v.z)
+		);
 	}
 
 	static float
 	Distance(const Vector3& a, const Vector3& b) {
-		return std::sqrt(DistanceSq(a, b));
+		return Length(a - b);
 	}
 };

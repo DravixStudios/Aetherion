@@ -55,3 +55,75 @@ Vector4::operator/(float value) {
     return Vector4{ x / value, y / value, z / value, w / value };
 }
 
+Vector4 
+Vector4::operator+=(const Vector4& v) {
+    x += v.x;
+    y += v.y;
+    z += v.z;
+    w += v.w;
+    return *this;
+}
+
+Vector4
+Vector4::operator-=(const Vector4& v) {
+    x -= v.x;
+    y -= v.y;
+    z -= v.z;
+    w -= v.w;
+    return *this;
+}
+
+Vector4 
+Vector4::operator*=(const Vector4& v) {
+    x *= v.x;
+    y *= v.y;
+    z *= v.z;
+    w *= v.w;
+    return *this;
+}
+
+Vector4 
+Vector4::operator/=(const Vector4& v) {
+    x /= v.x;
+    y /= v.y;
+    z /= v.z;
+    w /= v.w;
+    return *this;
+}
+
+Vector4 
+Vector4::operator+=(float value) {
+    x += value;
+    y += value;
+    z += value;
+    w += value;
+    return *this;
+}
+
+Vector4
+Vector4::operator-=(float value) {
+    x -= value;
+    y -= value;
+    z -= value;
+    w -= value;
+    return *this;
+}
+
+Vector4
+Vector4::operator*=(float value) {
+    x *= value;
+    y *= value;
+    z *= value;
+    w *= value;
+    return *this;
+}
+
+Vector4 
+Vector4::operator/=(float value) {
+    const float inv = 1.f / value;
+    x *= inv;
+    y *= inv;
+    z *= inv;
+    w *= inv;
+    return *this;
+}

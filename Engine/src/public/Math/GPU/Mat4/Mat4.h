@@ -422,4 +422,22 @@ namespace GPUMath {
 	LookAt(const Vector3& eye, const Vector3& target, const Vector3& up) {
 		return LookAtRH(eye, target, up);
 	}
+
+	inline Vector4
+	Multiply(const Mat4& m, const Vector4& v) {
+		float rows[16];
+		StoreMat4(m, rows);
+
+		return Vector4(
+			rows[0] * v.x + rows[1] * v.y + rows[2] * v.z + rows[3] * v.w,
+			rows[4] * v.x + rows[5] * v.y + rows[6] * v.z + rows[7] * v.w,
+			rows[8] * v.x + rows[9] * v.y + rows[10] * v.z + rows[11] * v.w,
+			rows[12] * v.x + rows[13] * v.y + rows[14] * v.z + rows[15] * v.w
+		);
+	}
+
+	inline Vector4
+	operator*(const Mat4& m, const Vector4& v) {
+		return Multiply(m, v);
+	}
 } // namespace GPUMath
