@@ -41,6 +41,17 @@ struct alignas(16) Mat4 {
 		return r;
 	}
 
+	Mat4
+	operator-(const Mat4& other) const {
+		Mat4 r;
+
+		for (int i = 0; i < 4; ++i) {
+			r.rows[i] = _mm_sub_ps(rows[i], other.rows[i]);
+		}
+
+		return r;
+	}
+
 	Mat4 
 	operator*(float s) const {
 		Mat4 r;
@@ -98,6 +109,34 @@ struct alignas(16) Mat4 {
 		}
 
 		return r;
+	}
+
+	Mat4&
+	operator+=(const Mat4& other) {
+		for (int i = 0; i < 4; ++i) {
+			rows[i] = _mm_add_ps(rows[i], other.rows[i]);
+		}
+
+		return *this;
+	}
+
+	Mat4&
+	operator-=(const Mat4& other) {
+		for (int i = 0; i < 4; ++i) {
+			rows[i] = _mm_sub_ps(rows[i], other.rows[i]);
+		}
+
+		return *this;
+	}
+
+	Mat4&
+	operator*=(float s) {
+		const __m128 scalar = _mm_set1_ps(s);
+		for (int i = 0; i < 4; ++i) {
+			rows[i] = _mm_mul_ps(rows[i], scalar);
+		}
+
+		return *this;
 	}
 
 private:
