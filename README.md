@@ -34,7 +34,6 @@
 - [Assimp](https://github.com/assimp/assimp)
 - [spdlog](https://github.com/gabime/spdlog)
 - [shaderc](https://github.com/google/shaderc)
-- [g-truc/glm](https://github.com/g-truc/glm)
 - [Vulkan](https://www.vulkan.org/)
 - [STB](https://github.com/nothings/stb)
 - [miniz](https://github.com/richgel999/miniz)
@@ -47,3 +46,4 @@
 - [nanosvg](https://github.com/memononen/nanosvg)
 - [nlohmann/json](https://github.com/nlohmann/json)
 - [ninja](https://github.com/ninja-build/ninja)
+- [ImGuizmo](https://github.com/cedricguillemet/imguizmo)
