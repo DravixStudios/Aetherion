@@ -402,6 +402,7 @@ exit /b %EXIT_CODE%
       ""type"": ""default"",
       ""name"": ""{targetName} (Aether/Ninja)"",
       ""project"": ""${{workspaceRoot}}\\{targetName}.vcxproj"",
+      ""preLaunchTask"": ""Aether Build"",
       ""program"": ""${{workspaceRoot}}\\Bin\\{targetName}\\{presetConfig}\\{targetName}.exe"",
       ""currentDir"": ""${{workspaceRoot}}\\Bin\\{targetName}\\{presetConfig}"",
       ""cwd"": ""${{workspaceRoot}}\\Bin\\{targetName}\\{presetConfig}"",

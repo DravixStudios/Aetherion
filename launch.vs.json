@@ -5,6 +5,7 @@
       "type": "default",
       "name": "Aetherion (Aether/Ninja)",
       "project": "${workspaceRoot}\\Aetherion.vcxproj",
+      "preLaunchTask": "Aether Build",
       "program": "${workspaceRoot}\\Bin\\Aetherion\\Debug\\Aetherion.exe",
       "currentDir": "${workspaceRoot}\\Bin\\Aetherion\\Debug",
       "cwd": "${workspaceRoot}\\Bin\\Aetherion\\Debug",
