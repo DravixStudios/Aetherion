@@ -18,15 +18,23 @@ public:
 	size_t Capacity() const noexcept { return m_capacity; }
 	size_t Available() const noexcept { return m_capacity - m_offset; }
 
-private:
-	void* do_allocate(size_t bytes, size_t alignment) override {
+protected:
+	void* 
+	do_allocate(std::size_t bytes, std::size_t alignment) override {
 		return Allocate(bytes, alignment);
 	}
 
-	bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
-		return this == other;
+	void 
+	do_deallocate(void*, std::size_t, std::size_t) override {
+		/* The arena doesn't free allocations individually */
 	}
 
+	bool 
+	do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
+		return static_cast<const std::pmr::memory_resource*>(this) == &other;
+	}
+
+private:
 	Byte* m_pBuffer = nullptr;
 	size_t m_capacity = 0;
 	size_t m_offset = 0;
