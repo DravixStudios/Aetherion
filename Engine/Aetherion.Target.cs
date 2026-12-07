@@ -211,17 +211,6 @@ public class NlohmannExternal : ExternalRules
     }
 }
 
-public class GlmExternal : ExternalRules
-{
-    public GlmExternal()
-    {
-        Name = "glm";
-        Repo = "https://github.com/g-truc/glm";
-        BuildWithCMake = false;
-        IncludePaths.Add(".");
-    }
-}
-
 public class AetherionTarget : TargetRules
 {
     private static void CopyDirectory(string sourceDir, string destinationDir)
@@ -474,7 +463,6 @@ public class AetherionTarget : TargetRules
         Externals.Add(new StbExternal());
         Externals.Add(new TinyExrExternal());
         Externals.Add(new NlohmannExternal());
-        Externals.Add(new GlmExternal());
 
         // Assimp in .cache
         Externals.Add(new AssimpExternal());
