@@ -3,11 +3,11 @@
 #include <cmath>
 
 #if CURRENT_ARCH(ARCH_X64)
-#include <Math/GPU/Mat4_SSE.h>
+#include <Math/GPU/Mat4/Mat4_SSE.h>
 #elif CURRENT_ARCH(ARCH_ARM)
-#include <Math/GPU/Mat4_Neon.h>
+#include <Math/GPU/Mat4/Mat4_Neon.h>
 #else
-#include <Math/GPU/Mat4_Scalar.h>
+#include <Math/GPU/Mat4/Mat4_Scalar.h>
 #endif
 
 namespace GPUMath {
