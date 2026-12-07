@@ -275,6 +275,11 @@ public class AetherionTarget : TargetRules
         return false;
     }
 
+    private void AddConfigurationLibrary(string debugLibrary, string releaseLibrary, bool isDebug)
+    {
+        Libraries.Add(isDebug && HasLibraryFile(debugLibrary) ? debugLibrary : releaseLibrary);
+    }
+
     private static List<string> QueryPkgConfigLibs(string packages)
     {
         var result = new List<string>();
@@ -363,24 +368,12 @@ public class AetherionTarget : TargetRules
                 AddUniqueIncludePath(Path.Combine(vulkanSdk, "Include"));
                 AddUniqueLibraryPath(Path.Combine(vulkanSdk, "Lib"));
                 Libraries.Add("vulkan-1.lib");
-                if (isDebug)
-                {
-                    Libraries.Add("shaderc_combinedd.lib");
-                    Libraries.Add("spirv-cross-cd.lib");
-                    Libraries.Add("spirv-cross-cored.lib");
-                    Libraries.Add("spirv-cross-glsld.lib");
-                    Libraries.Add("spirv-cross-hlsld.lib");
-                    Libraries.Add("spirv-cross-msld.lib");
-                }
-                else
-                {
-                    Libraries.Add("shaderc_combined.lib");
-                    Libraries.Add("spirv-cross-c.lib");
-                    Libraries.Add("spirv-cross-core.lib");
-                    Libraries.Add("spirv-cross-glsl.lib");
-                    Libraries.Add("spirv-cross-hlsl.lib");
-                    Libraries.Add("spirv-cross-msl.lib");
-                }
+                AddConfigurationLibrary("shaderc_combinedd.lib", "shaderc_combined.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-cd.lib", "spirv-cross-c.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-cored.lib", "spirv-cross-core.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-glsld.lib", "spirv-cross-glsl.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-hlsld.lib", "spirv-cross-hlsl.lib", isDebug);
+                AddConfigurationLibrary("spirv-cross-msld.lib", "spirv-cross-msl.lib", isDebug);
             }
 
             Libraries.Add("user32.lib");
