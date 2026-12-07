@@ -122,4 +122,13 @@ struct alignas(16) Mat4 {
 
 		return *this;
 	}
+
+	void
+	Store(float* pOut) const {
+		for (int i = 0; i < 4; ++i) {
+			for (int j = 0; j < 4; ++j) {
+				pOut[i * 4 + j] = rows[i][j];
+			}
+		}
+	}
 };

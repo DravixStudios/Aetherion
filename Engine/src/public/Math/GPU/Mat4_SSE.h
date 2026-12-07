@@ -143,6 +143,13 @@ struct alignas(16) Mat4 {
 		return *this;
 	}
 
+	void 
+	Store(float* pOut) const {
+		for (int i = 0; i < 4; ++i) {
+			_mm_storeu_ps(pOut + i * 4, rows[i]);
+		}
+	}
+
 private:
 	static float 
 	Extract(__m128 v, int i) {

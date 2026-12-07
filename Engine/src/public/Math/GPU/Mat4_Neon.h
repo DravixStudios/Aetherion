@@ -152,5 +152,12 @@ struct alignas(16) Mat4 {
 		
 		return *this;
 	}
+
+	void
+	Store(float* pOut) const {
+		for (int i = 0; i < 4; ++i) {
+			vst1q_f32(pOut + i * 4, rows[i]);
+		}
+	}
 };
 #endif
