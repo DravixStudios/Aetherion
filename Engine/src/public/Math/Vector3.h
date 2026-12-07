@@ -47,4 +47,15 @@ struct Vector3 {
 		const float invLen = 1.f / std::sqrt(lenSq);
 		return Vector3(v.x * invLen, v.y * invLen, v.z * invLen);
 	}
+
+	static float
+	DistanceSq(const Vector3& a, const Vector3& b) {
+		const Vector3 d = a - b;
+		return Dot(a, b);
+	}
+
+	static float
+	Distance(const Vector3& a, const Vector3& b) {
+		return std::sqrt(DistanceSq(a, b));
+	}
 };
