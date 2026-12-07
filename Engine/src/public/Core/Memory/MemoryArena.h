@@ -1,11 +1,12 @@
 #pragma once
 #include <Shared.Common.h>
 #include "Core/Containers.h"
+#include <memory_resource>
 
-class MemoryArena {
+class MemoryArena final : public std::pmr::memory_resource {
 public:
 	explicit MemoryArena(size_t capacity);
-	~MemoryArena();
+	~MemoryArena() override;
 
 	MemoryArena(const MemoryArena&) = delete;
 	MemoryArena& operator=(const MemoryArena&) = delete;
@@ -18,6 +19,14 @@ public:
 	size_t Available() const noexcept { return m_capacity - m_offset; }
 
 private:
+	void* do_allocate(size_t bytes, size_t alignment) override {
+		return Allocate(bytes, alignment);
+	}
+
+	bool do_is_equal(const std::pmr::memory_resource& other) const noexcept override {
+		return this == other;
+	}
+
 	Byte* m_pBuffer = nullptr;
 	size_t m_capacity = 0;
 	size_t m_offset = 0;

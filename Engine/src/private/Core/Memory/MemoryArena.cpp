@@ -15,7 +15,7 @@ MemoryArena::~MemoryArena() {
 
 void* MemoryArena::Allocate(size_t size, size_t alignment) {
 	const uintptr_t current = reinterpret_cast<uintptr_t>(m_pBuffer) + m_offset;
-	const uintptr_t aligned = (current + ALIGNMENT_MACHINE - 1) & ~(alignment - 1);
+	const uintptr_t aligned = (current + alignment - 1) & ~(alignment - 1);
 
 	const size_t padding = aligned - current;
 
