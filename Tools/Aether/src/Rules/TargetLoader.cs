@@ -9,6 +9,21 @@ namespace Aether.Rules;
 
 public static class TargetLoader
 {
+    private static void DeleteDirectory(string path)
+    {
+        if (!Directory.Exists(path))
+            return;
+
+        foreach (string file in Directory.GetFiles(path, "*", SearchOption.AllDirectories))
+        {
+            FileAttributes attributes = File.GetAttributes(file);
+            if ((attributes & FileAttributes.ReadOnly) != 0)
+                File.SetAttributes(file, attributes & ~FileAttributes.ReadOnly);
+        }
+
+        Directory.Delete(path, recursive: true);
+    }
+
     public static TargetRules ResolveTarget(string workspaceRoot, string targetName, string cmakePath, string ninjaPath, string binDir, Preset preset)
     {
         string cachePath = Path.Combine(workspaceRoot, ".cache");
@@ -162,10 +177,8 @@ public static class TargetLoader
 
                 if (!alreadyBuilt)
                 {
-                    if (Directory.Exists(staticLibDir))
-                        Directory.Delete(staticLibDir, recursive: true);
-                    if (Directory.Exists(buildDir))
-                        Directory.Delete(buildDir, recursive: true);
+                    DeleteDirectory(staticLibDir);
+                    DeleteDirectory(buildDir);
 
                     BuildWithCMake(cmakePath, ninjaPath, externalPath, binDir, externalRule.CMakeArguments, target.Configuration);
                     Directory.CreateDirectory(staticLibDir);

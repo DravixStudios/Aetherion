@@ -38,9 +38,18 @@ public class ImGuizmoExternal :  ExternalRules, IExtendedBuild
        {
            Name = "ImGuizmo";
            Repo = "https://github.com/CedricGuillemet/ImGuizmo";
-           BuildWithCMake = true;
-           CMakeArguments = "-DIMGUIZMO_BUILD_EXAMPLE=OFF";
+           BuildWithCMake = false;
            IncludePaths.Add("src");
+           IncludePaths.Add("include");
+           SourceFiles.AddRange(new[]
+           {
+               "src/ImGuizmo.cpp",
+               "src/GraphEditor.cpp",
+               "src/ImCurveEdit.cpp",
+               "src/ImGradient.cpp",
+               "src/ImSequencer.cpp",
+               "src/ImVectorEditor.cpp"
+           });
 
            libDir = Path.Combine(cacheDir, Name);
        }
