@@ -12,12 +12,12 @@
 
 namespace GPUMath {
 	inline Mat4
-		operator*(float s, const Mat4& m) {
+	operator*(float s, const Mat4& m) {
 		return m * s;
 	}
 
 	inline Mat4
-		MakeMat4(const float* m) {
+	MakeMat4(const float* m) {
 		return Mat4(
 			m[0], m[1], m[2], m[3],
 			m[4], m[5], m[6], m[7],
@@ -27,12 +27,12 @@ namespace GPUMath {
 	}
 
 	inline void
-		StoreMat4(const Mat4& m, float* pOut) {
+	StoreMat4(const Mat4& m, float* pOut) {
 		m.Store(pOut);
 	}
 
 	inline Mat4
-		Transpose(const Mat4& m) {
+	Transpose(const Mat4& m) {
 		float a[16];
 		float r[16];
 
@@ -53,7 +53,7 @@ namespace GPUMath {
 	* @returns false if the matrix is singular
 	*/
 	inline bool
-		Inverse(const Mat4& m, Mat4& out) {
+	Inverse(const Mat4& m, Mat4& out) {
 		float a[4][8] = {};
 
 		float values[16];
@@ -120,7 +120,7 @@ namespace GPUMath {
 	* Assumes last row = [0, 0, 0, 1]
 	*/
 	inline bool
-		AffineInverse(const Mat4& m, Mat4& out) {
+	AffineInverse(const Mat4& m, Mat4& out) {
 		float v[16];
 		StoreMat4(m, v);
 
@@ -196,11 +196,18 @@ namespace GPUMath {
 		return true;
 	}
 
+	inline Mat4
+	AffineInverse(Mat4& m) {
+		Mat4 r;
+		ASSERT(AffineInverse(m, r));
+		return r;
+	}
+
 	/**
 	* Left handed perspective FOV
 	*/
 	inline Mat4
-		PerspectiveFovLH(float fovY, float aspect, float nearZ, float farZ) {
+	PerspectiveFovLH(float fovY, float aspect, float nearZ, float farZ) {
 		const float yScale = 1.f / std::tan(fovY * .5f);
 		const float xScale = yScale / aspect;
 
@@ -218,7 +225,7 @@ namespace GPUMath {
 	* Right handed perspective FOV
 	*/
 	inline Mat4
-		PerspectiveFovRH(float fovY, float aspect, float nearZ, float farZ) {
+	PerspectiveFovRH(float fovY, float aspect, float nearZ, float farZ) {
 		const float yScale = 1.f / std::tan(fovY * .5f);
 		const float xScale = yScale / aspect;
 
@@ -236,7 +243,7 @@ namespace GPUMath {
 	* Left handed perspective Width / Height
 	*/
 	inline Mat4
-		PerspectiveLH(float width, float height, float nearZ, float farZ) {
+	PerspectiveLH(float width, float height, float nearZ, float farZ) {
 		const float xScale = 2.f * nearZ / width;
 		const float yScale = 2.f * nearZ / height;
 
@@ -254,7 +261,7 @@ namespace GPUMath {
 	* Left handed orthographic
 	*/
 	inline Mat4
-		OrthographicLH(float width, float height, float nearZ, float farZ) {
+	OrthographicLH(float width, float height, float nearZ, float farZ) {
 		const float range = 1.f / (farZ - nearZ);
 
 		return Mat4(
@@ -269,7 +276,7 @@ namespace GPUMath {
 	* Right handed orthographic
 	*/
 	inline Mat4
-		OrthographicRH(float width, float height, float nearZ, float farZ) {
+	OrthographicRH(float width, float height, float nearZ, float farZ) {
 		const float range = 1.f / (nearZ - farZ);
 
 		return Mat4(
