@@ -114,6 +114,20 @@ namespace GPUMath {
 		return true;
 	}
 
+	inline Mat4
+	Inverse(Mat4& m) {
+		Mat4 r;
+		Inverse(m, r);
+		return r;
+	}
+
+	inline Mat4
+	Inverse(const Mat4& m) {
+		Mat4 r;
+		Inverse(m, r);
+		return r;
+	}
+
 	/**
 	* Affine inverse
 	*
@@ -198,6 +212,13 @@ namespace GPUMath {
 
 	inline Mat4
 	AffineInverse(Mat4& m) {
+		Mat4 r;
+		ASSERT(AffineInverse(m, r));
+		return r;
+	}
+
+	inline Mat4
+	AffineInverse(const Mat4& m) {
 		Mat4 r;
 		ASSERT(AffineInverse(m, r));
 		return r;
