@@ -195,3 +195,87 @@ AffineInverse(const Mat4& m, Mat4& out) {
 	return true;
 }
 
+/**
+* Left handed perspective FOV
+*/
+inline Mat4
+PerspectiveFovLH(float fovY, float aspect, float nearZ, float farZ) {
+	const float yScale = 1.f / std::tan(fovY * .5f);
+	const float xScale = yScale / aspect;
+
+	const float range = farZ / (farZ - nearZ);
+
+	return Mat4(
+		xScale, 0.f, 0.f, 0.f,
+		0.f, yScale, 0.f, 0.f,
+		0.f, 0.f, range, -nearZ * range,
+		0.f, 0.f, 1.f, 0.f
+	);
+}
+
+/**
+* Right handed perspective FOV
+*/
+inline Mat4
+PerspectiveFovRH(float fovY, float aspect, float nearZ, float farZ) {
+	const float yScale = 1.f / std::tan(fovY * .5f);
+	const float xScale = yScale / aspect;
+
+	const float range = farZ / (nearZ - farZ);
+
+	return Mat4(
+		xScale, 0.f, 0.f, 0.f,
+		0.f, yScale, 0.f, 0.f,
+		0.f, 0.f, range, nearZ * range,
+		0.f, 0.f, -1.f, 0.f
+	);
+}
+
+/**
+* Left handed perspective Width / Height
+*/
+inline Mat4
+PerspectiveLH(float width, float height, float nearZ, float farZ) {
+	const float xScale = 2.f * nearZ / width;
+	const float yScale = 2.f * nearZ / height;
+
+	const float range = farZ / (farZ - nearZ);
+
+	return Mat4(
+		xScale, 0.f, 0.f, 0.f,
+		0.f, yScale, 0.f, 0.f,
+		0.f, 0.f, range, -nearZ * range,
+		0.f, 0.f, 1.f, 0.f
+	);
+}
+
+/**
+* Left handed orthographic
+*/
+inline Mat4
+OrthographicLH(float width, float height, float nearZ, float farZ) {
+	const float range = 1.f / (farZ - nearZ);
+
+	return Mat4(
+		2.f / width, 0.f, 0.f, 0.f,
+		0.f, 2.f / height, 0.f, 0.f,
+		0.f, 0.f, range, -nearZ * range,
+		0.f, 0.f, 0.f, 1.f
+	);
+}
+
+/**
+* Right handed orthographic
+*/
+inline Mat4
+OrthographicRH(float width, float height, float nearZ, float farZ) {
+	const float range = 1.f / (nearZ - farZ);
+
+	return Mat4(
+		2.f / width, 0.f, 0.f, 0.f,
+		0.f, 2.f / height, 0.f, 0.f,
+		0.f, 0.f, range, nearZ * range,
+		0.f, 0.f, 0.f, 1.f
+	);
+}
+
