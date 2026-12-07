@@ -1,4 +1,8 @@
 #pragma once
+#include <Shared.Common.h>
+#if !CURRENT_ARCH(ARCH_X64)
+#error Mat4_SSE is x64 Specific header
+#else
 #include <immintrin.h>
 
 struct alignas(16) Mat4 {
@@ -147,3 +151,4 @@ private:
 		return tmp[i];
 	}
 };
+#endif
