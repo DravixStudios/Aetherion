@@ -24,7 +24,7 @@ namespace GPUMath {
 		}
 
 		static Mat4
-			Identity() {
+		Identity() {
 			Mat4 r;
 
 			r.rows[0] = _mm_setr_ps(1, 0, 0, 0);
@@ -36,7 +36,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator+(const Mat4& other) const {
+		operator+(const Mat4& other) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -47,7 +47,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator-(const Mat4& other) const {
+		operator-(const Mat4& other) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -58,7 +58,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator*(float s) const {
+		operator*(float s) const {
 			Mat4 r;
 
 			const __m128 scalar = _mm_set1_ps(s);
@@ -70,7 +70,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator*(const Mat4& other) const {
+		operator*(const Mat4& other) const {
 			Mat4 r;
 
 			__m128 b0 = _mm_setr_ps(
@@ -117,7 +117,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator+=(const Mat4& other) {
+		operator+=(const Mat4& other) {
 			for (int i = 0; i < 4; ++i) {
 				rows[i] = _mm_add_ps(rows[i], other.rows[i]);
 			}
@@ -126,7 +126,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator-=(const Mat4& other) {
+		operator-=(const Mat4& other) {
 			for (int i = 0; i < 4; ++i) {
 				rows[i] = _mm_sub_ps(rows[i], other.rows[i]);
 			}
@@ -135,7 +135,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator*=(float s) {
+		operator*=(float s) {
 			const __m128 scalar = _mm_set1_ps(s);
 			for (int i = 0; i < 4; ++i) {
 				rows[i] = _mm_mul_ps(rows[i], scalar);
@@ -145,15 +145,56 @@ namespace GPUMath {
 		}
 
 		void
-			Store(float* pOut) const {
+		Store(float* pOut) const {
 			for (int i = 0; i < 4; ++i) {
 				_mm_storeu_ps(pOut + i * 4, rows[i]);
 			}
 		}
 
+		struct ConstRowProxy {
+			__m128 row;
+			float operator[](int col) const {
+				ASSERT(col >= 0 && col < 4);
+				alignas(16) float tmp[4];
+				_mm_store_ps(tmp, row);
+				return tmp[col];
+			}
+		};
+
+		struct RowProxy {
+			__m128& row;
+
+			float operator[](int col) const {
+				ASSERT(col >= 0 && col < 4);
+				alignas(16) float tmp[4];
+				_mm_store_ps(tmp, row);
+				return tmp[col];
+			}
+
+			void Set(int col, float value) {
+				ASSERT(col >= 0 && col < 4);
+				alignas(16) float tmp[4];
+				_mm_store_ps(tmp, row);
+				tmp[col] = value;
+				row = _mm_load_ps(tmp);
+			}
+		};
+
+		ConstRowProxy
+		operator[](int row) const {
+			ASSERT(row >= 0 && row < 4);
+			return ConstRowProxy{ rows[row] };
+		}
+
+		RowProxy 
+		operator[](int row) {
+			ASSERT(row >= 0 && row < 4);
+			return RowProxy{ rows[row] };
+		}
+
 	private:
 		static float
-			Extract(__m128 v, int i) {
+		Extract(__m128 v, int i) {
 			alignas(16) float tmp[4];
 			_mm_store_ps(tmp, v);
 			return tmp[i];

@@ -389,4 +389,37 @@ namespace GPUMath {
 		Mat4 translation = Translation(v.x, v.y, v.z);
 		return m * translation;
 	}
+
+	inline Mat4
+	LookAtLH(const Vector3& eye, const Vector3& target, const Vector3& up) {
+		const Vector3 zAxis = Vector3::Normalize(target - eye);
+		const Vector3 xAxis = Vector3::Normalize(Vector3::Cross(up, zAxis));
+		const Vector3 yAxis = Vector3::Cross(zAxis, xAxis);
+
+		return Mat4(
+			xAxis.x, xAxis.y, xAxis.z, -Vector3::Dot(xAxis, eye),
+			yAxis.x, yAxis.y, yAxis.z, -Vector3::Dot(yAxis, eye),
+			zAxis.x, zAxis.y, zAxis.z, -Vector3::Dot(zAxis, eye),
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	LookAtRH(const Vector3& eye, const Vector3& target, const Vector3& up) {
+		const Vector3 zAxis = Vector3::Normalize(eye - target);
+		const Vector3 xAxis = Vector3::Normalize(Vector3::Cross(up, zAxis));
+		const Vector3 yAxis = Vector3::Cross(zAxis, xAxis);
+
+		return Mat4(
+			xAxis.x, xAxis.y, xAxis.z, -Vector3::Dot(xAxis, eye),
+			yAxis.x, yAxis.y, yAxis.z, -Vector3::Dot(yAxis, eye),
+			zAxis.x, zAxis.y, zAxis.z, -Vector3::Dot(zAxis, eye),
+			0.f, 0.f, 0.f, 1.f
+		);
+	}
+
+	inline Mat4
+	LookAt(const Vector3& eye, const Vector3& target, const Vector3& up) {
+		return LookAtRH(eye, target, up);
+	}
 } // namespace GPUMath

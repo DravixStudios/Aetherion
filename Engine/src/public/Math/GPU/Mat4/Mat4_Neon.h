@@ -31,7 +31,7 @@ namespace GPUMath {
 		}
 
 		static Mat4
-			Identity() {
+		Identity() {
 			Mat4 r;
 
 			r.rows[0] = vdupq_n_f32(0.f);
@@ -48,7 +48,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator+(const Mat4& other) const {
+		operator+(const Mat4& other) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -59,7 +59,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator-(const Mat4& other) const {
+		operator-(const Mat4& other) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -70,7 +70,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator*(float s) const {
+		operator*(float s) const {
 			Mat4 r;
 
 			const float32x4_t scalar = vdupq_n_f32(s);
@@ -83,7 +83,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator*(const Mat4& other) const {
+		operator*(const Mat4& other) const {
 			Mat4 r;
 
 			// Extract columns from other
@@ -126,7 +126,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator+=(const Mat4& other) {
+		operator+=(const Mat4& other) {
 			for (int i = 0; i < 4; ++i) {
 				rows[i] = vaddq_f32(rows[i], other.rows[i]);
 			}
@@ -135,7 +135,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator-=(const Mat4& other) {
+		operator-=(const Mat4& other) {
 			for (int i = 0; i < 4; ++i) {
 				rows[i] = vsubq_f32(rows[i], other.rows[i]);
 			}
@@ -144,7 +144,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator*=(float s) {
+		operator*=(float s) {
 			const float32x4_t scalar = vdupq_n_f32(s);
 
 			for (int i = 0; i < 4; ++i) {
@@ -155,10 +155,52 @@ namespace GPUMath {
 		}
 
 		void
-			Store(float* pOut) const {
+		Store(float* pOut) const {
 			for (int i = 0; i < 4; ++i) {
 				vst1q_f32(pOut + i * 4, rows[i]);
 			}
+		}
+
+		struct ConstRowProxy {
+			float32x4_t row;
+
+			float operator[](int col) const {
+				ASSERT(col >= 0 && col < 4);
+				alignas(16) float tmp[4];
+				vst1q_f32(tmp, row);
+				return tmp[col];
+			}
+		};
+
+		struct RowProxy {
+			float32x4_t& row;
+
+			float operator[](int col) const {
+				ASSERT(col >= 0 && col < 4);
+				alignas(16) float tmp[4];
+				vst1q_f32(tmp, row);
+				return tmp[col];
+			}
+
+			void Set(int col, float value) {
+				ASSERT(col >= 0 && col < 4);
+				alignas(16) float tmp[4];
+				vst1q_f32(tmp, row);
+				tmp[col] = value;
+				row = vld1q_f32(tmp);
+			}
+		};
+
+		ConstRowProxy 
+		operator[](int row) const {
+			ASSERT(row >= 0 && row < 4);
+			return ConstRowProxy{ rows[row] };
+		}
+
+		RowProxy 
+		operator[](int row) {
+			ASSERT(row >= 0 && row < 4);
+			return RowProxy{ rows[row] };
 		}
 	};
 } // namespace GPUMath

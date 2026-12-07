@@ -1,4 +1,5 @@
 #pragma once
+#include <Shared.Common.h>
 
 namespace GPUMath {
 	struct alignas(16) Mat4 {
@@ -26,7 +27,7 @@ namespace GPUMath {
 		}
 
 		static Mat4
-			Identity() {
+		Identity() {
 			Mat4 r = {};
 
 			r.rows[0][0] = 1.f;
@@ -38,7 +39,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator+(const Mat4& other) const {
+		operator+(const Mat4& other) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -51,7 +52,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator-(const Mat4& other) const {
+		operator-(const Mat4& other) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -64,7 +65,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator*(float s) const {
+		operator*(float s) const {
 			Mat4 r;
 
 			for (int i = 0; i < 4; ++i) {
@@ -77,7 +78,7 @@ namespace GPUMath {
 		}
 
 		Mat4
-			operator*(const Mat4& other) const {
+		operator*(const Mat4& other) const {
 			Mat4 r = {};
 
 			for (int i = 0; i < 4; ++i) {
@@ -92,7 +93,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator+=(const Mat4& other) {
+		operator+=(const Mat4& other) {
 			for (int i = 0; i < 4; ++i) {
 				for (int j = 0; j < 4; ++j) {
 					rows[i][j] += other.rows[i][j];
@@ -103,7 +104,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator-=(const Mat4& other) {
+		operator-=(const Mat4& other) {
 			for (int i = 0; i < 4; ++i) {
 				for (int j = 0; j < 4; ++j) {
 					rows[i][j] -= other.rows[i][j];
@@ -114,7 +115,7 @@ namespace GPUMath {
 		}
 
 		Mat4&
-			operator*=(float s) {
+		operator*=(float s) {
 			for (int i = 0; i < 4; ++i) {
 				for (int j = 0; j < 4; ++j) {
 					rows[i][j] *= s;
@@ -125,12 +126,24 @@ namespace GPUMath {
 		}
 
 		void
-			Store(float* pOut) const {
+		Store(float* pOut) const {
 			for (int i = 0; i < 4; ++i) {
 				for (int j = 0; j < 4; ++j) {
 					pOut[i * 4 + j] = rows[i][j];
 				}
 			}
+		}
+
+		const float* 
+		operator[](int row) const {
+			ASSERT(row >= 0 && row < 4);
+			return rows[row];
+		}
+
+		float* 
+		operator[](int row) {
+			ASSERT(row >= 0 && row < 4);
+			return rows[row];
 		}
 	};
 } // namespace GPUMath

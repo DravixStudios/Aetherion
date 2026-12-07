@@ -10,24 +10,25 @@ struct Vector3 {
 	Vector3() : x(0.f), y(0.f), z(0.f) {}
 	Vector3(const Vector3& v);
 	Vector3(float x, float y, float z);
+	Vector3(float s);
 
 	/* Operator overloadings */
-	Vector3 operator+(const Vector3& v);
-	Vector3 operator-(const Vector3& v);
-	Vector3 operator*(const Vector3& v);
-	Vector3 operator/(const Vector3& v);
+	Vector3 operator+(const Vector3& v) const;
+	Vector3 operator-(const Vector3& v) const;
+	Vector3 operator*(const Vector3& v) const;
+	Vector3 operator/(const Vector3& v) const;
 
-	Vector3 operator+(float value);
-	Vector3 operator-(float value);
-	Vector3 operator*(float value);
-	Vector3 operator/(float value);
+	Vector3 operator+(float value) const;
+	Vector3 operator-(float value) const;
+	Vector3 operator*(float value) const;
+	Vector3 operator/(float value) const;
 
-	float 
+	static float 
 	Dot(const Vector3& a, const Vector3& b) {
 		return a.x * b.x + a.y * b.y + a.z * b.z;
 	}
 
-	Vector3
+	static Vector3
 	Cross(const Vector3& a, const Vector3& b) {
 		return Vector3(
 			a.y * b.z - a.z * b.y,
@@ -36,7 +37,7 @@ struct Vector3 {
 		);
 	}
 
-	Vector3
+	static Vector3
 	Normalize(const Vector3& v) {
 		const float lenSq = Dot(v, v);
 		if (lenSq <= 1e16f) {
