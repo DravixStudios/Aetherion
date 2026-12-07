@@ -115,7 +115,7 @@ public static class TargetLoader
                 var psi = new ProcessStartInfo
                 {
                     FileName = "git",
-                    Arguments = $"clone{branchArgs} {externalRule.Repo} \"{externalPath}\"",
+                    Arguments = $"clone --recurse-submodules{branchArgs} {externalRule.Repo} \"{externalPath}\"",
                     UseShellExecute = false,
                     WorkingDirectory = cachePath
                 };
@@ -140,6 +140,25 @@ public static class TargetLoader
 
                 using var checkoutProcess = Process.Start(checkout);
                 checkoutProcess?.WaitForExit();
+            }
+
+            if (File.Exists(Path.Combine(externalPath, ".gitmodules")))
+            {
+                var submoduleUpdate = new ProcessStartInfo
+                {
+                    FileName = "git",
+                    Arguments = $"-C \"{externalPath}\" submodule update --init --recursive",
+                    UseShellExecute = false,
+                    WorkingDirectory = cachePath
+                };
+
+                using var submoduleProcess = Process.Start(submoduleUpdate)
+                    ?? throw new Exception($"Failed to start git submodule update for {externalRule.Name}");
+                submoduleProcess.WaitForExit();
+                if (submoduleProcess.ExitCode != 0)
+                {
+                    throw new Exception($"git submodule update exited with code {submoduleProcess.ExitCode} for {externalRule.Name}");
+                }
             }
 
             EnsureCacheIncludeAlias(cachePath, externalRule.Name, externalPath);
