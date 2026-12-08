@@ -1,7 +1,7 @@
 #pragma once
 #include <cstdint>
 
-using DebugView = uint16_t;
+using DebugView = u16;
 static constexpr DebugView DEFAULT_VIEW = 0xFFFF;
 
 enum class EDebugViewType {

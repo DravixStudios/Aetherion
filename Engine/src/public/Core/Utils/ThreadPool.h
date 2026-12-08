@@ -14,7 +14,7 @@ class ThreadPool {
 public:
 	using Ptr = Ref<ThreadPool>;
 
-	explicit ThreadPool(uint32_t nNumThreads = std::thread::hardware_concurrency());
+	explicit ThreadPool(u32 nNumThreads = std::thread::hardware_concurrency());
 	~ThreadPool();
 
 	/**
@@ -30,10 +30,10 @@ public:
 	* 
 	* @returns Thread count
 	*/
-	uint32_t GetThreadCount() const { return static_cast<uint32_t>(this->m_workers.size()); }
+	u32 GetThreadCount() const { return static_cast<u32>(this->m_workers.size()); }
 
 	static Ptr
-	CreateShared(uint32_t nNumThreads = std::thread::hardware_concurrency()) {
+	CreateShared(u32 nNumThreads = std::thread::hardware_concurrency()) {
 		return CreateRef<ThreadPool>(nNumThreads);
 	}
 
@@ -45,7 +45,7 @@ private:
 	std::mutex m_queueMutex;
 	std::condition_variable m_condition;
 	std::atomic<bool> m_stop{ false };
-	std::atomic<uint32_t> m_activeTasks{ 0 };
+	std::atomic<u32> m_activeTasks{ 0 };
 	std::condition_variable m_doneCondition;
 };
 

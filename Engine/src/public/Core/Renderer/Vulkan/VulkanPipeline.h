@@ -35,5 +35,5 @@ private:
 	VkPipelineLayout m_pipelineLayout;
 	VkPipelineBindPoint m_bindPoint;
 
-	VkShaderModule CreateShaderModule(const Vector<uint32_t>& shaderCode);
+	VkShaderModule CreateShaderModule(const Vector<u32>& shaderCode);
 };

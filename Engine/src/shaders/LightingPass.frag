@@ -113,7 +113,7 @@ float SampleShadowVogel(vec3 shadowCoord, int cascadeIdx) {
     const mat2 rot = mat2(cos(noise), -sin(noise), sin(noise), cos(noise));
 
     float shadow = 0.0;
-    const int SAMPLES = 8;
+    const int SAMPLES = 16;
     const float GOLDEN_ANGLE = 2.399632;
     const float VOGEL_RADIUS = 2.0;
 

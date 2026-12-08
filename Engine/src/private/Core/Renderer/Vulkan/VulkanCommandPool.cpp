@@ -67,7 +67,7 @@ VulkanCommandPool::AllocateCommandBuffer() {
 * @returns A vector of Vulkan command buffers
 */
 Vector<Ref<CommandBuffer>> 
-VulkanCommandPool::AllocateCommandBuffers(uint32_t nCount) {
+VulkanCommandPool::AllocateCommandBuffers(u32 nCount) {
 	Vector<VkCommandBuffer> vkCommandBuffers;
 	vkCommandBuffers.resize(nCount);
 
@@ -87,7 +87,7 @@ VulkanCommandPool::AllocateCommandBuffers(uint32_t nCount) {
 	Vector<Ref<CommandBuffer>> commandBuffers;
 	commandBuffers.resize(nCount);
 
-	for (uint32_t i = 0; i < nCount; i++) {
+	for (u32 i = 0; i < nCount; i++) {
 		VkCommandBuffer vkCommandBuffer = vkCommandBuffers[i];
 
 		Ref<VulkanCommandBuffer> commandBuffer = VulkanCommandBuffer::CreateShared(this->m_device, vkCommandBuffer);
@@ -112,12 +112,12 @@ VulkanCommandPool::FreeCommandBuffer(Ref<CommandBuffer> commandBuffer) {
 
 void 
 VulkanCommandPool::FreeCommandBuffers(const Vector<Ref<CommandBuffer>>& commandBuffers) {
-	const uint32_t nCommandBuffCount = static_cast<uint32_t>(commandBuffers.size());
+	const u32 nCommandBuffCount = static_cast<u32>(commandBuffers.size());
 
 	Vector<VkCommandBuffer> vkCommandBuffers;
 	vkCommandBuffers.resize(nCommandBuffCount);
 
-	for (uint32_t i = 0; i < nCommandBuffCount; i++) {
+	for (u32 i = 0; i < nCommandBuffCount; i++) {
 		const VkCommandBuffer vkCommandBuffer = commandBuffers[i].As<VulkanCommandBuffer>()->GetVkCommandBuffer();
 		vkCommandBuffers[i] = vkCommandBuffer;
 	}

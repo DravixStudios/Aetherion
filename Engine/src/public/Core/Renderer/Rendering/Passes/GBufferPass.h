@@ -23,10 +23,10 @@ public:
 	};
 
 	void Init(Ref<Device> device) override;
-	void Resize(uint32_t nWidth, uint32_t nHeight);
+	void Resize(u32 nWidth, u32 nHeight);
 	void ImportResources(RenderGraph& graph);
 	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex = 0) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex = 0) override;
 	
 	void SetSceneData(
 		Ref<DescriptorSet> sceneSet,
@@ -34,14 +34,14 @@ public:
 		Ref<DescriptorSet> bindlessSet,
 		Ref<DescriptorSetLayout> bindlessSetLayout,
 		const Vector<MegaBuffer::Block>& blocks,
-		uint32_t nBlockCount,
+		u32 nBlockCount,
 		Ref<GPUBuffer> countBuffer,
 		Ref<GPURingBuffer> indirectBuffer,
-		uint32_t nIndirectOffset,
-		uint32_t nTotalBatches,
-		uint32_t nMaxBatchesPerBlock,
-		uint32_t nWvpAlignment,
-		uint32_t nMaterialAlignment
+		u32 nIndirectOffset,
+		u32 nTotalBatches,
+		u32 nMaxBatchesPerBlock,
+		u32 nWvpAlignment,
+		u32 nMaterialAlignment
 	);
 
 	Ref<DescriptorSet> GetReadDescriptorSet() const { return this->m_gbuffer.GetReadDescriptorSet(); }
@@ -64,16 +64,16 @@ private:
 	Ref<DescriptorSetLayout> m_bindlessSetLayout;
 
 	Vector<MegaBuffer::Block> m_blocks;
-	uint32_t m_nBlockCount = 0;
+	u32 m_nBlockCount = 0;
 
 	Ref<GPUBuffer> m_countBuffer;
 	Ref<GPURingBuffer> m_indirectBuffer;
 
-	uint32_t m_nIndirectOffset = 0;
-	uint32_t m_nTotalBatches = 0;
-	uint32_t m_nMaxBatchesPerBlock = 0;
-	uint32_t m_nWvpAlignment = 0;
-	uint32_t m_nMaterialAlignment = 0;
+	u32 m_nIndirectOffset = 0;
+	u32 m_nTotalBatches = 0;
+	u32 m_nMaxBatchesPerBlock = 0;
+	u32 m_nWvpAlignment = 0;
+	u32 m_nMaterialAlignment = 0;
 
 	ESampleCount m_sampleCount = ESampleCount::SAMPLE_1;
 

@@ -10,10 +10,10 @@
 #include "Core/Renderer/Framebuffer.h"
 
 class IBLGenerator {
-	static constexpr uint32_t IRRADIANCE_SIZE = 64;
-	static constexpr uint32_t PREFILTER_SIZE = 128;
-	static constexpr uint32_t BRDF_SIZE = 512;
-	static constexpr uint32_t MIP_LEVELS = 5;
+	static constexpr u32 IRRADIANCE_SIZE = 64;
+	static constexpr u32 PREFILTER_SIZE = 128;
+	static constexpr u32 BRDF_SIZE = 512;
+	static constexpr u32 MIP_LEVELS = 5;
 	static constexpr GPUFormat CUBEMAP_FORMAT = GPUFormat::RGBA32_FLOAT;
 	static constexpr GPUFormat BRDF_FORMAT = GPUFormat::RG16_FLOAT;
 public:
@@ -24,10 +24,10 @@ public:
 		Ref<Sampler> sampler,
 		Ref<GPUBuffer> sqVBO,
 		Ref<GPUBuffer> sqIBO,
-		uint32_t nFramesInFlight = 1
+		u32 nFramesInFlight = 1
 	);
 
-	void Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx = 0);
+	void Generate(Ref<GraphicsContext> context, u32 nFrameIdx = 0);
 
 	Ref<GPUTexture> GetIrradiance() const { return this->m_irradiance; }
 	Ref<GPUTexture> GetPrefilter() const { return this->m_prefilter; }
@@ -48,7 +48,7 @@ private:
 	};
 
 	Ref<Device> m_device;
-	uint32_t m_nFramesInFlight = 1;
+	u32 m_nFramesInFlight = 1;
 
 	Ref<RenderPass> m_irradianceRP;
 	Ref<RenderPass> m_prefilterRP;
@@ -89,7 +89,7 @@ private:
 	Ref<GPUBuffer> m_sqVBO;
 	Ref<GPUBuffer> m_sqIBO;
 
-	uint32_t m_nIndexCount = 0;
+	u32 m_nIndexCount = 0;
 
 	/* Per-face framebuffers for irradiance (6) */
 	Vector<Ref<Framebuffer>> m_irradianceFBs;

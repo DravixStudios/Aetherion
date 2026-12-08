@@ -84,7 +84,7 @@ namespace impl {
     vk_set_obj_name(
         VkDevice device,
         VkObjectType type, 
-        uint64_t handle,
+        u64 handle,
         const char* name
     ) {
 #if IS_DEBUG_BUILD
@@ -120,15 +120,15 @@ struct WVP {
 };
 
 struct ObjectInstanceData {
-    uint32_t wvpOffset;
-    uint32_t materialOffset;
+    u32 wvpOffset;
+    u32 materialOffset;
 };
 
 struct MaterialInstanceData {
-    uint32_t albedoIndex;
-    uint32_t ormIndex;
-    uint32_t emissiveIndex;
-    uint32_t normalIndex;
+    u32 albedoIndex;
+    u32 ormIndex;
+    u32 emissiveIndex;
+    u32 normalIndex;
 
     Vector4 albedoColor;
     Vector4 emissiveColor;
@@ -136,39 +136,42 @@ struct MaterialInstanceData {
     float roughness;
     float metallic;
 
-    uint32_t materialFlags;
+    u32 materialFlags;
 };
 
 struct DrawIndexedIndirectCommand {
-    uint32_t indexCount;
-    uint32_t instanceCount;
-    uint32_t firstIndex;
+    u32 indexCount;
+    u32 instanceCount;
+    u32 firstIndex;
     int vertexOffset;
-    uint32_t firstInstance;
+    u32 firstInstance;
 };
 
 struct DrawBatch {
-    uint32_t indexCount;
-    uint32_t firstIndex;
+    u32 indexCount;
+    u32 firstIndex;
     int vertexOffset;
-    uint32_t instanceDataIndex;
-    uint32_t nBlockIdx;
+    u32 instanceDataIndex;
+    u32 nBlockIdx;
 };
 
 struct FrameIndirectData {
-    uint32_t instanceDataOffset;
-    uint32_t batchDataOffset;
-    uint32_t indirectDrawOffset;
-    uint32_t wvpOffset;
-    uint32_t objectCount;
+    u32 instanceDataOffset;
+    u32 batchDataOffset;
+    u32 indirectDrawOffset;
+    u32 wvpOffset;
+    u32 objectCount;
 };
 
 struct CollectedDrawData {
+    explicit CollectedDrawData(std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
+        : instances(pResource), materials(pResource), batches(pResource), wvps(pResource) { }
+
     Vector<ObjectInstanceData> instances;
     Vector<MaterialInstanceData> materials;
     Vector<DrawBatch> batches;
     Vector<WVP> wvps;
-    uint32_t nTotalBatches = 0;
+    u32 nTotalBatches = 0;
 
     GPUMath::Mat4 viewProj = GPUMath::Mat4::Identity();
     GPUMath::Mat4 view = GPUMath::Mat4::Identity();
@@ -191,7 +194,7 @@ inline String GetExecutableDir() {
     return exePath.parent_path().string();
 
 #elif defined(__APPLE__)
-    uint32_t size = sizeof(buffer);
+    u32 size = sizeof(buffer);
     _NSGetExecutablePath(buffer, &size);
     std::filesystem::path exePath = std::filesystem::canonical(buffer);
     return exePath.parent_path().string();
@@ -212,8 +215,8 @@ inline String GetExecutableDir() {
 #endif
 }
 
-inline uint32_t 
-NextPowerOf2(uint32_t x) {
+inline u32 
+NextPowerOf2(u32 x) {
     if (x == 0) return 1;
 
     x--;
@@ -228,7 +231,7 @@ NextPowerOf2(uint32_t x) {
 }
 
 inline Vector<unsigned char> 
-LoadSVG(const char* pcSVG, float dpi, uint32_t& nOutWidth, uint32_t& nOutHeight) {
+LoadSVG(const char* pcSVG, float dpi, u32& nOutWidth, u32& nOutHeight) {
     Vector<char> svgBuff(pcSVG, pcSVG + strlen(pcSVG) + 1);
 
     NSVGimage* pImage = nsvgParse(svgBuff.data(), "px", dpi);
@@ -239,8 +242,8 @@ LoadSVG(const char* pcSVG, float dpi, uint32_t& nOutWidth, uint32_t& nOutHeight)
         return Vector<unsigned char>();
     }
 
-    int nWidth = static_cast<uint32_t>(pImage->width);
-    int nHeight = static_cast<uint32_t>(pImage->height);
+    int nWidth = static_cast<u32>(pImage->width);
+    int nHeight = static_cast<u32>(pImage->height);
 
     Vector<unsigned char> bitmap(nWidth * nHeight * 4);
 

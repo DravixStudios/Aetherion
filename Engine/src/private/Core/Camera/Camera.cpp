@@ -25,7 +25,7 @@ Camera::Update() {
 * @param nHeight New height
 */
 void 
-Camera::Resize(uint32_t nWidth, uint32_t nHeight) {
+Camera::Resize(u32 nWidth, u32 nHeight) {
 	if (nWidth <= 0 || nHeight <= 0) {
 		Logger::Error("Camera::Resize: Width or height can't be 0");
 		return;

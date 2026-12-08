@@ -8,7 +8,7 @@
 * @param nHeight Height
 */
 void
-GBufferManager::Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight) {
+GBufferManager::Init(Ref<Device> device, u32 nWidth, u32 nHeight) {
 	this->m_device = device;
 	this->m_nWidth = nWidth;
 	this->m_nHeight = nHeight;
@@ -20,7 +20,7 @@ GBufferManager::Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight) {
 * Resizes G-Buffer dimensions
 */
 void
-GBufferManager::Resize(uint32_t nWidth, uint32_t nHeight) {
+GBufferManager::Resize(u32 nWidth, u32 nHeight) {
 	if (this->m_nWidth == nWidth && this->m_nHeight == nHeight) return;
 
 	this->m_nWidth = nWidth;

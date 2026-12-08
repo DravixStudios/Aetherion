@@ -1,7 +1,7 @@
 #include "Core/Utils/ThreadPool.h"
 
-ThreadPool::ThreadPool(uint32_t nNumThreads) {
-	for(uint32_t i = 0; i < nNumThreads; ++i) {
+ThreadPool::ThreadPool(u32 nNumThreads) {
+	for(u32 i = 0; i < nNumThreads; ++i) {
 		this->m_workers.emplace_back([this] {
 			while (true) {
 				std::function<void()> task;

@@ -7,9 +7,9 @@
 struct FramebufferCreateInfo {
 	Ref<RenderPass> renderPass;
 	Vector<Ref<ImageView>> attachments;
-	uint32_t nWidth;
-	uint32_t nHeight;
-	uint32_t nLayers = 1;
+	u32 nWidth;
+	u32 nHeight;
+	u32 nLayers = 1;
 };
 
 class Framebuffer {

@@ -89,16 +89,16 @@ enum class EStencilOp {
 
 
 struct VertexInputBinding {
-	uint32_t nBinding;
-	uint32_t nStride;
+	u32 nBinding;
+	u32 nStride;
 	bool bPerInstance; // false: per vertex, true: per instance
 }; 
 
 struct VertexInputAttribute {
-	uint32_t nLocation;
-	uint32_t nBinding;
+	u32 nLocation;
+	u32 nBinding;
 	GPUFormat format;
-	uint32_t nOffset;
+	u32 nOffset;
 };
 
 struct RasterizationState {
@@ -127,9 +127,9 @@ struct DepthStencilState {
 	EStencilOp stencilPassOp = EStencilOp::KEEP;
 	EStencilOp stencilDepthFailOp = EStencilOp::KEEP;
 	ECompareOp stencilCompareOp = ECompareOp::ALWAYS;
-	uint32_t stencilCompareMask = 0xFF;
-	uint32_t stencilWriteMask = 0xFF;
-	uint32_t stencilReference = 0;
+	u32 stencilCompareMask = 0xFF;
+	u32 stencilWriteMask = 0xFF;
+	u32 stencilReference = 0;
 };
 
 struct ColorBlendAttachment {
@@ -153,7 +153,7 @@ struct ColorBlendState {
 };
 
 struct MultisampleState {
-	uint32_t nSampleCount = 1;
+	u32 nSampleCount = 1;
 	bool bSampleShadingEnable = false;
 	float minSampleShading = 1.f;
 	bool bAlphaToCoverageEnable = false;
@@ -193,7 +193,7 @@ struct GraphicsPipelineCreateInfo {
 
 	/* Render pass (only for Vulkan, nullptr in D3D12 and others) */
 	Ref<RenderPass> renderPass { std::shared_ptr<RenderPass>(nullptr) };
-	uint32_t nSubpass;
+	u32 nSubpass;
 };
 
 struct ComputePipelineCreateInfo {

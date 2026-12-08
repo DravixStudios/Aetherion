@@ -205,9 +205,9 @@ ProjectManager::OpenProject(const String& projectPath) {
 			continue;
 
 		/* Read magic number, version and raw asset type */
-		uint32_t nMagic = 0;
-		uint64_t nVersion = 0;
-		uint32_t nRawType = 0;
+		u32 nMagic = 0;
+		u64 nVersion = 0;
+		u32 nRawType = 0;
 		
 		file.read(reinterpret_cast<char*>(&nMagic), sizeof(nMagic));
 		file.read(reinterpret_cast<char*>(&nVersion), sizeof(nVersion));

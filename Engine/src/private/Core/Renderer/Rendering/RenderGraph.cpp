@@ -6,7 +6,7 @@
 * @param device Logical device
 */
 void 
-RenderGraph::Setup(Ref<Device> device, uint32_t nFramesInFlight){
+RenderGraph::Setup(Ref<Device> device, u32 nFramesInFlight){
     this->m_device = device;
     this->m_pool.Init(device);
     this->m_nFramesInFlight = nFramesInFlight;
@@ -65,7 +65,7 @@ RenderGraph::CreateRenderPasses() {
         // Reuse cached render pass if available
         if (node.renderPass) {
              // Still need to update layouts for subsequent nodes
-             for (uint32_t i = 0; i < node.colorOutputs.size(); ++i) {
+             for (u32 i = 0; i < node.colorOutputs.size(); ++i) {
                  lastLayouts[node.colorOutputs[i]] = node.colorFinalLayouts[i];
              }
              if (node.bHasDepth) {
@@ -77,7 +77,7 @@ RenderGraph::CreateRenderPasses() {
         RenderPassCreateInfo rpInfo = { };
         
         /* Color attachments */
-        for(uint32_t i = 0; i < node.colorOutputs.size(); ++i) {
+        for(u32 i = 0; i < node.colorOutputs.size(); ++i) {
             const TextureHandle& color = node.colorOutputs[i];
             Ref<ImageView> view = this->m_pool.GetImageView(color);
             ASSERT_DESC(color.IsValid(), "Invalid texture handle");
@@ -141,14 +141,14 @@ RenderGraph::CreateRenderPasses() {
 
         /* Subpass */
         SubpassDescription subpass = { };
-        for(uint32_t i = 0; i < node.colorOutputs.size(); ++i) {
+        for(u32 i = 0; i < node.colorOutputs.size(); ++i) {
             subpass.colorAttachments.push_back({ i, EImageLayout::COLOR_ATTACHMENT });
         }
 
         if (node.bHasDepth) {
             subpass.bHasDepthStencil = true;
             subpass.depthStencilAttachment = {
-                static_cast<uint32_t>(node.colorOutputs.size()),
+                static_cast<u32>(node.colorOutputs.size()),
                 EImageLayout::DEPTH_STENCIL_ATTACHMENT
             };
         }
@@ -220,7 +220,7 @@ RenderGraph::Execute(Ref<GraphicsContext> context) {
         beginInfo.framebuffer = node.framebuffer;
         beginInfo.renderArea = { { 0, 0 }, { node.nWidth, node.nHeight } };
 
-        for(uint32_t i = 0; i < node.colorOutputs.size(); ++i) {
+        for(u32 i = 0; i < node.colorOutputs.size(); ++i) {
             beginInfo.clearValues.push_back(ClearValue { ClearColor {0.f, 0.f, 0.f, 1.f} });
         }
 
@@ -245,7 +245,7 @@ RenderGraph::Execute(Ref<GraphicsContext> context) {
 * Resets the render graph
 */
 void
-RenderGraph::Reset(uint32_t nFrameIndex) {
+RenderGraph::Reset(u32 nFrameIndex) {
     this->m_nodes.clear();
     this->m_pool.BeginFrame();
     this->m_nFrameIndex = nFrameIndex;

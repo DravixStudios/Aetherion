@@ -19,7 +19,7 @@ public:
 	void Create(const CommandPoolCreateInfo& createInfo) override;
 
 	Ref<CommandBuffer> AllocateCommandBuffer() override;
-	Vector<Ref<CommandBuffer>> AllocateCommandBuffers(uint32_t nCount) override;
+	Vector<Ref<CommandBuffer>> AllocateCommandBuffers(u32 nCount) override;
 
 	void FreeCommandBuffer(Ref<CommandBuffer> commandBuffer) override;
 	void FreeCommandBuffers(const Vector<Ref<CommandBuffer>>& commandBuffers) override;

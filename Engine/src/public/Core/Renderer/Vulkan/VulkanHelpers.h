@@ -483,7 +483,7 @@ namespace VulkanHelpers {
 	* 
 	* @returns Bytes per pixel
 	*/
-	inline uint32_t
+	inline u32
 	GetFormatSize(GPUFormat format) {
 		switch (format) {
 			case GPUFormat::R8_UNORM:              return 1;

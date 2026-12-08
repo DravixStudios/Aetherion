@@ -11,6 +11,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <memory_resource>
 
 /* Pointer type aliases */
 template<typename T>
@@ -69,20 +70,35 @@ CreateRef(Args&&... args) {
 
 /* Common aliases */
 template<typename T>
-using Vector = std::vector<T>;
+using Vector = std::pmr::vector<T>;
 
 template<typename T>
-using Deque = std::deque<T>;
+using Deque = std::pmr::deque<T>;
 
 template<typename K, typename V>
-using Map = std::map<K, V>;
+using Map = std::pmr::map<K, V>;
 
 template<typename K, typename V>
-using HashMap = std::unordered_map<K, V>;
+using HashMap = std::pmr::unordered_map<K, V>;
 
 using String = std::string;
 
 using Byte = unsigned char;
+
+/* Unsigned integers */
+using u8  = uint8_t;
+using u16 = uint16_t;
+using u32 = uint32_t;
+using u64 = uint64_t;
+
+static constexpr u8	 MAX_U8  =				 0xFF;
+static constexpr u16 MAX_U16 =			   0x7FFF;
+static constexpr u32 MAX_U32 =		   0x7FFFFFFF;
+static constexpr u64 MAX_U64 = 0x7FFFFFFFFFFFFFFF;
+
+static constexpr u32 KB =	   1024; // 1024 bytes
+static constexpr u32 MB = KB * 1024;
+static constexpr u32 GB = MB * 1024;
 
 /* Fixed string struct */
 template<size_t N>

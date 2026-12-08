@@ -2,13 +2,13 @@
 #include <cstdint>
 
 struct Offset2D {
-	uint32_t x;
-	uint32_t y;
+	u32 x;
+	u32 y;
 };
 
 struct Extent2D {
-	uint32_t width;
-	uint32_t height;
+	u32 width;
+	u32 height;
 };
 
 struct Rect2D {

@@ -16,10 +16,12 @@ extern "C" void NFD_FreePathU8(char* path);
 
 Core* Core::m_instance;
 
+static constexpr size_t FRAME_ARENA_SIZE = 16 * MB; // 16MB for the frame arena
+
 /* Drop callback for GLFW */
 void
 DropCallback(GLFWwindow* window, int nCount, const char** paths) {
-    for (uint32_t i = 0; i < nCount; i++) {
+    for (u32 i = 0; i < nCount; i++) {
         const char* path = paths[i];
 
         ProjectManager* projMgr = ProjectManager::GetInstance();
@@ -107,7 +109,7 @@ Core::Init() {
 
     /* Create graphics context */
     this->m_contexts.resize(this->m_nImageCount);
-    for (uint32_t i = 0; i < this->m_nImageCount; i++) {
+    for (u32 i = 0; i < this->m_nImageCount; i++) {
         this->m_contexts[i] = this->m_device->CreateContext(this->m_pool);
     }
     
@@ -157,7 +159,7 @@ Core::Update() {
             this->m_device->WaitIdle();
 
             this->m_deferredRenderer.Invalidate();
-            this->m_swapchain->Rebuild(static_cast<uint32_t>(nWidth), static_cast<uint32_t>(nHeight));
+            this->m_swapchain->Rebuild(static_cast<u32>(nWidth), static_cast<u32>(nHeight));
             this->m_deferredRenderer.Resize(nWidth, nHeight);
 
             SceneManager::GetInstance()->SetDimensions(nWidth, nHeight);
@@ -168,11 +170,13 @@ Core::Update() {
         this->m_device->WaitForFence(this->m_inFlightFences[this->m_nImageIndex]);
         this->m_inFlightFences[this->m_nImageIndex]->Reset();
 
-        uint32_t nImgIdx = this->m_swapchain->AcquireNextImage(
+        u32 nImgIdx = this->m_swapchain->AcquireNextImage(
             UINT64_MAX, 
             this->m_imageAvailableSemaphores[this->m_nImageIndex],
             Ref<Fence>()
         );
+
+        ASSERT_DESC(nImgIdx < this->m_nImageCount, "Image index was greater than the image count");
 
         Ref<GraphicsContext> context = this->m_contexts[this->m_nImageIndex];
         Ref<CommandBuffer> commandBuffer = context->GetCommandBuffer();
@@ -198,7 +202,17 @@ Core::Update() {
 
         const auto& meshCache = this->m_deferredRenderer.GetUploadedMeshes();
         this->m_sceneCollector.SetUploadedMeshes(&meshCache);
-        CollectedDrawData drawData = this->m_sceneCollector.Collect(currentScene);
+
+        /* Create per-frame memory arena */
+        if (this->m_frameArenas.count(nImgIdx) == 0) {
+            MemoryArena* pArena = new MemoryArena(FRAME_ARENA_SIZE);
+            this->m_frameArenas[nImgIdx] = pArena;
+        }
+
+        MemoryArena* pFrameArena = this->m_frameArenas[nImgIdx];
+        pFrameArena->Reset();
+
+        CollectedDrawData drawData = this->m_sceneCollector.Collect(currentScene, pFrameArena);
 
         this->m_deferredRenderer.Render(context, this->m_swapchain, drawData, nImgIdx);
 
@@ -260,7 +274,7 @@ Core::CreateSyncObjects() {
     FenceCreateInfo fenceInfo = { };
     fenceInfo.flags = EFenceFlags::SIGNALED;
 
-    for (uint32_t i = 0; i < this->m_nImageCount; i++) {
+    for (u32 i = 0; i < this->m_nImageCount; i++) {
         Ref<Semaphore> renderSemaphore = this->m_device->CreateSemaphore();
         Ref<Semaphore> imageAvailableSemaphore = this->m_device->CreateSemaphore();
         Ref<Fence> inFlightFence = this->m_device->CreateFence(fenceInfo);
@@ -307,15 +321,10 @@ Core::SetupCallbacks() {
             /* Check if asset variant holds SceneAsset */
             if (const SceneAsset* pSceneAsset = std::get_if<SceneAsset>(&sceneAssetVariant)) {
                 const SceneAsset sceneAsset = *pSceneAsset;
-
-                /* Create scene from asset */
-                const String sceneName(sceneAsset.header.displayName);
-                Scene* pScene = new Scene(sceneName);
-                pScene->SetupFromAsset(sceneAsset);
                 
                 /* Add scene to the scene manager and set it as current */
-                this->m_sceneMgr->AddScene(pScene);
-                this->m_sceneMgr->SetCurrentScene(sceneName);
+                MAYBE_UNUSED Scene* pScene = this->m_sceneMgr->CreateSceneFromAsset(sceneAsset);
+                this->m_sceneMgr->SetCurrentScene(pScene->GetName());
 
                 this->SetupSceneCallbacks();
             }
@@ -435,8 +444,8 @@ Core::SetupCallbacks() {
             */
             const Name& assetName = ProjectManagerHelpers::GetAssetName(handle);
             GameObject* pObj = new GameObject(String(assetName));
-            pObj->transform.Rotate(Vector3{ 90.f, 0.f, 0.f });
-            //pObj->transform.scale = Vector3(.05f, .05f, .05f);
+            //pObj->transform.Rotate(Vector3{ 90.f, 0.f, 0.f });
+            pObj->transform.scale = Vector3(.05f, .05f, .05f);
             Mesh* pMesh = new Mesh("MeshComponent");
             pMesh->LoadAsset(handle);
 

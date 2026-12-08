@@ -77,7 +77,7 @@ public:
 	* @param nWidth Width
 	* @param nHeight Height
 	*/
-	void SetDimensions(uint32_t nWidth, uint32_t nHeight);
+	void SetDimensions(u32 nWidth, u32 nHeight);
 
 	/**
 	* Marks this pass as compute-only (no render pass/framebuffer)

@@ -27,6 +27,7 @@ struct SubmitInfo {
 	Vector<EPipelineStage> waitStages;
 	Vector<Ref<CommandBuffer>> commandBuffers;
 	Vector<Ref<Semaphore>> signalSemaphores;
+	bool bIsTransfer = false;
 };
 
 struct DeviceCreateInfo {
@@ -131,10 +132,10 @@ public:
 	* Gets device limits
 	*/
 	virtual void GetLimits(
-		uint32_t& nMaxUniformBufferRange,
-		uint32_t& nMaxStorageBufferRange,
-		uint32_t& nMaxPushContantsSize,
-		uint32_t& nMaxBoundDescriptorSets
+		u32& nMaxUniformBufferRange,
+		u32& nMaxStorageBufferRange,
+		u32& nMaxPushContantsSize,
+		u32& nMaxBoundDescriptorSets
 	) const = 0;
 
 	/**
@@ -170,9 +171,9 @@ public:
 		GPUFormat format,
 		EImageLayout oldLayout,
 		EImageLayout newLayout,
-		uint32_t nLayerCount = 1,
-		uint32_t nBaseMipLevel = 0,
-		uint32_t nBaseArrayLayer = 0
+		u32 nLayerCount = 1,
+		u32 nBaseMipLevel = 0,
+		u32 nBaseArrayLayer = 0
 	) = 0;
 
 	/**

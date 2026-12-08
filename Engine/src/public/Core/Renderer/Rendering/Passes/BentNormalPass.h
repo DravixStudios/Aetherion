@@ -6,9 +6,9 @@
 class BentNormalPass : public BasePass {
 public:
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
 	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nImgIdx) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nImgIdx) override;
 	void SetInput(TextureHandle normal, TextureHandle depth);
 	void SetOutput(TextureHandle bentNormal);
 
@@ -16,7 +16,7 @@ public:
 
 	TextureHandle GetOutput() const { return this->m_output; }
 
-	void SetScreenQuad(Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO, uint32_t nIndexCount);
+	void SetScreenQuad(Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO, u32 nIndexCount);
 
 	void SetSampleCount(ESampleCount sampleCount) { this->m_sampleCount = sampleCount; }
 	ESampleCount GetSampleCount() const { return this->m_sampleCount; }
@@ -60,9 +60,9 @@ private:
 
 	Ref<GPUBuffer> m_sqVBO;
 	Ref<GPUBuffer> m_sqIBO;
-	uint32_t m_nIndexCount = 0;
+	u32 m_nIndexCount = 0;
 
-	uint32_t m_nFramesInFlight;
+	u32 m_nFramesInFlight;
 
 	GPUMath::Mat4 m_view = GPUMath::Mat4::Identity();
 	GPUMath::Mat4 m_projection = GPUMath::Mat4::Identity();

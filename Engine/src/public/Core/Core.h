@@ -17,10 +17,14 @@
 
 #include "Core/Renderer/SceneCollector.h"
 
+#ifdef RENDERER_USE_VULKAN
 #include "Core/Renderer/Vulkan/VulkanRenderer.h"
+#endif
 
 #include "Core/Renderer/Semaphore.h"
 #include "Core/Renderer/Fence.h"
+
+#include "Core/Memory/MemoryArena.h"
 
 /* TODO: Custom width */
 #define WIDTH 1920
@@ -71,7 +75,7 @@ private:
     Ref<Swapchain> m_swapchain;
 
     ESampleCount m_sampleCount;
-    uint32_t m_nImageCount;
+    u32 m_nImageCount;
 
     DeferredRenderer m_deferredRenderer;
 
@@ -81,7 +85,9 @@ private:
 
     SceneCollector m_sceneCollector;
 
-    uint32_t m_nImageIndex = 0;
+    Map<u32, MemoryArena*> m_frameArenas;
+
+    u32 m_nImageIndex = 0;
 
     bool m_bWindowResized = false;
 

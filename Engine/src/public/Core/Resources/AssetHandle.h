@@ -2,7 +2,7 @@
 #include <iostream>
 #include <xxhash.h>
 
-enum class EAssetType : uint32_t {
+enum class EAssetType : u32 {
 	MESH = 0x01,
 	TEXTURE = 0x02,
 	MATERIAL = 0x03,
@@ -13,7 +13,7 @@ enum class EAssetType : uint32_t {
 };
 
 struct AssetHandle {
-	uint64_t uuid = 0;
+	u64 uuid = 0;
 	EAssetType type = EAssetType::UNDEFINED;
 
 	bool

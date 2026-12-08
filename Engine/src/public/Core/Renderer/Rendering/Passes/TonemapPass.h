@@ -14,18 +14,18 @@ public:
 	};
 
 	struct TonemapPushConstants {
-		uint32_t nSampleCount;
+		u32 nSampleCount;
 	};
 
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, Ref<Swapchain> swapchain, u32 nFramesInFlight);
 
 	void SetupNode(RenderGraphBuilder& builder) override;
 
 	void Execute(
 		Ref<GraphicsContext> context,
 		RenderGraphContext& graphCtx,
-		uint32_t nFrameIndex = 0
+		u32 nFrameIndex = 0
 	) override;
 
 	/**
@@ -49,12 +49,12 @@ public:
 	* @param indexBuffer Index buffer
 	* @param nIndexCount Index count
 	*/
-	void SetScreenQuad(Ref<GPUBuffer> vertexBuffer, Ref<GPUBuffer> indexBuffer, uint32_t nIndexCount);
+	void SetScreenQuad(Ref<GPUBuffer> vertexBuffer, Ref<GPUBuffer> indexBuffer, u32 nIndexCount);
 
 private:
 	void CreatePipeline(GPUFormat format);
 	void CreateDescriptorSets();
-	void UpdateDescriptorSet(uint32_t nFrameIndex, Ref<ImageView> hdrView, Ref<ImageView> emissiveView);
+	void UpdateDescriptorSet(u32 nFrameIndex, Ref<ImageView> hdrView, Ref<ImageView> emissiveView);
 
 	Input m_input;
 	TextureHandle m_output;
@@ -62,13 +62,13 @@ private:
 	Ref<DescriptorSetLayout> m_setLayout;
 	Ref<DescriptorPool> m_pool;
 	Vector<Ref<DescriptorSet>> m_sets;
-	uint32_t m_nFramesInFlight = 0;
+	u32 m_nFramesInFlight = 0;
 
 	Ref<Sampler> m_sampler; 
 
 	Ref<GPUBuffer> m_vertexBuffer;
 	Ref<GPUBuffer> m_indexBuffer;
-	uint32_t m_nIndexCount = 0;
+	u32 m_nIndexCount = 0;
 
 	Ref<RenderPass> m_compatRenderPass;
 };

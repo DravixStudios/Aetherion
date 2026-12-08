@@ -149,7 +149,7 @@ VulkanRenderer::CreateDevice() {
 */
 void 
 VulkanRenderer::PickPhysicalDevice() {
-	uint32_t nPhysicalDeviceCount = 0;
+	u32 nPhysicalDeviceCount = 0;
 	vkEnumeratePhysicalDevices(this->m_instance, &nPhysicalDeviceCount, nullptr);
 
 	Vector<VkPhysicalDevice> physicalDevices(nPhysicalDeviceCount);
@@ -173,8 +173,8 @@ VulkanRenderer::PickPhysicalDevice() {
 	vkGetPhysicalDeviceProperties(this->m_physicalDevice, &deviceProperties);
 
 	/* Check if physical device supports Vulkan 1.2 */
-	const uint32_t nApiMajor = VK_VERSION_MAJOR(deviceProperties.apiVersion);
-	const uint32_t nApiMinor = VK_VERSION_MINOR(deviceProperties.apiVersion);
+	const u32 nApiMajor = VK_VERSION_MAJOR(deviceProperties.apiVersion);
+	const u32 nApiMinor = VK_VERSION_MINOR(deviceProperties.apiVersion);
 
 	if (nApiMajor < 1 || (nApiMajor == 1 && nApiMinor < 3)) {
 		Logger::Error(
@@ -216,7 +216,7 @@ QueueFamilyIndices
 VulkanRenderer::FindQueueFamilies(const VkPhysicalDevice& physicalDevice) {
 	QueueFamilyIndices indices;
 
-	uint32_t nQueueFamilyCount = 0;
+	u32 nQueueFamilyCount = 0;
 	vkGetPhysicalDeviceQueueFamilyProperties(physicalDevice, &nQueueFamilyCount, nullptr);
 
 	Vector<VkQueueFamilyProperties> queueFamilyProperties(nQueueFamilyCount);
@@ -227,10 +227,14 @@ VulkanRenderer::FindQueueFamilies(const VkPhysicalDevice& physicalDevice) {
 		queueFamilyProperties.data()
 	);
 
-	uint32_t i = 0;
+	u32 i = 0;
 	for (const VkQueueFamilyProperties& queueFamily : queueFamilyProperties) {
 		if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
 			indices.graphicsFamily = i;
+		}
+
+		if (queueFamily.queueFlags & VK_QUEUE_TRANSFER_BIT) {
+			indices.transferFamily = i;
 		}
 
 		VkBool32 bPresentSupport = false;
@@ -254,7 +258,7 @@ VulkanRenderer::FindQueueFamilies(const VkPhysicalDevice& physicalDevice) {
 */
 void 
 VulkanRenderer::CheckDescirptorIndexingSupport() {
-	uint32_t nExtensionCount;
+	u32 nExtensionCount;
 	vkEnumerateDeviceExtensionProperties(this->m_physicalDevice, nullptr, &nExtensionCount, nullptr);
 
 	Vector<VkExtensionProperties> availableExtensions(nExtensionCount);
@@ -298,7 +302,7 @@ VulkanRenderer::CheckDescirptorIndexingSupport() {
 
 bool
 VulkanRenderer::CheckDeviceExtensionSupport(const VkPhysicalDevice& physicalDevice) {
-	uint32_t nExtensionCount = 0;
+	u32 nExtensionCount = 0;
 	vkEnumerateDeviceExtensionProperties(physicalDevice, nullptr, &nExtensionCount, nullptr);
 
 	Vector<VkExtensionProperties> extensions(nExtensionCount);
@@ -324,7 +328,7 @@ VulkanRenderer::QuerySwapChainSupport(const VkPhysicalDevice& physicalDevice) {
 
 	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, this->m_surface, &details.capabilities);
 
-	uint32_t nFormatCount = 0;
+	u32 nFormatCount = 0;
 	vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, this->m_surface, &nFormatCount, nullptr);
 
 	if (nFormatCount != 0) {
@@ -332,7 +336,7 @@ VulkanRenderer::QuerySwapChainSupport(const VkPhysicalDevice& physicalDevice) {
 		vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, this->m_surface, &nFormatCount, details.formats.data());
 	}
 
-	uint32_t nPresentModeCount = 0;
+	u32 nPresentModeCount = 0;
 	vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, this->m_surface, &nPresentModeCount, nullptr);
 
 	if (nPresentModeCount != 0) {
@@ -355,7 +359,7 @@ VulkanRenderer::QuerySwapChainSupport(const VkPhysicalDevice& physicalDevice) {
 */
 bool 
 VulkanRenderer::CheckValidationLayersSupport() {
-	uint32_t nLayerCount;
+	u32 nLayerCount;
 	vkEnumerateInstanceLayerProperties(&nLayerCount, nullptr);
 
 	Vector<VkLayerProperties> availableLayers(nLayerCount);
@@ -384,7 +388,7 @@ VulkanRenderer::CheckValidationLayersSupport() {
 */
 Vector<const char*>
 VulkanRenderer::GetRequiredExtensions() {
-	uint32_t nGlfwExtensions;
+	u32 nGlfwExtensions;
 	const char** glfwExtensions = glfwGetRequiredInstanceExtensions(&nGlfwExtensions);
 
 	Vector<const char*> extensions(glfwExtensions, glfwExtensions + nGlfwExtensions);

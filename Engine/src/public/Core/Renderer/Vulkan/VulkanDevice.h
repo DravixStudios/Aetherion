@@ -55,10 +55,10 @@ public:
 	VkFormat FindSupportedFormat(const Vector<VkFormat>& candidates, VkImageTiling tiling, VkFormatFeatureFlags flags);
 
 	void GetLimits(
-		uint32_t& nMaxUniformBufferRange,
-		uint32_t& nMaxStorageBufferRange,
-		uint32_t& nMaxPushConstantSize,
-		uint32_t& nMaxBoundDescriptorSets
+		u32& nMaxUniformBufferRange,
+		u32& nMaxStorageBufferRange,
+		u32& nMaxPushConstantSize,
+		u32& nMaxBoundDescriptorSets
 	) const override;
 
 	const char* GetDeviceName() const override;
@@ -69,9 +69,9 @@ public:
 		GPUFormat format,
 		EImageLayout oldLayout, 
 		EImageLayout newLayout,
-		uint32_t nLayerCount = 1,
-		uint32_t nBaseMipLevel = 0,
-		uint32_t nBaseArrayLayer = 0
+		u32 nLayerCount = 1,
+		u32 nBaseMipLevel = 0,
+		u32 nBaseArrayLayer = 0
 	) override;
 
 	Ref<Swapchain> CreateSwapchain(const SwapchainCreateInfo& createInfo) override;
@@ -113,8 +113,10 @@ public:
 
 	VkQueue GetPresentQueue() const { return this->m_presentQueue; }
 	VkQueue GetGraphicsQueue() const { return this->m_graphicsQueue; }
-	uint32_t GetGraphicsQueueFamily();
-	uint32_t GetPresentQueueFamily();
+	u32 GetGraphicsQueueFamily();
+	u32 GetPresentQueueFamily();
+
+	VkResult Present(const VkPresentInfoKHR& presentInfo);
 
 	/**
 	* Gets physical device properties
@@ -123,7 +125,7 @@ public:
 	*/
 	VkPhysicalDeviceProperties GetPhysicalDeviceProperties() const { return this->m_devProperties; }
 
-	uint32_t FindMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties);
+	u32 FindMemoryType(u32 typeFilter, VkMemoryPropertyFlags properties);
 	
 	QueueFamilyIndices FindQueueFamilies();
 
@@ -138,6 +140,7 @@ private:
 	VkDevice m_device;
 
 	VkQueue m_graphicsQueue;
+	VkQueue m_transferQueue;
 	VkQueue m_presentQueue;
 
 	Ref<CommandPool> m_transferPool;

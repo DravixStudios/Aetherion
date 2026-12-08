@@ -26,7 +26,7 @@ ShadowPass::Init(Ref<Device> device) {
 * @param nFramesInFlight Frames in flight count
 */
 void 
-ShadowPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+ShadowPass::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 }
@@ -38,7 +38,7 @@ ShadowPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
 * @param nHeight New height
 */
 void
-ShadowPass::Resize(uint32_t nWidth, uint32_t nHeight) {
+ShadowPass::Resize(u32 nWidth, u32 nHeight) {
 	this->SetDimensions(nWidth, nHeight);
 }
 
@@ -61,7 +61,7 @@ ShadowPass::SetupNode(RenderGraphBuilder& builder) {
 * @param nFrameIdx Current frame index
 */
 void 
-ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIdx) {
+ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIdx) {
 	this->m_shadowFrustumBuffer->Reset(nFrameIdx);
 
 	this->CalculateCascadeSplits();
@@ -71,7 +71,7 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 		Vector4 cascadeSplits; /* x=split0, y=split1, z=split2, w=split3 */
 	} shaderData;
 
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		shaderData.cascadeViewProj[i] = GPUMath::Transpose(this->m_cascades[i].viewProj);
 	}
 
@@ -84,14 +84,14 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 
 	this->m_cascadeBuff->Reset(nFrameIdx);
 
-	uint32_t nOffset = 0;
+	u32 nOffset = 0;
 	void* pData = this->m_cascadeBuff->Allocate(sizeof(shaderData), nOffset);
 	memcpy(pData, &shaderData, sizeof(shaderData));
 
 
 	struct ShadowPushConstants {
 		GPUMath::Mat4 lightViewProj;
-		uint32_t nWvpAlignment;
+		u32 nWvpAlignment;
 	};
 
 	Viewport vp = {
@@ -102,7 +102,7 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 
 	const Rect2D scissor = { { 0, 0 }, { CSM_SHADOW_MAP_SIZE , CSM_SHADOW_MAP_SIZE } };
 
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		this->DispatchShadowCulling(context, i, nFrameIdx);
 
 		ClearValue clearValue = { };
@@ -128,7 +128,7 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 			this->m_pipelineLayout,
 			EShaderStage::VERTEX,
 			0,
-			sizeof(GPUMath::Mat4) + sizeof(uint32_t),
+			sizeof(GPUMath::Mat4) + sizeof(u32),
 			&pc
 		);
 
@@ -136,11 +136,11 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 		indirectBuff->Reset(nFrameIdx);
 		context->BindDescriptorSets(0, { this->m_sceneSet });
 
-		const uint32_t nBaseOffset = indirectBuff->GetPerFrameSize()* nFrameIdx;
-		uint32_t nCurrentOffset = nBaseOffset;
-		MAYBE_UNUSED uint32_t nTotalBatches = this->m_pCullingPass->GetTotalBatches();
+		const u32 nBaseOffset = indirectBuff->GetPerFrameSize()* nFrameIdx;
+		u32 nCurrentOffset = nBaseOffset;
+		MAYBE_UNUSED u32 nTotalBatches = this->m_pCullingPass->GetTotalBatches();
 
-		for (uint32_t j = 0; j < this->m_nBlockCount; j++) {
+		for (u32 j = 0; j < this->m_nBlockCount; j++) {
 			Ref<GPUBuffer> VBO = this->m_blocks[j].vertexBuffer;
 			Ref<GPUBuffer> IBO = this->m_blocks[j].indexBuffer;
 
@@ -148,7 +148,7 @@ ShadowPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 			context->BindIndexBuffer(IBO, EIndexType::UINT32);
 
 			Ref<GPURingBuffer> countBuffer = this->m_shadowCountBuffers[i];
-			const uint32_t nCountOffset = nFrameIdx * j * sizeof(uint32_t);
+			const u32 nCountOffset = nFrameIdx * j * sizeof(u32);
 
 			context->DrawIndexedIndirect(
 				indirectBuff->GetBuffer(),
@@ -184,7 +184,7 @@ ShadowPass::SetSceneData(
 	Ref<DescriptorSet> sceneSet,
 	Ref<DescriptorSetLayout> sceneSetLayout,
 	const Vector<MegaBuffer::Block>& blocks,
-	uint32_t nBlockCount
+	u32 nBlockCount
 ) {
 	this->m_sceneSet = sceneSet;
 	this->m_sceneSetLayout = sceneSetLayout;
@@ -215,7 +215,7 @@ ShadowPass::CalculateCascadeSplits() {
 	float splits[CSM_CASCADE_COUNT + 1];
 	splits[0] = this->m_nearPlane;
 
-	for (uint32_t i = 1; i <= CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 1; i <= CSM_CASCADE_COUNT; i++) {
 		const float p = static_cast<float>(i) / static_cast<float>(CSM_CASCADE_COUNT);
 
 		const float logSplit = this->m_nearPlane * std::pow(this->m_farPlane / this->m_nearPlane, p);
@@ -225,7 +225,7 @@ ShadowPass::CalculateCascadeSplits() {
 		splits[i] = kLambda * logSplit + (1.f - kLambda) * uniformSplit;
 	}
 
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		this->m_cascades[i].splitDepth = splits[i + 1];
 		this->CalculateCascadeViewProj(i, splits[i], splits[i + 1]);
 	}
@@ -247,7 +247,7 @@ ShadowPass::CalculateCascadeSplits() {
 */
 void
 ShadowPass::CalculateCascadeViewProj(
-	uint32_t nCascadeIdx,
+	u32 nCascadeIdx,
 	float nearSplit,
 	float farSplit
 ) {
@@ -374,7 +374,7 @@ ShadowPass::CreateShadowResources() {
 
 	/* One image view per cascade */
 	this->m_cascadeViews.resize(CSM_CASCADE_COUNT);
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		ImageViewCreateInfo viewInfo = { };
 		viewInfo.format = GPUFormat::D32_FLOAT;
 		viewInfo.image = this->m_shadowArray;
@@ -446,7 +446,7 @@ ShadowPass::CreateShadowResources() {
 
 	/* Create framebuffers */
 	this->m_cascadeFramebuffers.resize(CSM_CASCADE_COUNT);
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		FramebufferCreateInfo fbInfo = { };
 		fbInfo.renderPass = this->m_shadowRenderPass;
 		fbInfo.attachments = { this->m_cascadeViews[i] };
@@ -465,8 +465,8 @@ ShadowPass::CreateShadowResources() {
 			vec4 cascadeSplits;
 		}
 	*/
-	const uint32_t nUBOSize = sizeof(GPUMath::Mat4) * CSM_CASCADE_COUNT + sizeof(Vector4);
-	const uint32_t nAlignedSize = NextPowerOf2(nUBOSize);
+	const u32 nUBOSize = sizeof(GPUMath::Mat4) * CSM_CASCADE_COUNT + sizeof(Vector4);
+	const u32 nAlignedSize = NextPowerOf2(nUBOSize);
 
 	RingBufferCreateInfo uboInfo = { };
 	uboInfo.nAlignment = nAlignedSize;
@@ -481,10 +481,10 @@ ShadowPass::CreateShadowResources() {
 
 void
 ShadowPass::CreateCullingResources() {
-	static constexpr uint32_t MAX_DRAWS = 131072;
+	static constexpr u32 MAX_DRAWS = 131072;
 
 	/* One indirect buffer and count buffer per cascade */
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		/* Create indirect buffer */
 		RingBufferCreateInfo indirectInfo = { };
 		indirectInfo.usage = EBufferUsage::TRANSFER_DST | EBufferUsage::INDIRECT_BUFFER | EBufferUsage::STORAGE_BUFFER;
@@ -496,7 +496,7 @@ ShadowPass::CreateCullingResources() {
 
 		/* Create count buffer */
 		RingBufferCreateInfo countInfo = { };
-		countInfo.nBufferSize = this->m_nFramesInFlight * 64 * sizeof(uint32_t);
+		countInfo.nBufferSize = this->m_nFramesInFlight * 64 * sizeof(u32);
 		countInfo.usage = EBufferUsage::STORAGE_BUFFER | EBufferUsage::INDIRECT_BUFFER | EBufferUsage::TRANSFER_DST;
 		countInfo.nAlignment = 4;
 		countInfo.nFramesInFlight = this->m_nFramesInFlight;
@@ -505,8 +505,8 @@ ShadowPass::CreateCullingResources() {
 	}
 
 	/* Frustum ring buffer */
-	const uint32_t nFrustumSize = sizeof(FrustumData);
-	const uint32_t nAligned = NextPowerOf2(nFrustumSize);
+	const u32 nFrustumSize = sizeof(FrustumData);
+	const u32 nAligned = NextPowerOf2(nFrustumSize);
 
 	RingBufferCreateInfo frustumInfo = { };
 	frustumInfo.nAlignment = nAligned;
@@ -548,9 +548,9 @@ ShadowPass::CreateCullingResources() {
 		 5. Frustum data (From the Shader pass)
 	*/
 
-	for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++) {
+	for (u32 i = 0; i < CSM_CASCADE_COUNT; i++) {
 		/* Define per frame sizes */
-		const std::array<uint32_t, 7> frameSizes = {
+		const std::array<u32, 7> frameSizes = {
 			this->m_pCullingPass->GetInstanceBuffer()->GetPerFrameSize(), // 0
 			this->m_pCullingPass->GetMaterialBuffer()->GetPerFrameSize(), // 1
 			this->m_pCullingPass->GetBatchBuffer()->GetPerFrameSize(), // 2
@@ -562,7 +562,7 @@ ShadowPass::CreateCullingResources() {
 
 		/* Create a descriptor set per frame in flight */
 		Vector<Ref<DescriptorSet>>& sets = this->m_shadowCullingSets[i];
-		for (uint32_t j = 0; j < this->m_nFramesInFlight; j++) {
+		for (u32 j = 0; j < this->m_nFramesInFlight; j++) {
 			sets[j] = this->m_device->CreateDescriptorSet(this->m_shadowCullingPool, cullingLayout);
 
 			Ref<DescriptorSet>& set = sets[j];
@@ -615,11 +615,11 @@ ShadowPass::CreateCullingResources() {
 * @param nFrameIdx Frame index
 */
 void 
-ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascadeIdx, uint32_t nFrameIdx) {
+ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context, u32 nCascadeIdx, u32 nFrameIdx) {
 	/* Reset count buffer to 0 */
 	Ref<GPUBuffer> countBuffer = this->m_shadowCountBuffers[nCascadeIdx]->GetBuffer();
-	const uint32_t nCountStride = 64 * sizeof(uint32_t);
-	const uint32_t nCountOffset = nFrameIdx * nCountStride;
+	const u32 nCountStride = 64 * sizeof(u32);
+	const u32 nCountOffset = nFrameIdx * nCountStride;
 	context->FillBuffer(countBuffer, nCountOffset, nCountStride, 0);
 	context->BufferMemoryBarrier(countBuffer, EAccess::TRANSFER_WRITE, EAccess::SHADER_WRITE);
 
@@ -638,7 +638,7 @@ ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascad
 	memcpy(frustumData.frustumPlanes, frustumPlanes, sizeof(frustumPlanes));
 
 	/* Upload frustum data to the ring buffer */
-	uint32_t nFrustumOffset = 0;
+	u32 nFrustumOffset = 0;
 	void* pFrustumData = this->m_shadowFrustumBuffer->Allocate(sizeof(frustumData), nFrustumOffset);
 
 	memcpy(pFrustumData, &frustumData, sizeof(frustumData));
@@ -648,12 +648,12 @@ ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascad
 
 	/* Push constants */
 	struct {
-		uint32_t nTotalBatches;
-		uint32_t nWvpAlignment;
-		uint32_t nMaterialAlignment;
-		uint32_t nFrustumOffset;
-		uint32_t nFrustumAlignment;
-		uint32_t nMaxDrawsPerBlock;
+		u32 nTotalBatches;
+		u32 nWvpAlignment;
+		u32 nMaterialAlignment;
+		u32 nFrustumOffset;
+		u32 nFrustumAlignment;
+		u32 nMaxDrawsPerBlock;
 	} pushData;
 
 
@@ -671,7 +671,7 @@ ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context, uint32_t nCascad
 		sizeof(pushData), &pushData
 	);
 
-	const uint32_t nGroups = (pushData.nTotalBatches + 255) / 256;
+	const u32 nGroups = (pushData.nTotalBatches + 255) / 256;
 	context->Dispatch(nGroups, 1, 1);
 
 	context->BufferMemoryBarrier(
@@ -698,7 +698,7 @@ ShadowPass::CreatePipeline() {
 
 	/* Create pipeline layout */
 	PushConstantRange pushRange = { };
-	pushRange.nSize = sizeof(GPUMath::Mat4) + sizeof(uint32_t);
+	pushRange.nSize = sizeof(GPUMath::Mat4) + sizeof(u32);
 	pushRange.stage = EShaderStage::VERTEX;
 	
 	PipelineLayoutCreateInfo layoutInfo = { };
@@ -802,7 +802,7 @@ ShadowPass::ExtractFrustumPlanes(const GPUMath::Mat4& viewProj, Vector4 planes[6
 	);
 
 	/* Normalize planes */
-	for (uint32_t i = 0; i < 6; i++) {
+	for (u32 i = 0; i < 6; i++) {
 		const float length = Vector3::Length(Vector3(planes[i].x, planes[i].y, planes[i].z));
 		planes[i] /= length;
 	}

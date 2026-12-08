@@ -30,15 +30,15 @@
 
 class DeferredRenderer {
 public:
-    void Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nFramesInFlight, GLFWwindow* pWindow);
-    void Resize(uint32_t nWidth, uint32_t nHeight, bool bImGuiCall = false);
+    void Init(Ref<Device> device, Ref<Swapchain> swapchain, u32 nFramesInFlight, GLFWwindow* pWindow);
+    void Resize(u32 nWidth, u32 nHeight, bool bImGuiCall = false);
     void Invalidate();
 
     void Render(
         Ref<GraphicsContext> context,
         Ref<Swapchain> swapchain,
         const CollectedDrawData& drawData,
-        uint32_t nImgIdx
+        u32 nImgIdx
     );
 
     CullingPass& GetCullingPass() { return this->m_cullingPass; }
@@ -50,7 +50,7 @@ public:
 
     void UploadMesh(const MeshData& meshData);
     void UnloadMesh(const String& name);
-    void FinalizeMeshUploads() { this->m_meshUploader.FinalizeUploads(); }
+    void FinalizeMeshUploads();
     MegaBuffer& GetMegaBuffer() { return this->m_megaBuffer; }
 
     void 
@@ -85,16 +85,19 @@ private:
     Ref<GPUBuffer> m_indirectBuffer;
     Ref<GPUBuffer> m_countBuffer;
 
-    uint32_t m_nFramesInFlight = 0;
+    u32 m_nFramesInFlight = 0;
 
     Ref<DescriptorPool> m_bindlessPool;
     Ref<DescriptorSetLayout> m_bindlessLayout;
     Ref<DescriptorSet> m_bindlessSet;
     Ref<Sampler> m_defaultSampler;
 
+    MemoryArena* m_pMeshUploaderArena;
+    MeshUploader* m_pMeshUploader;
+
     MegaBuffer m_megaBuffer;
-    MeshUploader m_meshUploader;
     Map<String, UploadedMesh> m_uploadedMeshes;
+    Map<String, UploadedMesh> m_pendingUploadedMeshes;
 
     Ref<DescriptorPool> m_scenePool;
     Ref<DescriptorSetLayout> m_sceneSetLayout;
@@ -118,14 +121,14 @@ private:
     bool m_bIBLGenerated = false;
     bool m_bSunBelowHorizon = false;
 
-    void UploadSceneData(const CollectedDrawData& data, uint32_t nFrameIdx);
+    void UploadSceneData(const CollectedDrawData& data, u32 nFrameIdx);
     void CreateBindlessResources();
     void CreateSceneDescriptors();
     
     void CreateSkyboxDescriptors();
     void UpdateSkyboxDescriptor();
 
-    void UpdateSceneDescriptors(uint32_t nImgIdx);
+    void UpdateSceneDescriptors(u32 nImgIdx);
     void LoadSkybox();
     void CreateScreenquadBuffer();
 };

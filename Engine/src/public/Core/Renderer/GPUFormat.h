@@ -1,6 +1,6 @@
 #pragma once
 
-enum class GPUFormat : uint32_t {
+enum class GPUFormat : u32 {
 	RGBA8_UNORM,
 	BGRA8_UNORM,
 	RGBA8_SRGB,

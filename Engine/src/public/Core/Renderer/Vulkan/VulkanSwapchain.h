@@ -18,23 +18,23 @@ public:
 
 	void Create(const SwapchainCreateInfo& createInfo) override;
 
-	uint32_t AcquireNextImage(
-		uint64_t nTimeout,
+	u32 AcquireNextImage(
+		u64 nTimeout,
 		Ref<Semaphore> signalSemaphore,
 		Ref<Fence> signalFence
 	) override;
 
 	bool Present(
-		uint32_t nImageIndex,
+		u32 nImageIndex,
 		const Vector<Ref<Semaphore>>& pWaitSemaphores = {}
 	) override;
 
-	void Rebuild(uint32_t nNewWidth, uint32_t nNewHeight) override;
+	void Rebuild(u32 nNewWidth, u32 nNewHeight) override;
 
-	uint32_t GetImageCount() const override { return this->m_nImageCount; };
+	u32 GetImageCount() const override { return this->m_nImageCount; };
 
-	Ref<GPUTexture> GetImage(uint32_t nIndex) const override { return this->m_images[nIndex]; }
-	Ref<ImageView> GetImageView(uint32_t nIndex) const { return this->m_imageViews[nIndex]; }
+	Ref<GPUTexture> GetImage(u32 nIndex) const override { return this->m_images[nIndex]; }
+	Ref<ImageView> GetImageView(u32 nIndex) const { return this->m_imageViews[nIndex]; }
 
 	Ref<GPUTexture> GetDepthImage() const override { return this->m_depthImage; }
 	Ref<ImageView> GetDepthImageView() const override { return this->m_depthImageView; }
@@ -67,7 +67,7 @@ private:
 	GPUFormat m_depthFormat;
 
 	EPresentMode m_presentMode;
-	uint32_t m_nImageCount;
+	u32 m_nImageCount;
 	bool m_bNeedsRebuild;
 
 	SwapchainCreateInfo m_createInfo; // Cached for rebuilds

@@ -4,11 +4,11 @@
 
 struct DescriptorPoolSize {
 	EDescriptorType type;
-	uint32_t nDescriptorCount;
+	u32 nDescriptorCount;
 };
 
 struct DescriptorPoolCreateInfo {
-	uint32_t nMaxSets;
+	u32 nMaxSets;
 	Vector<DescriptorPoolSize> poolSizes;
 	bool bUpdateAfterBind = false;
 };

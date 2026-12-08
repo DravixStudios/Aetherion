@@ -4,7 +4,7 @@
 #include "Core/Containers.h"
 #include "Core/Renderer/CommandBuffer.h"
 
-enum class ECommandPoolFlags : uint32_t {
+enum class ECommandPoolFlags : u32 {
 	NONE = 0,
 	TRANSIENT = 1 << 0,
 	RESET_COMMAND_BUFFER = 1 << 2,
@@ -13,15 +13,15 @@ enum class ECommandPoolFlags : uint32_t {
 
 inline ECommandPoolFlags 
 operator|(ECommandPoolFlags a, ECommandPoolFlags b) {
-	return static_cast<ECommandPoolFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<ECommandPoolFlags>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline ECommandPoolFlags 
 operator&(ECommandPoolFlags a, ECommandPoolFlags b) {
-	return static_cast<ECommandPoolFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<ECommandPoolFlags>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 struct CommandPoolCreateInfo {
-	uint32_t nQueueFamilyIndex;
+	u32 nQueueFamilyIndex;
 	ECommandPoolFlags flags = ECommandPoolFlags::NONE;
 };
 
@@ -54,7 +54,7 @@ public:
 	* 
 	* @returns A vector of command buffers
 	*/
-	virtual Vector<Ref<CommandBuffer>> AllocateCommandBuffers(uint32_t nCount) = 0;
+	virtual Vector<Ref<CommandBuffer>> AllocateCommandBuffers(u32 nCount) = 0;
 
 	/**
 	* Frees a command buffer

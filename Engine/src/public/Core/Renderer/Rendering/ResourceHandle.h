@@ -2,8 +2,8 @@
 #include <cstdint>
 
 struct TextureHandle {
-	uint32_t nIndex = ~0U;
-	uint32_t nVersion = 0;
+	u32 nIndex = ~0U;
+	u32 nVersion = 0;
 	bool IsValid() const { return nIndex != ~0U; }
 
 	bool operator<(const TextureHandle& other) const {

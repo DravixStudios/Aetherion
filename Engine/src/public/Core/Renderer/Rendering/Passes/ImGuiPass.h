@@ -23,12 +23,12 @@ public:
 	using OnDropToViewport = std::function<void(const AssetHandle&)>;
 
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
 
 	void SetupNode(RenderGraphBuilder& builder) override;
 
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nImgIdx = 0) override;
-	void Resize(uint32_t nWidth, uint32_t nHeight);
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nImgIdx = 0) override;
+	void Resize(u32 nWidth, u32 nHeight);
 
 	bool HasPendingResize() const { return this->m_bPendingResize; }
 	ImVec2 GetPendingSize() const { return this->m_pendingSize; }
@@ -38,7 +38,7 @@ public:
 	bool SunChanged() { return this->m_bSunChanged; }
 	void NotifySunUpdated() { this->m_bSunChanged = false; }
 
-	void SetInput(TextureHandle input, TransientResourcePool& transientPool, uint32_t nImgIdx);
+	void SetInput(TextureHandle input, TransientResourcePool& transientPool, u32 nImgIdx);
 	void SetOutput(TextureHandle output);
 	void SetWindow(GLFWwindow* pWindow);
 
@@ -65,7 +65,7 @@ private:
 	TextureHandle m_input;
 	TextureHandle m_output;
 
-	uint32_t m_nFramesInFlight = 0;
+	u32 m_nFramesInFlight = 0;
 
 	Vector3 m_sunRotation = Vector3(70.f, 70.f, 0.f);
 	bool m_bSunChanged = true; // True by default for first calculations

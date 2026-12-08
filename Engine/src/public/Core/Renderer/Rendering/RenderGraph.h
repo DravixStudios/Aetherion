@@ -11,7 +11,7 @@
 
 class RenderGraph {
 public:
-	void Setup(Ref<Device> device, uint32_t nFramesInFlight);
+	void Setup(Ref<Device> device, u32 nFramesInFlight);
 
 	TextureHandle ImportBackbuffer(Ref<GPUTexture> img, Ref<ImageView> view);
 	TextureHandle ImportTexture(Ref<GPUTexture> img, Ref<ImageView> view);
@@ -52,7 +52,7 @@ public:
 
 	void Compile();
 	void Execute(Ref<GraphicsContext> context);
-	void Reset(uint32_t nFrameIndex);
+	void Reset(u32 nFrameIndex);
 	void Invalidate();
 
 	TransientResourcePool& GetPool() { return this->m_pool; }
@@ -65,8 +65,8 @@ private:
 	Vector<GraphNode> m_nodes;
 	bool m_bCompiled = false;
 	
-	uint32_t m_nFramesInFlight = 0;
-	uint32_t m_nFrameIndex = 0;
+	u32 m_nFramesInFlight = 0;
+	u32 m_nFrameIndex = 0;
 
 	Map<String, Ref<RenderPass>> m_cachedRenderPasses;
 	Map<String, Vector<Ref<Framebuffer>>> m_cachedFramebuffers;

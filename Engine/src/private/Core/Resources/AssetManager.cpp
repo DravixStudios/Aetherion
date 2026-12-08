@@ -16,9 +16,12 @@ namespace fs = std::filesystem;
 
 AssetManager* AssetManager::m_instance;
 
-AssetManager::AssetManager() {}
+AssetManager::AssetManager() 
+	: m_assetCache(&GLOBAL_ARENA),
+	m_handleToPath(&GLOBAL_ARENA)
+{}
 
-enum class EImportedAssetType : uint32_t {
+enum class EImportedAssetType : u32 {
 	MESH = 0x01,
 	TEXTURE = 0x02
 };
@@ -73,10 +76,10 @@ AssetManager::SaveMesh(const String& filename, const MeshAsset& asset) {
 	EAssetType type = EAssetType::MESH;
 
 	/* Write MeshAssetHeader */
-	uint64_t nRawVersion = MESH_VERSION.Serialize();
+	u64 nRawVersion = MESH_VERSION.Serialize();
 
 	file.write(reinterpret_cast<const char*>(&MAGIC_NUMBER), sizeof(MAGIC_NUMBER));
-	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(uint64_t));
+	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(u64));
 	file.write(reinterpret_cast<const char*>(&type), sizeof(EAssetType));
 
 	static_assert(std::is_trivially_copyable_v<MeshAssetHeader>);
@@ -101,13 +104,13 @@ AssetManager::SaveMesh(const String& filename, const MeshAsset& asset) {
 	for (const SubMeshAsset& subMesh : asset.subMeshes) {
 		file.write(reinterpret_cast<const char*>(&subMesh.header), sizeof(SubMeshAssetHeader));
 
-		const uint32_t nBufferSize = subMesh.buffer.size() * sizeof(Byte);
+		const u32 nBufferSize = subMesh.buffer.size() * sizeof(Byte);
 		
 		std::streampos beforeBuffer = file.tellp();
 		file.write(reinterpret_cast<const char*>(subMesh.buffer.data()), nBufferSize);
 		std::streampos afterBuffer = file.tellp();
 
-		const uint32_t nWrittenBytes = static_cast<uint32_t>(afterBuffer - beforeBuffer);
+		const u32 nWrittenBytes = static_cast<u32>(afterBuffer - beforeBuffer);
 
 		if (nWrittenBytes != nBufferSize) {
 			Logger::Error("AssetManager::SaveMesh: SubMesh buffer size mismatch. Expected {} got {}",
@@ -159,10 +162,10 @@ AssetManager::SaveScene(const String& filename, const SceneAsset& asset) {
 	EAssetType type = EAssetType::SCENE;
 
 	/* Write SceneAssetHeader */
-	const uint64_t nRawVersion = SCENE_VERSION.Serialize();
+	const u64 nRawVersion = SCENE_VERSION.Serialize();
 
 	file.write(reinterpret_cast<const char*>(&MAGIC_NUMBER), sizeof(MAGIC_NUMBER));
-	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(uint64_t));
+	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(u64));
 	file.write(reinterpret_cast<const char*>(&type), sizeof(EAssetType));
 
 	static_assert(std::is_trivially_copyable_v<SceneAssetHeader>);
@@ -222,10 +225,10 @@ AssetManager::SaveMaterial(const String& filename, const MaterialAsset& asset) {
 	EAssetType type = EAssetType::MATERIAL;
 
 	/* Write MaterialAssetHeader */
-	const uint64_t nRawVersion = MATERIAL_VERSION.Serialize();
+	const u64 nRawVersion = MATERIAL_VERSION.Serialize();
 
 	file.write(reinterpret_cast<const char*>(&MAGIC_NUMBER), sizeof(MAGIC_NUMBER));
-	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(uint64_t));
+	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(u64));
 	file.write(reinterpret_cast<const char*>(&type), sizeof(EAssetType));
 
 	static_assert(std::is_trivially_copyable_v<MaterialAssetHeader>);
@@ -299,10 +302,10 @@ AssetManager::SaveTexture(const String& filename, const TextureAsset& asset) {
 	EAssetType type = EAssetType::TEXTURE;
 
 	/* Write TextureAssetHeader */
-	const uint64_t nRawVersion = TEXTURE_VERSION.Serialize();
+	const u64 nRawVersion = TEXTURE_VERSION.Serialize();
 
 	file.write(reinterpret_cast<const char*>(&MAGIC_NUMBER), sizeof(MAGIC_NUMBER));
-	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(uint64_t));
+	file.write(reinterpret_cast<const char*>(&nRawVersion), sizeof(u64));
 	file.write(reinterpret_cast<const char*>(&type), sizeof(EAssetType));
 
 	static_assert(std::is_trivially_copyable_v<TextureAssetHeader>);
@@ -344,9 +347,9 @@ AssetManager::ReadAsset(const String& filename, EAssetType expectedType) {
 	}
 
 	/* Read global .aeth header */
-	uint32_t nMagic = 0;
-	uint64_t nRawVersion = 0;
-	uint32_t nRawType = 0;
+	u32 nMagic = 0;
+	u64 nRawVersion = 0;
+	u32 nRawType = 0;
 
 	file.read(reinterpret_cast<char*>(&nMagic), sizeof(nMagic));
 	file.read(reinterpret_cast<char*>(&nRawVersion), sizeof(nRawVersion));
@@ -413,7 +416,7 @@ AssetManager::ReadAssetData<MeshAsset, MeshAssetHeader>(
 
 	/* Read SubMeshes */
 	Vector<SubMeshAsset> subMeshes(header.nSubMeshCount);
-	for (uint32_t i = 0; i < header.nSubMeshCount; i++) {
+	for (u32 i = 0; i < header.nSubMeshCount; i++) {
 		SubMeshAsset subMesh = { };
 		file.read(reinterpret_cast<char*>(&subMesh.header), sizeof(SubMeshAssetHeader));
 
@@ -423,7 +426,7 @@ AssetManager::ReadAssetData<MeshAsset, MeshAssetHeader>(
 		file.read(reinterpret_cast<char*>(subMesh.buffer.data()), subMesh.header.nTotalByteSize);
 		std::streamsize afterBuffer = file.tellg();
 
-		const uint32_t nReadSize = static_cast<uint32_t>(afterBuffer - beforeBuffer);
+		const u32 nReadSize = static_cast<u32>(afterBuffer - beforeBuffer);
 
 		if (nReadSize != subMesh.header.nTotalByteSize) {
 			Logger::Error("AssetManager::ReadAssetData[MeshAsset]: Asset file mismatch. Expected {} got {}",
@@ -459,7 +462,7 @@ AssetManager::ReadAssetData<MeshAsset, MeshAssetHeader>(
 
 	handle = AssetHandle::FromPath(filename, EAssetType::MESH);
 
-	this->m_assetCache[handle] = static_cast<AssetVariant>(asset);
+	this->m_assetCache[handle] = std::move(static_cast<AssetVariant>(asset));
 
 	file.close();
 
@@ -678,9 +681,9 @@ AssetManager::ImportAsset(const String& path, const String& projectAssets) {
 				return false;
 			}
 
-			const uint32_t nNumMeshes = scene->mNumMeshes;
+			const u32 nNumMeshes = scene->mNumMeshes;
 
-			const uint32_t nVertexStride = sizeof(Vertex);
+			const u32 nVertexStride = sizeof(Vertex);
 
 			/* Limit filename to 48 characters */
 			if (filename.length() >= 48) {
@@ -693,13 +696,13 @@ AssetManager::ImportAsset(const String& path, const String& projectAssets) {
 			meshAsset.subMeshes.resize(nNumMeshes);
 
 			/* Get each mesh from our scene */
-			for (uint32_t i = 0; i < nNumMeshes; i++) {
+			for (u32 i = 0; i < nNumMeshes; i++) {
 				const aiMesh* pcMesh = scene->mMeshes[i];
 
 				/* Vertices */
-				const uint32_t nNumVertices = pcMesh->mNumVertices;
+				const u32 nNumVertices = pcMesh->mNumVertices;
 				Vector<Vertex> vertices(nNumVertices);
-				for (uint32_t v = 0; v < nNumVertices; v++) {
+				for (u32 v = 0; v < nNumVertices; v++) {
 					aiVector3D pos = pcMesh->mVertices[v];
 					aiVector3D uv = pcMesh->HasTextureCoords(0)
 						? pcMesh->mTextureCoords[0][v]
@@ -716,29 +719,29 @@ AssetManager::ImportAsset(const String& path, const String& projectAssets) {
 				}
 
 				/* Indices */
-				uint32_t nNumIndices = 0;
-				for (uint32_t f = 0; f < pcMesh->mNumFaces; f++) {
+				u32 nNumIndices = 0;
+				for (u32 f = 0; f < pcMesh->mNumFaces; f++) {
 					nNumIndices += pcMesh->mFaces[f].mNumIndices;
 				}
 
-				Vector<uint32_t> indices(nNumIndices);
-				uint32_t idx = 0;
-				for (uint32_t f = 0; f < pcMesh->mNumFaces; f++) {
+				Vector<u32> indices(nNumIndices);
+				u32 idx = 0;
+				for (u32 f = 0; f < pcMesh->mNumFaces; f++) {
 					aiFace& face = pcMesh->mFaces[f];
-					for (uint32_t j = 0; j < face.mNumIndices; j++) {
+					for (u32 j = 0; j < face.mNumIndices; j++) {
 						indices[idx++] = face.mIndices[j];
 					}
 				}
 
 				/* Combine buffers */
 				static_assert(std::is_trivially_copyable_v<Vertex>);
-				static_assert(std::is_trivially_copyable_v<uint32_t>);
+				static_assert(std::is_trivially_copyable_v<u32>);
 
 				const size_t vertexSize = vertices.size() * sizeof(Vertex);
-				const size_t indexSize = indices.size() * sizeof(uint32_t);
+				const size_t indexSize = indices.size() * sizeof(u32);
 
 				const size_t totalByteSize = vertexSize + indexSize;
-				std::vector<Byte> combined;
+				Vector<Byte> combined;
 				combined.resize(totalByteSize);
 
 				memcpy(combined.data(), vertices.data(), vertexSize);
@@ -857,13 +860,13 @@ AssetManager::ImportAsset(const String& path, const String& projectAssets) {
 				subMesh.header.nVertexStride = nVertexStride;
 				subMesh.header.nIndexCount = nNumIndices;
 				subMesh.header.nIndexOffset = 0;
-				subMesh.header.nIndexStride = sizeof(uint32_t);
+				subMesh.header.nIndexStride = sizeof(u32);
 				subMesh.header.materialHandle = materialHandle;
 				subMesh.header.nTotalByteSize = combined.size() * sizeof(Byte);
 				subMesh.header.displayName = subMeshName;
 				subMesh.buffer = std::move(combined);
 
-				meshAsset.subMeshes[i] = subMesh;
+				meshAsset.subMeshes[i] = std::move(subMesh);
 			}
 
 			fs::path meshPath = projectAssets;
@@ -906,7 +909,7 @@ AssetManager::GetAssetPath(const AssetHandle& handle) {
 AssetManager*
 AssetManager::GetInstance() {
 	if (AssetManager::m_instance == nullptr) {
-		AssetManager::m_instance = new AssetManager();
+		AssetManager::m_instance = new(GLOBAL_ARENA) AssetManager();
 	}
 
 	return AssetManager::m_instance;

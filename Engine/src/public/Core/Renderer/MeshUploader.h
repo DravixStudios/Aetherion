@@ -4,15 +4,17 @@
 #include "Core/Renderer/MegaBuffer.h"
 #include "Core/Renderer/ResourceManager.h"
 
+#include "Core/Memory/MemoryArena.h"
+
 #include "Core/Containers.h"
 
 #define INVALID_TEXTURE 0xFFFFFFFF
 
 struct UploadedSubMeshMaterial {
-	uint32_t nAlbedoIndex = INVALID_TEXTURE;
-	uint32_t nORMIndex = INVALID_TEXTURE;
-	uint32_t nEmissiveIndex = INVALID_TEXTURE;
-	uint32_t nNormalIndex = INVALID_TEXTURE;
+	u32 nAlbedoIndex = INVALID_TEXTURE;
+	u32 nORMIndex = INVALID_TEXTURE;
+	u32 nEmissiveIndex = INVALID_TEXTURE;
+	u32 nNormalIndex = INVALID_TEXTURE;
 
 	Vector4 albedoColor;
 	Vector4 emissiveColor;
@@ -20,27 +22,36 @@ struct UploadedSubMeshMaterial {
 	float roughness;
 	float metallic;
 
-	uint32_t materialFlags = 0;
+	u32 materialFlags = 0;
 };
 
 struct UploadedSubMesh {
 	MegaBufferAllocation geometry;
 	UploadedSubMeshMaterial material;
-	uint32_t nBlockIdx = 0;
+	u32 nBlockIdx = 0;
 };
 
 struct UploadedMesh {
-	Map<uint32_t, UploadedSubMesh> subMeshes;
+	Map<u32, UploadedSubMesh> subMeshes;
 };
 
 struct PendingTextureUpload {
 	std::future<GPUTexture::Ptr> future;
 	String hash;
-	uint32_t nTextureIndex;
+	u32 nTextureIndex;
+};
+
+struct PendingTextureBatch {
+	std::future<Vector<GPUTexture::Ptr>> future;
+	Vector<u32> textureIndices;
 };
 
 class MeshUploader {
 public:
+	DECLARE_ARENA_ALLOCATOR();
+
+	MeshUploader();
+
 	void Init(
 		Ref<Device> device,
 		MegaBuffer* megaBuffer,
@@ -50,6 +61,11 @@ public:
 	UploadedMesh Upload(const MeshData& meshData);
 
 	void FinalizeUploads();
+	
+	bool 
+	HasPendingUploads() {
+		return !m_queuedTextures.empty() || !m_pendingBatches.empty();
+	}
 private:
 	Ref<Device> m_device;
 	MegaBuffer* m_megaBuffer;
@@ -58,12 +74,17 @@ private:
 	Ref<DescriptorSet> m_bindlessSet;
 	Ref<Sampler> m_defaultSampler;
 	
-	uint32_t m_nNextTextureIndex = 0;
+	u32 m_nNextTextureIndex = 0;
 
 	Vector<Ref<GPUTexture>> m_textures;
 	Vector<Ref<ImageView>> m_imageViews;
 
 	Vector<PendingTextureUpload> m_pendingTextureUploads;
 
-	uint32_t QueueTextureUpload(const TextureData& textureData);
+	Vector<TextureUploadItem> m_queuedTextures;
+	Vector<u32> m_queuedTextureIndices;
+	Vector<PendingTextureBatch> m_pendingBatches;
+
+
+	u32 QueueTextureUpload(const TextureData& textureData);
 };

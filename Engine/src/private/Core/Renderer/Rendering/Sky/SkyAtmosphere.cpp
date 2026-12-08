@@ -7,7 +7,7 @@
 * @param nFramesInFlight Frames in flight count
 */
 void
-SkyAtmosphere::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+SkyAtmosphere::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 
@@ -23,7 +23,7 @@ SkyAtmosphere::Init(Ref<Device> device, uint32_t nFramesInFlight) {
 * @param nFrameIdx Current frame index
 */
 void
-SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
+SkyAtmosphere::Update(Ref<GraphicsContext> context, u32 nFrameIdx) {
     this->m_sunDataBuff->Reset(nFrameIdx);
     this->m_camDataBuff->Reset(nFrameIdx);
 
@@ -31,7 +31,7 @@ SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
     sunData.sunDir = this->m_sunDir;
     sunData.sunHeight = sunData.sunDir.y;
 
-    uint32_t nSunDataOffset = 0;
+    u32 nSunDataOffset = 0;
     void* pSunData = this->m_sunDataBuff->Allocate(sizeof(sunData), nSunDataOffset);
     memcpy(pSunData, &sunData, sizeof(SunData));
 
@@ -60,13 +60,13 @@ SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
         GPUMath::LookAt(Vector3(0.f), Vector3(0.f, 0.f, -1.f), Vector3(0.f, 1.f, 0.f)) // -Z
     };
 
-    for (uint32_t nFace = 0; nFace < 6; nFace++) {
+    for (u32 nFace = 0; nFace < 6; nFace++) {
         /* Allocate per-face camera data from ring buffer */
         CameraData camData = { };
         camData.view = GPUMath::Transpose(captureViews[nFace]);
         camData.proj = GPUMath::Transpose(captureProjection);
 
-        uint32_t nCamDataOffset = 0;
+        u32 nCamDataOffset = 0;
         void* pCamData = this->m_camDataBuff->Allocate(sizeof(camData), nCamDataOffset);
         memcpy(pCamData, &camData, sizeof(CameraData));
 
@@ -118,7 +118,7 @@ SkyAtmosphere::CreateResources() {
         { -1.f, 1.f, -1.f }, { 1.f, 1.f, -1.f }, { 1.f, 1.f, 1.f }, { -1.f, 1.f, 1.f }
     };
 
-    const Vector<uint16_t> indices = {
+    const Vector<u16> indices = {
        0, 1, 2, 2, 3, 0, // Back
        4, 5, 6, 6, 7, 4, // Front
        8, 9, 10, 10, 11, 8, // Left
@@ -137,7 +137,7 @@ SkyAtmosphere::CreateResources() {
     vboInfo.sharingMode = ESharingMode::EXCLUSIVE;
 
     BufferCreateInfo iboInfo = { };
-    iboInfo.nSize = indices.size() * sizeof(uint16_t);
+    iboInfo.nSize = indices.size() * sizeof(u16);
     iboInfo.pcData = indices.data();
     iboInfo.usage = EBufferUsage::INDEX_BUFFER | EBufferUsage::TRANSFER_DST;
     iboInfo.type = EBufferType::INDEX_BUFFER;
@@ -147,8 +147,8 @@ SkyAtmosphere::CreateResources() {
     this->m_cubeIBO = this->m_device->CreateBuffer(iboInfo);
 
     /* Create ring buffers */
-    const uint32_t nSunDataSize = sizeof(SunData);
-    const uint32_t nCamDataSize = sizeof(CameraData);
+    const u32 nSunDataSize = sizeof(SunData);
+    const u32 nCamDataSize = sizeof(CameraData);
 
     RingBufferCreateInfo sunDataInfo = { };
     sunDataInfo.nAlignment = nSunDataSize;
@@ -354,7 +354,7 @@ SkyAtmosphere::CreatePipeline() {
     this->m_imageViews.resize(6);
     this->m_framebuffers.resize(6);
 
-    for (uint32_t nFace = 0; nFace < 6; nFace++) {
+    for (u32 nFace = 0; nFace < 6; nFace++) {
         /* Create image view for the face */
         ImageViewCreateInfo viewInfo = { };
         viewInfo.format = GPUFormat::RGBA16_FLOAT;

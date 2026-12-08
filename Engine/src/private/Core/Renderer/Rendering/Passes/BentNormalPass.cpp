@@ -12,7 +12,7 @@ BentNormalPass::Init(Ref<Device> device) {
 }
 
 void 
-BentNormalPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+BentNormalPass::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 
@@ -34,7 +34,7 @@ BentNormalPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
 	this->m_sampler = this->m_device->CreateSampler(samplerInfo);
 
 	/* Create camera ring buffer */
-	const uint32_t nCameraAlignment = NextPowerOf2(sizeof(CameraData));
+	const u32 nCameraAlignment = NextPowerOf2(sizeof(CameraData));
 
 	RingBufferCreateInfo cameraInfo = { };
 	cameraInfo.nAlignment = nCameraAlignment;
@@ -80,7 +80,7 @@ BentNormalPass::SetOutput(TextureHandle bentNormal) {
 * @param nFrameIdx Frame index
 */
 void
-BentNormalPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nImgIdx) {
+BentNormalPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nImgIdx) {
 	if (!this->m_pool) this->CreateDescriptors();
 	if (!this->m_pipeline) this->CreatePipeline();
 	
@@ -115,7 +115,7 @@ BentNormalPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphC
 	cameraData.projection = GPUMath::Transpose(this->m_projection);
 	cameraData.radius = 1.f;
 
-	uint32_t nCamDataOffset = 0;
+	u32 nCamDataOffset = 0;
 	void* pCamData = this->m_cameraBuff->Allocate(NextPowerOf2(sizeof(cameraData)), nCamDataOffset);
 
 	memcpy(pCamData, &cameraData, sizeof(cameraData));
@@ -142,7 +142,7 @@ BentNormalPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphC
 * @param nIndexCount Index count
 */
 void 
-BentNormalPass::SetScreenQuad(Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO, uint32_t nIndexCount) {
+BentNormalPass::SetScreenQuad(Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO, u32 nIndexCount) {
 	this->m_sqVBO = sqVBO;
 	this->m_sqIBO = sqIBO;
 	this->m_nIndexCount = nIndexCount;
@@ -189,7 +189,7 @@ BentNormalPass::CreatePipeline() {
 
 	/* Multisampling */
 	MultisampleState ms = { };
-	ms.nSampleCount = static_cast<uint32_t>(this->m_sampleCount);
+	ms.nSampleCount = static_cast<u32>(this->m_sampleCount);
 
 	/* Rasterization */
 	RasterizationState raster = { };
@@ -271,7 +271,7 @@ BentNormalPass::CreateDescriptors() {
 	
 	this->m_descriptorSets.resize(this->m_nFramesInFlight);
 
-	for (uint32_t i = 0; i < this->m_nFramesInFlight; i++) {
+	for (u32 i = 0; i < this->m_nFramesInFlight; i++) {
 		this->m_descriptorSets[i] = this->m_device->CreateDescriptorSet(this->m_pool, this->m_setLayout);
 	}
 

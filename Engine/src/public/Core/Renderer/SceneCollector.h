@@ -11,7 +11,7 @@ public:
 		this->m_uploadedMeshes = cache;
 	}
 
-	CollectedDrawData Collect(Scene* scene);
+	CollectedDrawData Collect(Scene* scene, MemoryArena* pArena);
 private:
 	const Map<String, UploadedMesh>* m_uploadedMeshes = nullptr;
 

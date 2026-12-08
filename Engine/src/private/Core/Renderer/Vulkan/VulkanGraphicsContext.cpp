@@ -29,16 +29,16 @@ VulkanGraphicsContext::BindPipeline(Ref<Pipeline> pipeline) {
 */
 void 
 VulkanGraphicsContext::BindDescriptorSets(
-	uint32_t nFirstSet,
+	u32 nFirstSet,
 	const Vector<Ref<DescriptorSet>>& sets, 
-	const Vector<uint32_t>& dynamicOffsets
+	const Vector<u32>& dynamicOffsets
 ) {
-	const uint32_t nSetCount = static_cast<uint32_t>(sets.size());
+	const u32 nSetCount = static_cast<u32>(sets.size());
 
 	Vector<VkDescriptorSet> vkDescriptorSets;
 	vkDescriptorSets.resize(nSetCount);
 
-	for (uint32_t i = 0; i < nSetCount; i++) {
+	for (u32 i = 0; i < nSetCount; i++) {
 		const Ref<DescriptorSet>& descriptorSet = sets[i];
 		vkDescriptorSets[i] = descriptorSet.As<VulkanDescriptorSet>()->GetVkSet();
 	}
@@ -65,12 +65,12 @@ VulkanGraphicsContext::BindVertexBuffers(
 	const Vector<Ref<GPUBuffer>>& buffers, 
 	const Vector<size_t>& offsets
 ) {
-	const uint32_t nBufferCount = static_cast<uint32_t>(buffers.size());
+	const u32 nBufferCount = static_cast<u32>(buffers.size());
 
 	Vector<VkBuffer> vkBuffers;
 	vkBuffers.resize(nBufferCount);
 
-	for (uint32_t i = 0; i < nBufferCount; i++) {
+	for (u32 i = 0; i < nBufferCount; i++) {
 		const Ref<GPUBuffer>& buffer = buffers[i];
 		vkBuffers[i] = buffer.As<VulkanBuffer>()->GetVkBuffer();
 	}
@@ -120,10 +120,10 @@ VulkanGraphicsContext::BindIndexBuffer(Ref<GPUBuffer> buffer, EIndexType indexTy
 */
 void 
 VulkanGraphicsContext::Draw(
-	uint32_t nVertexCount,
-	uint32_t nInstanceCount,
-	uint32_t nFirstVertex,
-	uint32_t nFirstInstance
+	u32 nVertexCount,
+	u32 nInstanceCount,
+	u32 nFirstVertex,
+	u32 nFirstInstance
 ) {
 	vkCmdDraw(
 		this->m_commandBuffer->GetVkCommandBuffer(),
@@ -146,11 +146,11 @@ VulkanGraphicsContext::Draw(
 */
 void 
 VulkanGraphicsContext::DrawIndexed(
-	uint32_t nIndexCount,
-	uint32_t nInstanceCount,
-	uint32_t nFirstIndex,
-	uint32_t nVertexOffset,
-	uint32_t nFirstInstance
+	u32 nIndexCount,
+	u32 nInstanceCount,
+	u32 nFirstIndex,
+	u32 nVertexOffset,
+	u32 nFirstInstance
 ) {
 	vkCmdDrawIndexed(
 		this->m_commandBuffer->GetVkCommandBuffer(),
@@ -175,11 +175,11 @@ VulkanGraphicsContext::DrawIndexed(
 void 
 VulkanGraphicsContext::DrawIndexedIndirect(
 	Ref<GPUBuffer> buffer,
-	uint32_t nOffset,
+	u32 nOffset,
 	Ref<GPUBuffer> countBuffer,
-	uint32_t nCountBufferOffset,
-	uint32_t nMaxDrawCount,
-	uint32_t nStride
+	u32 nCountBufferOffset,
+	u32 nMaxDrawCount,
+	u32 nStride
 ) {
 	Ref<VulkanDevice> device = this->m_commandBuffer->GetDevice();
 	const VkBuffer vkBuffer = buffer.As<VulkanBuffer>()->GetVkBuffer();
@@ -205,10 +205,10 @@ VulkanGraphicsContext::DrawIndexedIndirect(
 		);
 	}
 	else {
-		uint32_t nDrawCount = 0;
+		u32 nDrawCount = 0;
 
 		void* pMap = countBuffer->Map();
-		nDrawCount = *reinterpret_cast<uint32_t*>(reinterpret_cast<uint8_t*>(pMap) + nCountBufferOffset);
+		nDrawCount = *reinterpret_cast<u32*>(reinterpret_cast<u8*>(pMap) + nCountBufferOffset);
 		countBuffer->Unmap();
 		pMap = nullptr;
 
@@ -238,8 +238,8 @@ void
 VulkanGraphicsContext::PushConstants(
 	Ref<PipelineLayout> layout,
 	EShaderStage stages,
-	uint32_t nOffsets,
-	uint32_t nSize,
+	u32 nOffsets,
+	u32 nSize,
 	const void* pcData
 ) {
 	const VkPipelineLayout vkLayout = layout.As<VulkanPipelineLayout>()->GetVkLayout();
@@ -358,7 +358,7 @@ VulkanGraphicsContext::NextSubpass() {
 * @param nData Fill data
 */
 void 
-VulkanGraphicsContext::FillBuffer(Ref<GPUBuffer> buffer, uint32_t nOffset, uint32_t nSize, uint32_t nData) {
+VulkanGraphicsContext::FillBuffer(Ref<GPUBuffer> buffer, u32 nOffset, u32 nSize, u32 nData) {
 	const VkBuffer vkBuffer = buffer.As<VulkanBuffer>()->GetVkBuffer();
 
 	vkCmdFillBuffer(this->m_commandBuffer->GetVkCommandBuffer(), vkBuffer, nOffset, nSize, nData);
@@ -372,7 +372,7 @@ VulkanGraphicsContext::FillBuffer(Ref<GPUBuffer> buffer, uint32_t nOffset, uint3
 * @param z Z dimension
 */
 void 
-VulkanGraphicsContext::Dispatch(uint32_t x, uint32_t y, uint32_t z) {
+VulkanGraphicsContext::Dispatch(u32 x, u32 y, u32 z) {
 	vkCmdDispatch(this->m_commandBuffer->GetVkCommandBuffer(), x, y, z);
 }
 
@@ -429,9 +429,9 @@ VulkanGraphicsContext::ImageBarrier(
 	Ref<GPUTexture> image,
 	EImageLayout oldLayout,
 	EImageLayout newLayout,
-	uint32_t nLayerCount,
-	uint32_t nBaseMipLevel,
-	uint32_t nBaseArrayLayer
+	u32 nLayerCount,
+	u32 nBaseMipLevel,
+	u32 nBaseArrayLayer
 ) {
 	const VkImage vkImage = image.As<VulkanTexture>()->GetVkImage();
 

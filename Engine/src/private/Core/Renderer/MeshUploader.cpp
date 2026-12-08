@@ -2,11 +2,20 @@
 #include <stb/stb_image.h>
 #include <xxhash.h>
 
-String HashToString(uint64_t hash) {
+String HashToString(u64 hash) {
 	std::ostringstream oss;
 	oss << std::hex << std::setw(16) << std::setfill('0') << hash;
 	return oss.str();
 }
+
+MeshUploader::MeshUploader() 
+	: m_textures(this->GetArena()),
+	m_imageViews(this->GetArena()),
+	m_pendingTextureUploads(this->GetArena()),
+	m_queuedTextures(this->GetArena()),
+	m_queuedTextureIndices(this->GetArena()),
+	m_pendingBatches(this->GetArena())
+{ }
 
 void
 MeshUploader::Init(
@@ -51,7 +60,7 @@ MeshUploader::Upload(const MeshData& meshData) {
 		material.ao = subData.ao;
 		material.roughness = subData.roughness;
 		material.metallic = subData.metallic;
-		material.materialFlags = static_cast<uint32_t>(subData.materialFlags);
+		material.materialFlags = static_cast<u32>(subData.materialFlags);
 
 		/* SubMesh */
 		UploadedSubMesh uploaded = { };
@@ -72,14 +81,14 @@ MeshUploader::Upload(const MeshData& meshData) {
 * 
 * @returns Texture index
 */
-uint32_t 
+u32 
 MeshUploader::QueueTextureUpload(const TextureData& textureData) {
 	/* Check if texture has name and data */
 	if (textureData.name.empty() || textureData.data.empty()) {
 		return UINT32_MAX;
 	}
 
-	const uint64_t hash = XXH64(textureData.data.data(), textureData.data.size(), 0);
+	const u64 hash = XXH64(textureData.data.data(), textureData.data.size(), 0);
 	const String hashString = HashToString(hash);
 
 	if (this->m_resourceMgr->IsTextureRegistered(hashString)) {
@@ -129,31 +138,24 @@ MeshUploader::QueueTextureUpload(const TextureData& textureData) {
 	textureInfo.nMipLevels = 1;
 
 	const size_t nPixelsSize = static_cast<size_t>(nWidth) * nHeight * 4;
-	Vector<unsigned char> pixelData(pixels, pixels + nPixelsSize);
+	Vector<u8> pixelData(pixels, pixels + nPixelsSize);
 
 	if (bNeedsFree) {
 		stbi_image_free(pixels);
 		bNeedsFree = false;
 	}
 
-	auto future = textureUploader->QueueUpload(textureInfo, std::move(pixelData), hashString);
+	TextureUploadItem item = {};
+	item.createInfo = textureInfo;
+	item.pixels = std::move(pixelData);
 
-	const uint32_t nTextureIndex = this->m_nNextTextureIndex++;
+	const u32 nTextureIdx = this->m_nNextTextureIndex++;
 
-	PendingTextureUpload pendingUpload = { };
-	pendingUpload.future = std::move(future);
-	pendingUpload.hash = hashString;
-	pendingUpload.nTextureIndex = nTextureIndex;
+	this->m_queuedTextures.push_back(std::move(item));
+	this->m_queuedTextureIndices.push_back(nTextureIdx);
+	this->m_resourceMgr->RegisterTexture(hashString, nTextureIdx);
 
-	this->m_pendingTextureUploads.push_back(std::move(pendingUpload));
-
-	this->m_resourceMgr->RegisterTexture(hashString, nTextureIndex);
-
-	if (this->m_pendingTextureUploads.size() >= 4) {
-		this->FinalizeUploads();
-	}
-
-	return nTextureIndex;
+	return nTextureIdx;
 }
 
 /**
@@ -161,31 +163,102 @@ MeshUploader::QueueTextureUpload(const TextureData& textureData) {
 */
 void
 MeshUploader::FinalizeUploads() {
-	for (PendingTextureUpload& pendingTexture : this->m_pendingTextureUploads) {
-		if (pendingTexture.future.valid()) {
-			Ref<GPUTexture> texture = pendingTexture.future.get();
+	constexpr u64 MAX_BATCH_BYTES = 64 * MB;
 
-			/* Create image view */
-			ImageViewCreateInfo viewInfo = { };
-			viewInfo.image = texture;
+	if (this->m_queuedTextures.size() != this->m_queuedTextureIndices.size()) {
+		ASSERT_DESC(false, "Texture upload data and index counts do not match");
+		throw std::logic_error("Texture upload data and index counts do not match");
+		return;
+	}
+
+	Ref<TextureUploader> textureUploader = this->m_device->GetTextureUploader();
+	size_t begin = 0;
+	while (begin < this->m_queuedTextures.size()) {
+		size_t end = begin;
+		u64 nBatchBytes = 0;
+
+		while (end < this->m_queuedTextures.size()) {
+			const u64 nItemBytes = static_cast<u64>(this->m_queuedTextures[end].pixels.size());
+
+			if (nItemBytes > MAX_U32) {
+				ASSERT_DESC(false, "A texture exceeds the staging buffer size limit");
+			}
+
+			const u64 nAlignedBytes = (nBatchBytes + 3u) & ~u64(3u);
+			const u64 nNextBytes = nAlignedBytes + nItemBytes;
+
+			if (end > begin && nNextBytes > MAX_BATCH_BYTES) {
+				break;
+			}
+
+			if (nNextBytes >= MAX_U32) {
+				ASSERT_DESC(false, "Texture upload batch exceeds the staging buffer size limit");
+			}
+
+			nBatchBytes = nNextBytes;
+			++end;
+		}
+
+		Vector<TextureUploadItem> items;
+		Vector<u32> indices;
+
+		items.reserve(end - begin);
+		indices.reserve(end - begin);
+
+		for (size_t i = begin; i < end; ++i) {
+			items.push_back(std::move(this->m_queuedTextures[i]));
+			indices.push_back(this->m_queuedTextureIndices[i]);
+		}
+
+		PendingTextureBatch batch = {};
+		batch.future = textureUploader->QueueUploadBatch(std::move(items));
+		batch.textureIndices = std::move(indices);
+		this->m_pendingBatches.push_back(std::move(batch));
+
+		begin = end;
+	}
+
+	this->m_queuedTextures.clear();
+	this->m_queuedTextureIndices.clear();
+
+	bool bUpdatedDescriptors = false;
+	for (auto it = this->m_pendingBatches.begin(); it != this->m_pendingBatches.end();) {
+		if (it->future.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+			++it;
+			continue;
+		}
+
+		Vector<GPUTexture::Ptr> textures = it->future.get();
+
+		if (textures.size() != it->textureIndices.size()) {
+			ASSERT_DESC(false, "Texture batch result count does not match its indices");
+		}
+
+		for (size_t i = 0; i < textures.size(); ++i) {
+			ImageViewCreateInfo viewInfo = {};
+			viewInfo.image = textures[i];
 			viewInfo.format = GPUFormat::RGBA8_UNORM;
 			viewInfo.viewType = EImageViewType::TYPE_2D;
 
 			Ref<ImageView> view = this->m_device->CreateImageView(viewInfo);
 
-			/* Update descriptor set */
-			DescriptorImageInfo imageInfo = { };
-			imageInfo.texture = texture;
+			DescriptorImageInfo imageInfo = {};
+			imageInfo.texture = textures[i];
 			imageInfo.imageView = view;
 			imageInfo.sampler = this->m_defaultSampler;
 
-			this->m_bindlessSet->WriteTexture(0, pendingTexture.nTextureIndex, imageInfo);
+			this->m_bindlessSet->WriteTexture(0, it->textureIndices[i], imageInfo);
 
-			this->m_textures.push_back(texture);
+			this->m_textures.push_back(textures[i]);
 			this->m_imageViews.push_back(view);
 		}
+
+		bUpdatedDescriptors = true;
+
+		it = this->m_pendingBatches.erase(it);
 	}
 
-	this->m_pendingTextureUploads.clear();
-	this->m_bindlessSet->UpdateWrites();
+	if (bUpdatedDescriptors) {
+		this->m_bindlessSet->UpdateWrites();
+	}
 }

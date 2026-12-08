@@ -22,7 +22,7 @@ public:
 
 	VkImage GetVkImage() const { return this->m_image; }
 
-	uint32_t GetSize() const { return this->m_nSize; };
+	u32 GetSize() const { return this->m_nSize; };
 
 	void Reset() override;
 
@@ -37,7 +37,7 @@ private:
 
 	bool m_bOwnsImage = true;
 
-	uint32_t m_nSize = 0;
+	u32 m_nSize = 0;
 
 	VkImageType ConvertTextureDimensions(ETextureDimensions dimensions);
 	VkImageTiling ConvertTextureTiling(ETextureTiling tiling);

@@ -3,7 +3,7 @@
 #include "Core/Resources/GameObjectAsset.h"
 
 struct SceneAssetHeader {
-	uint32_t nObjectCount = 0;
+	u32 nObjectCount = 0;
 	Name displayName;
 };
 

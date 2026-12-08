@@ -10,8 +10,8 @@
 
 class GBufferManager {
 public:
-	void Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight);
-	void Resize(uint32_t nWidth, uint32_t nHeight);
+	void Init(Ref<Device> device, u32 nWidth, u32 nHeight);
+	void Resize(u32 nWidth, u32 nHeight);
 
 	Ref<GPUTexture> GetAlbedo() const { return this->m_albedo; }
 	Ref<GPUTexture> GetNormal() const { return this->m_normal; }
@@ -30,8 +30,8 @@ public:
 	Ref<DescriptorSet> GetReadDescriptorSet() const { return this->m_readSet; }
 	Ref<DescriptorSetLayout> GetReadLayout() const { return this->m_readLayout; }
 
-	uint32_t GetWidth() const { return this->m_nWidth; }
-	uint32_t GetHeight() const { return this->m_nHeight; }
+	u32 GetWidth() const { return this->m_nWidth; }
+	u32 GetHeight() const { return this->m_nHeight; }
 
 	void SetSamples(ESampleCount samples) { m_samples = samples; }
 	ESampleCount GetSamples() const { return this->m_samples; }
@@ -49,8 +49,8 @@ private:
 
 	Ref<Device> m_device;
 
-	uint32_t m_nWidth = 0;
-	uint32_t m_nHeight = 0;
+	u32 m_nWidth = 0;
+	u32 m_nHeight = 0;
 
 	// G-Buffers
 	Ref<GPUTexture> m_albedo;

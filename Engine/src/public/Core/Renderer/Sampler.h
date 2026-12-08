@@ -12,12 +12,12 @@ enum class ESamplerFlags {
 
 inline ESamplerFlags
 operator|(ESamplerFlags a, ESamplerFlags b) {
-	return static_cast<ESamplerFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<ESamplerFlags>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline ESamplerFlags
 operator&(ESamplerFlags a, ESamplerFlags b) {
-	return static_cast<ESamplerFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<ESamplerFlags>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 enum class EFilter {

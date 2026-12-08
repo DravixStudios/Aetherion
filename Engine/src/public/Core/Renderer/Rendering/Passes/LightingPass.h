@@ -23,14 +23,14 @@ public:
 		Vector4 cameraPosition;
 		Vector3 sunDirection;
 		float sunIntensity;
-		uint32_t debugView;
-		uint32_t sampleCount;
+		u32 debugView;
+		u32 sampleCount;
 	};
 
 	void Init(Ref<Device> device) override;
-	void Init(Ref<Device> device, uint32_t nFramesInFlight);
+	void Init(Ref<Device> device, u32 nFramesInFlight);
 	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex = 0) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex = 0) override;
 
 	void SetInput(const GBufferPass::Output& gbOutput);
 	void SetGBufferDescriptorSet(Ref<DescriptorSet> set);
@@ -42,7 +42,7 @@ public:
 		Ref<GPUBuffer> indexBuffer,
 		Ref<Sampler> cubeSampler,
 		Ref<Sampler> linearSampler,
-		uint32_t nIndexCount
+		u32 nIndexCount
 	);
 	
 	void SetCameraData(const Vector3& position, const GPUMath::Mat4& invViewProjection);
@@ -77,12 +77,12 @@ private:
 
 	Ref<GPUBuffer> m_vertexBuffer;
 	Ref<GPUBuffer> m_indexBuffer;
-	uint32_t m_nIndexCount = 0;
+	u32 m_nIndexCount = 0;
 
 	Ref<Sampler> m_cubeSampler;
 	Ref<Sampler> m_linearSampler;
 
-	uint32_t m_nFramesInFlight = 0;
+	u32 m_nFramesInFlight = 0;
 	Vector3 m_cameraPosition;
 	GPUMath::Mat4 m_invViewProjection;
 

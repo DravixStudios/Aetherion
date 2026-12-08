@@ -8,7 +8,7 @@
 #include "Utils.h"
 
 inline bool 
-LoadCubemap(const String filePath, void** ppData, uint32_t& nOutSize, uint32_t& nOutFaceSize) {
+LoadCubemap(const String filePath, void** ppData, u32& nOutSize, u32& nOutFaceSize) {
 	float* pRGBA = nullptr;
 	int nWidth, nHeight;
 	const char* pcErr = nullptr;
@@ -54,13 +54,13 @@ LoadCubemap(const String filePath, void** ppData, uint32_t& nOutSize, uint32_t& 
 		{ 3 * nFaceSize, 1 * nFaceSize, 5 } // -Z
 	};
 
-	for (uint32_t f = 0; f < 6; f++) {
+	for (u32 f = 0; f < 6; f++) {
 		int nBaseX = faces[f].nOffsetX;
 		int nBaseY = faces[f].nOffsetY;
 		int nFace = faces[f].nFaceIndex;
 
-		for (uint32_t y = 0; y < static_cast<uint32_t>(nFaceSize); y++) {
-			for (uint32_t x = 0; x < static_cast<uint32_t>(nFaceSize); x++) {
+		for (u32 y = 0; y < static_cast<u32>(nFaceSize); y++) {
+			for (u32 x = 0; x < static_cast<u32>(nFaceSize); x++) {
 				/* UV in [-1, 1] */
 				float u = (2.f * (x + .5f) / nFaceSize) - 1.f;
 				float v = (2.f * (y + .5f) / nFaceSize) - 1.f;
@@ -102,8 +102,8 @@ LoadCubemap(const String filePath, void** ppData, uint32_t& nOutSize, uint32_t& 
 	free(pRGBA);
 
 	/* Extract all 6 faces */
-	uint32_t nFacePixels = nFaceSize * nFaceSize * 4;
-	uint32_t nTotalPixels = nFacePixels * 6;
+	u32 nFacePixels = nFaceSize * nFaceSize * 4;
+	u32 nTotalPixels = nFacePixels * 6;
 
 	Vector<float> extractedData(nTotalPixels);
 
@@ -135,8 +135,8 @@ LoadCubemap(const String filePath, void** ppData, uint32_t& nOutSize, uint32_t& 
 	for (int nFace = 0; nFace < 6; nFace++) {
 		float* pDstFace = pDstData + (nFace * nFaceSize * nFaceSize * 4);
 
-		for (uint32_t y = 0; y < static_cast<uint32_t>(nFaceSize); y++) {
-			for (uint32_t x = 0; x < static_cast<uint32_t>(nFaceSize); x++) {
+		for (u32 y = 0; y < static_cast<u32>(nFaceSize); y++) {
+			for (u32 x = 0; x < static_cast<u32>(nFaceSize); x++) {
 				int nSrcX = offsets[nFace].x + x;
 				int nSrcY = offsets[nFace].y + y;
 				int nSrcIdx = (nSrcY * nCrossWidth + nSrcX) * 4;
@@ -149,8 +149,8 @@ LoadCubemap(const String filePath, void** ppData, uint32_t& nOutSize, uint32_t& 
 		}
 	}
 
-	// uint32_t nFaceByteSize = nFacePixels * sizeof(float);
-	uint32_t nTotalByteSize = nTotalPixels * sizeof(float);
+	// u32 nFaceByteSize = nFacePixels * sizeof(float);
+	u32 nTotalByteSize = nTotalPixels * sizeof(float);
 	
 	void* pOut = malloc(nTotalByteSize);
 	if (!pOut) {

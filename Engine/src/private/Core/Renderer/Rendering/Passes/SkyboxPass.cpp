@@ -15,13 +15,13 @@ SkyboxPass::Init(Ref<Device> device) {
 * @param nFramesInFlight Frames in flight count
 */
 void 
-SkyboxPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+SkyboxPass::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
 
 	/* Create a ring buffer for our camera data */
-	const uint32_t nCamDataSize = sizeof(SkyboxCamera);
-	const uint32_t nAligned = NextPowerOf2(nCamDataSize);
+	const u32 nCamDataSize = sizeof(SkyboxCamera);
+	const u32 nAligned = NextPowerOf2(nCamDataSize);
 	
 	RingBufferCreateInfo buffInfo = { };
 	buffInfo.nAlignment = nAligned;
@@ -46,7 +46,7 @@ SkyboxPass::SetupNode(RenderGraphBuilder& builder) {
 * Executes skybox pass node
 */
 void
-SkyboxPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex) {
+SkyboxPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nFrameIndex) {
 	context->BindPipeline(this->m_pipeline);
 
 	this->m_camBuff->Reset(nFrameIndex);
@@ -56,12 +56,12 @@ SkyboxPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, 
 	camData.inverseProj = GPUMath::Transpose(GPUMath::Inverse(this->m_proj));
 	camData.camPos = this->m_cameraPosition;
 
-	uint32_t nCamDataSize = 0;
+	u32 nCamDataSize = 0;
 	void* pCamData = this->m_camBuff->Allocate(sizeof(SkyboxCamera), nCamDataSize);
 	memcpy(pCamData, &camData, sizeof(SkyboxCamera));
 
 	SkyboxPushConstant pushConstant = { };
-	pushConstant.nSampleCount = static_cast<uint32_t>(this->m_sampleCount);
+	pushConstant.nSampleCount = static_cast<u32>(this->m_sampleCount);
 
 	context->PushConstants(this->m_pipelineLayout, EShaderStage::FRAGMENT, 0, sizeof(pushConstant), &pushConstant);
 
@@ -89,7 +89,7 @@ SkyboxPass::SetSkyboxData(
 	Ref<DescriptorSetLayout> skyboxSetLayout,
 	Ref<GPUBuffer> vertexBuffer,
 	Ref<GPUBuffer> indexBuffer,
-	uint32_t nIndexCount
+	u32 nIndexCount
 ) {
 	this->m_skyboxSet = skyboxSet;
 	this->m_skyboxSetLayout = skyboxSetLayout;

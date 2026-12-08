@@ -3,7 +3,7 @@
 #include "Core/Resources/AssetHandle.h"
 #include "Math/Vector4.h"
 
-enum class EMaterialFlags : uint32_t {
+enum class EMaterialFlags : u32 {
     NONE = 0,
     HAS_ALBEDO_TEXTURE = 1,
     HAS_ORM_TEXTURE = 1 << 1,
@@ -13,12 +13,12 @@ enum class EMaterialFlags : uint32_t {
 
 inline EMaterialFlags
 operator|(EMaterialFlags a, EMaterialFlags b) {
-    return static_cast<EMaterialFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+    return static_cast<EMaterialFlags>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EMaterialFlags
 operator&(EMaterialFlags a, EMaterialFlags b) {
-    return static_cast<EMaterialFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+    return static_cast<EMaterialFlags>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 struct MaterialAssetHeader {

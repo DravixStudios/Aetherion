@@ -40,7 +40,7 @@ struct AttachmentDescription {
 };
 
 struct AttachmentReference {
-	uint32_t nAttachment;
+	u32 nAttachment;
 	EImageLayout layout;
 };
 
@@ -53,14 +53,14 @@ struct SubpassDescription {
 	AttachmentReference depthResolveAttachment;
 	bool bHasDepthStencil = false;
 	bool bHasDepthStencilResolve = false;
-	Vector<uint32_t> preserveAttachments;
+	Vector<u32> preserveAttachments;
 };
 
-constexpr uint32_t SUBPASS_EXTERNAL = ~0U;
+constexpr u32 SUBPASS_EXTERNAL = ~0U;
 
 struct SubpassDependency {
-	uint32_t nSrcSubpass = SUBPASS_EXTERNAL;
-	uint32_t nDstSubpass = 0;
+	u32 nSrcSubpass = SUBPASS_EXTERNAL;
+	u32 nDstSubpass = 0;
 
 	EPipelineStage srcStageMask = EPipelineStage::BOTTOM_OF_PIPE;
 	EPipelineStage dstStageMask = EPipelineStage::TOP_OF_PIPE;
@@ -84,7 +84,7 @@ struct ClearColor {
 
 struct ClearDepthStencil {
 	float depth = 1.f;
-	uint8_t stencil = 0;
+	u8 stencil = 0;
 };
 
 struct ClearValue {

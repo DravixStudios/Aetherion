@@ -25,7 +25,7 @@
 - More soon!
 
 ## Current Screenshot
-![Aetherion IBL](./aetherion_csm.png)
+![Aetherion IBL](./aetherion_gui.png)
 
 # LICENSE
 - Read [LICENSE](./LICENSE)

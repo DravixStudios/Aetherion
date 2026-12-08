@@ -282,7 +282,7 @@ VulkanBuffer::Create(const BufferCreateInfo& createInfo, const String& debugName
 	/*VK_SET_NAME(
 		this->m_device->GetVkDevice(),
 		VK_OBJECT_TYPE_BUFFER,
-		reinterpret_cast<uint64_t>(this->m_buffer),
+		reinterpret_cast<u64>(this->m_buffer),
 		debugName
 	);*/
 }
@@ -308,7 +308,7 @@ VulkanBuffer::Map() {
 * @param nSize Size of the buffer
 */
 void
-VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize, uint32_t nOffset) {
+VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, u32 nSize, u32 nOffset) {
 	const VkBuffer vkBuff = srcBuff.As<VulkanBuffer>()->GetVkBuffer();
 
 	Ref<CommandBuffer> cmdBuff = this->m_device->BeginSingleTimeCommandBuffer();

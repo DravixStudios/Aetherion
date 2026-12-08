@@ -4,7 +4,7 @@
 #include "Core/Resources/AssetHandle.h"
  
 /* Asset component structure */
-enum class EAssetComponent : uint32_t {
+enum class EAssetComponent : u32 {
 	MESH = 1,
 	
 	/* TODO */
@@ -16,12 +16,12 @@ enum class EAssetComponent : uint32_t {
 
 inline EAssetComponent
 operator|(EAssetComponent a, EAssetComponent b) {
-	return static_cast<EAssetComponent>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EAssetComponent>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
 inline EAssetComponent
 operator&(EAssetComponent a, EAssetComponent b) {
-	return static_cast<EAssetComponent>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EAssetComponent>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
 /* GameObject asset structure */

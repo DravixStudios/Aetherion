@@ -5,7 +5,7 @@
 #include "Core/Renderer/ImageView.h"
 #include "Core/Renderer/Rendering/ResourceHandle.h"
 
-enum class ETextureSamples : uint8_t {
+enum class ETextureSamples : u8 {
 	ONE_SAMPLE,
 	TWO_SAMPLES,
 	FOUR_SAMPLES,
@@ -14,8 +14,8 @@ enum class ETextureSamples : uint8_t {
 
 struct TextureDesc {
 	GPUFormat format;
-	uint32_t nWidth;
-	uint32_t nHeight;
+	u32 nWidth;
+	u32 nHeight;
 	ETextureUsage usage;
 	ETextureSamples samples = ETextureSamples::ONE_SAMPLE;
 	const char* debugName = nullptr;
@@ -41,10 +41,10 @@ private:
 		Ref<GPUTexture> texture;
 		Ref<ImageView> view;
 		bool bImported = false;
-		uint32_t nLastFrame = 0;
+		u32 nLastFrame = 0;
 	};
 
 	Ref<Device> m_device;
 	Vector<Entry> m_entries;
-	uint32_t m_nFrame = 0;
+	u32 m_nFrame = 0;
 };

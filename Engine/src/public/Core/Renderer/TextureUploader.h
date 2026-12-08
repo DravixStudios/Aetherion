@@ -13,6 +13,11 @@ struct TextureUploadJob {
 	String debugName;
 };
 
+struct TextureUploadItem {
+	TextureCreateInfo createInfo;
+	Vector<u8> pixels;
+};
+
 class TextureUploader {
 public:
 	using Ptr = Ref<TextureUploader>;
@@ -20,13 +25,15 @@ public:
 	explicit TextureUploader(Ref<Device> device);
 	~TextureUploader() = default;
 
-	void Init(uint32_t nMaxConcurrentUploads = 4);
+	void Init(u32 nMaxConcurrentUploads = 4);
 
 	std::future<GPUTexture::Ptr> QueueUpload(
 		const TextureCreateInfo& createInfo,
-		Vector<uint8_t> pixelData,
+		Vector<u8> pixelData,
 		const String& debugName = ""
 	);
+
+	std::future<Vector<GPUTexture::Ptr>> QueueUploadBatch(Vector<TextureUploadItem> items);
 
 	static Ptr
 	CreateShared(Ref<Device> device) {
@@ -37,11 +44,13 @@ private:
 	Ref<Device> m_device;
 	Ref<ThreadPool> m_threadPool;
 	std::mutex m_jobsMutex;
-	uint32_t m_nMaxConcurrentUploads;
+	u32 m_nMaxConcurrentUploads;
 
 	GPUTexture::Ptr UploadTextureTask(
 		const TextureCreateInfo& createInfo,
-		Vector<uint8_t> pixelData,
+		Vector<u8> pixelData,
 		const String& debugName
 	);
+
+	Vector<GPUTexture::Ptr> UploadTextureBatchTask(Vector<TextureUploadItem> items);
 };

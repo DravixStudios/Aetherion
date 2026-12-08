@@ -48,7 +48,7 @@ struct EditorIcons {
 
 static EditorIcons s_icons;
 
-enum class EDragType : uint32_t {
+enum class EDragType : u32 {
     MATERIAL,
     TEXTURE,
     MESH
@@ -77,7 +77,7 @@ ImGuiPass::Init(Ref<Device> device) {
 * @param nFramesInFlight Frames in flight count
 */
 void
-ImGuiPass::Init(Ref<Device> device, uint32_t nFramesInFlight) {
+ImGuiPass::Init(Ref<Device> device, u32 nFramesInFlight) {
 	this->m_device = device;
 	this->m_nFramesInFlight = nFramesInFlight;
     this->m_sceneImGuiSets.resize(nFramesInFlight, Ref<DescriptorSet>());
@@ -108,7 +108,7 @@ ImGuiPass::SetupNode(RenderGraphBuilder& builder) {
 * @param nFramesInFlight Frames in flight count
 */
 void
-ImGuiPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nImgIdx) {
+ImGuiPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, u32 nImgIdx) {
 	this->m_imgui->NewFrame();
     ImGuizmo::BeginFrame();
 
@@ -398,7 +398,7 @@ ImGuiPass::ShowAssetBrowser() {
         std::reverse(breadcrumb.begin(), breadcrumb.end());
     }
 
-    for (uint32_t i = 0; i < breadcrumb.size(); ++i) {
+    for (u32 i = 0; i < breadcrumb.size(); ++i) {
         if (i > 0) {
             ImGui::SameLine();
             ImGui::TextDisabled(">");
@@ -414,7 +414,7 @@ ImGuiPass::ShowAssetBrowser() {
             ImGui::PushID(static_cast<int>(i));
             if (ImGui::SmallButton(name.c_str())) {
                 s_browserState.history.clear();
-                for (uint32_t j = 0; j < i; ++j) {
+                for (u32 j = 0; j < i; ++j) {
                     s_browserState.history.push_back(breadcrumb[j]);
                 }
                 s_browserState.currentNode = breadcrumb[i];
@@ -448,7 +448,7 @@ ImGuiPass::ShowAssetBrowser() {
     }
 
     ImGui::PushID("asset_scope");
-    for (uint32_t i = 0; i < node->assets.size(); ++i) {
+    for (u32 i = 0; i < node->assets.size(); ++i) {
         const AssetHandle& asset = node->assets[i];
         const EAssetType assetType = asset.type;
 
@@ -605,7 +605,7 @@ ImGuiPass::DrawHierarchyNode(Hierarchy& hierarchy, const Ref<Hierarchy::Hierarch
 }
 
 void
-ImGuiPass::Resize(uint32_t nWidth, uint32_t nHeight) {
+ImGuiPass::Resize(u32 nWidth, u32 nHeight) {
 	this->SetDimensions(nWidth, nHeight);
 
 	ImGuiIO& io = ImGui::GetIO();
@@ -619,7 +619,7 @@ ImGuiPass::Resize(uint32_t nWidth, uint32_t nHeight) {
 * @param transientPool Transient resource pool
 */
 void
-ImGuiPass::SetInput(TextureHandle input, TransientResourcePool& transientPool, uint32_t nImgIdx) {
+ImGuiPass::SetInput(TextureHandle input, TransientResourcePool& transientPool, u32 nImgIdx) {
     this->m_input = input;
 
     if (!this->m_pool) {
@@ -666,11 +666,11 @@ void
 ImGuiPass::CreateResources() {
 	/* Create descriptor pool */
 	DescriptorPoolSize poolSize = { };
-	poolSize.nDescriptorCount = static_cast<uint32_t>(IMGUI_DESCRIPTOR_POOL_SIZE);
+	poolSize.nDescriptorCount = static_cast<u32>(IMGUI_DESCRIPTOR_POOL_SIZE);
 	poolSize.type = EDescriptorType::COMBINED_IMAGE_SAMPLER;
 
 	DescriptorPoolCreateInfo poolInfo = { };
-	poolInfo.nMaxSets = static_cast<uint32_t>(IMGUI_DESCRIPTOR_POOL_SIZE);
+	poolInfo.nMaxSets = static_cast<u32>(IMGUI_DESCRIPTOR_POOL_SIZE);
 	poolInfo.poolSizes = Vector{ poolSize };
 
 	this->m_pool = this->m_device->CreateDescriptorPool(poolInfo);
@@ -741,8 +741,8 @@ ImGuiPass::CreateResources() {
             Ref<DescriptorSet>& outSet
     ) {
         /* Load SVG */
-        uint32_t nWidth = 0;
-        uint32_t nHeight = 0;
+        u32 nWidth = 0;
+        u32 nHeight = 0;
 
         const Vector<unsigned char> data = LoadSVG(svg, 256.f, nWidth, nHeight);
 

@@ -8,7 +8,7 @@ IBLGenerator::Init(
     Ref<Sampler> sampler,
     Ref<GPUBuffer> sqVBO,
     Ref<GPUBuffer> sqIBO,
-    uint32_t nFramesInFlight
+    u32 nFramesInFlight
 ) {
     this->m_device = device;
     this->m_nFramesInFlight = nFramesInFlight;
@@ -46,7 +46,7 @@ IBLGenerator::Init(
 }
 
 void
-IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
+IBLGenerator::Generate(Ref<GraphicsContext> context, u32 nFrameIdx) {
     this->m_viewProjBuffer->Reset(nFrameIdx);
 
     /* Projection matrices for each cubemap face */
@@ -64,7 +64,7 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
 
     context->ImageBarrier(this->m_irradiance, EImageLayout::UNDEFINED, EImageLayout::COLOR_ATTACHMENT, 6, 0);
 
-    for (uint32_t nFace = 0; nFace < 6; nFace++) {        
+    for (u32 nFace = 0; nFace < 6; nFace++) {        
         RenderPassBeginInfo beginInfo = { };
         beginInfo.renderPass = this->m_irradianceRP;
         beginInfo.framebuffer = this->m_irradianceFBs[nFace];
@@ -117,13 +117,13 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
         0
     );
 
-    for (uint32_t nMip = 0; nMip < MIP_LEVELS; nMip++) {
-        const uint32_t nMipSize = PREFILTER_SIZE >> nMip;
+    for (u32 nMip = 0; nMip < MIP_LEVELS; nMip++) {
+        const u32 nMipSize = PREFILTER_SIZE >> nMip;
         const float roughness = static_cast<float>(nMip) / static_cast<float>(MIP_LEVELS - 1);
 
         context->ImageBarrier(this->m_prefilter, EImageLayout::UNDEFINED, EImageLayout::COLOR_ATTACHMENT, 6, nMip);
 
-        for (uint32_t nFace = 0; nFace < 6; nFace++) {
+        for (u32 nFace = 0; nFace < 6; nFace++) {
             RenderPassBeginInfo beginInfo = { };
             beginInfo.renderPass = this->m_prefilterRP;
             beginInfo.framebuffer = this->m_prefilterFBs[nMip][nFace];
@@ -139,7 +139,7 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
                GPUMath::Transpose(captureProjection)
             };
 
-            uint32_t nViewProjectionOffset = 0;
+            u32 nViewProjectionOffset = 0;
             void* pViewProjection = this->m_viewProjBuffer->Allocate(sizeof(viewProj), nViewProjectionOffset);
             memcpy(pViewProjection, &viewProj, sizeof(viewProj));
 
@@ -156,7 +156,7 @@ IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx) {
             
             struct {
                 float roughness;
-                uint32_t nMipLevel;
+                u32 nMipLevel;
             } pushData;
 
             pushData.roughness = roughness;
@@ -471,7 +471,7 @@ IBLGenerator::CreatePipelines() {
     prefilterPS->LoadFromGLSL("shaders/PrefilterEnvMap.frag", EShaderStage::FRAGMENT);
 
     pushRange.stage = EShaderStage::VERTEX | EShaderStage::FRAGMENT;
-    pushRange.nSize = sizeof(uint32_t) * 2;
+    pushRange.nSize = sizeof(u32) * 2;
 
     PipelineLayoutCreateInfo prefilterLayoutInfo = { };
     prefilterLayoutInfo.setLayouts = { this->m_prefilterSetLayout, this->m_viewProjSetLayout };
@@ -556,7 +556,7 @@ IBLGenerator::CreateResources() {
         { -1.f, 1.f, -1.f }, { 1.f, 1.f, -1.f }, { 1.f, 1.f, 1.f }, { -1.f, 1.f, 1.f }
     };
 
-    const Vector<uint16_t> indices = {
+    const Vector<u16> indices = {
         0, 1, 2, 2, 3, 0, // Back
         4, 5, 6, 6, 7, 4, // Front
         8, 9, 10, 10, 11, 8, // Left
@@ -573,7 +573,7 @@ IBLGenerator::CreateResources() {
     vboInfo.usage = EBufferUsage::VERTEX_BUFFER | EBufferUsage::TRANSFER_DST;
     
     BufferCreateInfo iboInfo = { };
-    iboInfo.nSize = indices.size() * sizeof(uint16_t);
+    iboInfo.nSize = indices.size() * sizeof(u16);
     iboInfo.type = EBufferType::INDEX_BUFFER;
     iboInfo.pcData = indices.data();
     iboInfo.sharingMode = ESharingMode::EXCLUSIVE;
@@ -585,7 +585,7 @@ IBLGenerator::CreateResources() {
     this->m_nIndexCount = indices.size();
 
     /* Create view projection ring buffer */
-    const uint32_t nViewProjectionSize = sizeof(ViewProjection);
+    const u32 nViewProjectionSize = sizeof(ViewProjection);
 
     RingBufferCreateInfo viewProjInfo = { };
     viewProjInfo.nAlignment = nViewProjectionSize;
@@ -614,7 +614,7 @@ IBLGenerator::CreateResources() {
 
     this->m_irradianceFBs.resize(6);
     this->m_irradianceFaceViews.resize(6);
-    for (uint32_t nFace = 0; nFace < 6; nFace++) {
+    for (u32 nFace = 0; nFace < 6; nFace++) {
         ImageViewCreateInfo viewInfo = { };
         viewInfo.image = this->m_irradiance;
         viewInfo.viewType = EImageViewType::TYPE_2D;
@@ -658,13 +658,13 @@ IBLGenerator::CreateResources() {
 
     this->m_prefilterFBs.resize(MIP_LEVELS);
     this->m_prefilterFaceViews.resize(MIP_LEVELS);
-    for (uint32_t nMip = 0; nMip < MIP_LEVELS; nMip++) {
-        const uint32_t nMipSize = PREFILTER_SIZE >> nMip;
+    for (u32 nMip = 0; nMip < MIP_LEVELS; nMip++) {
+        const u32 nMipSize = PREFILTER_SIZE >> nMip;
 
         this->m_prefilterFBs[nMip].resize(6);
         this->m_prefilterFaceViews[nMip].resize(6);
 
-        for (uint32_t nFace = 0; nFace < 6; nFace++) {
+        for (u32 nFace = 0; nFace < 6; nFace++) {
             ImageViewCreateInfo viewInfo = { };
             viewInfo.image = this->m_prefilter;
             viewInfo.viewType = EImageViewType::TYPE_2D;

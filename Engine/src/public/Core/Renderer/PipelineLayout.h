@@ -5,8 +5,8 @@
 
 struct PushConstantRange {
 	EShaderStage stage;
-	uint32_t nOffset;
-	uint32_t nSize;
+	u32 nOffset;
+	u32 nSize;
 };
 
 struct PipelineLayoutCreateInfo {

@@ -372,11 +372,20 @@ public static class TargetLoader
                 File.Copy(header, dest, overwrite: true);
             }
 
-            string cacheRootDest = Path.Combine(cachePath, fileName);
-            if (!File.Exists(cacheRootDest) ||
-                File.GetLastWriteTimeUtc(cacheRootDest) < File.GetLastWriteTimeUtc(header))
+            bool isTopLevelHeader = Path.GetDirectoryName(relativeParts) == string.Empty;
+            string[] hostedHeaders = {
+                "string.h", "stddef.h", "stdlib.h", "stdio.h", "stdint.h", "math.h",
+                "float.h", "limits.h", "wchar.h", "ctype.h", "errno.h", "time.h"
+            };
+            if (isTopLevelHeader &&
+                !hostedHeaders.Contains(fileName, StringComparer.OrdinalIgnoreCase))
             {
-                File.Copy(header, cacheRootDest, overwrite: true);
+                string cacheRootDest = Path.Combine(cachePath, fileName);
+                if (!File.Exists(cacheRootDest) ||
+                    File.GetLastWriteTimeUtc(cacheRootDest) < File.GetLastWriteTimeUtc(header))
+                {
+                    File.Copy(header, cacheRootDest, overwrite: true);
+                }
             }
         }
 

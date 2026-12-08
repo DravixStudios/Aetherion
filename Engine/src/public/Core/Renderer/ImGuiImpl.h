@@ -14,7 +14,7 @@ struct ImGuiImplCreateInfo {
 	GLFWwindow* pWindow = nullptr;
 	Ref<RenderPass> renderPass;
 	Ref<DescriptorPool> descriptorPool;
-	uint32_t nFramesInFlight;
+	u32 nFramesInFlight;
 };
 
 class ImGuiImpl {

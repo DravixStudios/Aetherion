@@ -299,10 +299,10 @@ VulkanPipeline::CreateCompute(const ComputePipelineCreateInfo& createInfo) {
 * @returns Created shader module
 */
 VkShaderModule 
-VulkanPipeline::CreateShaderModule(const Vector<uint32_t>& shaderCode) {
+VulkanPipeline::CreateShaderModule(const Vector<u32>& shaderCode) {
 	VkShaderModuleCreateInfo createInfo = {};
 	createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-	createInfo.codeSize = shaderCode.size() * sizeof(uint32_t);
+	createInfo.codeSize = shaderCode.size() * sizeof(u32);
 	createInfo.pCode = shaderCode.data();
 
 	VkShaderModule module = nullptr;

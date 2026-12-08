@@ -40,11 +40,11 @@ VulkanDevice::Create(const DeviceCreateInfo& createInfo) {
 	float queuePriority = 1.f;
 
 	/* Discard repeated queue families as std::set doesn't allow repeated values */
-	std::set<uint32_t> queueFamilies = { indices.graphicsFamily.value(), indices.presentFamily.value() };
+	std::set<u32> queueFamilies = { indices.graphicsFamily.value(), indices.presentFamily.value(), indices.transferFamily.value() };
 	Vector<VkDeviceQueueCreateInfo> queueCreateInfos;
 
 	/* If in same family, will only add one queue create info */
-	for (uint32_t nQueueFamily : queueFamilies) {
+	for (u32 nQueueFamily : queueFamilies) {
 		VkDeviceQueueCreateInfo queueInfo = { };
 		queueInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
 		queueInfo.queueCount = 1;
@@ -160,6 +160,7 @@ VulkanDevice::Create(const DeviceCreateInfo& createInfo) {
 
 	/* Store our graphics and present queues on it's respective class members */
 	vkGetDeviceQueue(this->m_device, indices.graphicsFamily.value(), 0, &this->m_graphicsQueue);
+	vkGetDeviceQueue(this->m_device, indices.transferFamily.value(), 0, &this->m_transferQueue);
 	vkGetDeviceQueue(this->m_device, indices.presentFamily.value(), 0, &this->m_presentQueue);
 
 	/* Create transfer command pool */
@@ -204,6 +205,7 @@ VulkanDevice::CreateCommandPool(const CommandPoolCreateInfo& createInfo, EQueueT
 	QueueFamilyIndices indices = this->FindQueueFamilies();
 	switch (queueType) {
 		case EQueueType::GRAPHICS: poolInfo.nQueueFamilyIndex = indices.graphicsFamily.value(); break;
+		case EQueueType::TRANSFER: poolInfo.nQueueFamilyIndex = indices.transferFamily.value(); break;
 		case EQueueType::PRESENT: poolInfo.nQueueFamilyIndex = indices.presentFamily.value(); break;
 		default: poolInfo.nQueueFamilyIndex = indices.graphicsFamily.value(); break;
 	}
@@ -359,10 +361,10 @@ VulkanDevice::FindSupportedFormat(
 */
 void 
 VulkanDevice::GetLimits(
-	uint32_t& nMaxUniformBufferRange,
-	uint32_t& nMaxStorageBufferRange,
-	uint32_t& nMaxPushConstantSize,
-	uint32_t& nMaxBoundDescriptorSets
+	u32& nMaxUniformBufferRange,
+	u32& nMaxStorageBufferRange,
+	u32& nMaxPushConstantSize,
+	u32& nMaxBoundDescriptorSets
 ) const {
 	const VkPhysicalDeviceLimits limits = this->m_devProperties.limits;
 	
@@ -412,9 +414,9 @@ VulkanDevice::TransitionLayout(
 	GPUFormat format,
 	EImageLayout oldLayout,
 	EImageLayout newLayout,
-	uint32_t nLayerCount,
-	uint32_t nBaseMipLevel,
-	uint32_t nBaseArrayLayer
+	u32 nLayerCount,
+	u32 nBaseMipLevel,
+	u32 nBaseArrayLayer
 ) {
 	Ref<VulkanCommandBuffer> commandBuffer = this->BeginSingleTimeCommandBuffer().As<VulkanCommandBuffer>();
 	const VkImage vkImage = image.As<VulkanTexture>()->GetVkImage();
@@ -845,8 +847,9 @@ VulkanDevice::Submit(const SubmitInfo& submitInfo, Ref<Fence> fence) {
 	const VkFence vkFence = fence ? fence.As<VulkanFence>()->GetVkFence() : VK_NULL_HANDLE;
 
 	std::lock_guard<std::mutex> queueLock(this->m_queueMutex);
+	const VkQueue queue = submitInfo.bIsTransfer ? this->m_transferQueue : this->m_graphicsQueue;
 	VK_CHECK(
-		vkQueueSubmit(this->m_graphicsQueue, 1, &vkSubmit, vkFence),
+		vkQueueSubmit(queue, 1, &vkSubmit, vkFence),
 		"Failed to submit to graphics queue"
 	);
 }
@@ -875,7 +878,7 @@ VulkanDevice::IsExtensionSupported(const char* extensionName) {
 * 
 * @returns Graphics queue family
 */
-uint32_t 
+u32 
 VulkanDevice::GetGraphicsQueueFamily() {
 	QueueFamilyIndices indices = this->FindQueueFamilies();
 	return indices.graphicsFamily.value();
@@ -886,10 +889,16 @@ VulkanDevice::GetGraphicsQueueFamily() {
 * 
 * @returns Present queue family
 */
-uint32_t 
+u32 
 VulkanDevice::GetPresentQueueFamily() {
 	QueueFamilyIndices indices = this->FindQueueFamilies();
 	return indices.presentFamily.value();
+}
+
+VkResult 
+VulkanDevice::Present(const VkPresentInfoKHR& presentInfo) {
+	std::lock_guard<std::mutex> queueLock(this->m_queueMutex);
+	return vkQueuePresentKHR(this->m_presentQueue, &presentInfo);
 }
 
 /**
@@ -900,12 +909,12 @@ VulkanDevice::GetPresentQueueFamily() {
 * 
 * @returns Memory type
 */
-uint32_t 
-VulkanDevice::FindMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properties) {
+u32 
+VulkanDevice::FindMemoryType(u32 typeFilter, VkMemoryPropertyFlags properties) {
 	VkPhysicalDeviceMemoryProperties memProps = { };
 	vkGetPhysicalDeviceMemoryProperties(this->m_physicalDevice, &memProps);
 
-	for (uint32_t i = 0; i < memProps.memoryTypeCount; i++) {
+	for (u32 i = 0; i < memProps.memoryTypeCount; i++) {
 		if ((typeFilter & (1 << i)) && (memProps.memoryTypes[i].propertyFlags & properties)) {
 			return i;
 		}
@@ -921,7 +930,7 @@ VulkanDevice::FindMemoryType(uint32_t typeFilter, VkMemoryPropertyFlags properti
 */
 void 
 VulkanDevice::CacheQueueFamilyProperties() {
-	uint32_t nQueueFamilyCount = 0;
+	u32 nQueueFamilyCount = 0;
 	vkGetPhysicalDeviceQueueFamilyProperties(this->m_physicalDevice, &nQueueFamilyCount, nullptr);
 
 	this->m_queueFamilyProperties.resize(nQueueFamilyCount);
@@ -942,10 +951,14 @@ QueueFamilyIndices
 VulkanDevice::FindQueueFamilies() {
 	QueueFamilyIndices indices;
 
-	uint32_t i = 0;
+	u32 i = 0;
 	for (const VkQueueFamilyProperties& queueFamily : this->m_queueFamilyProperties) {
 		if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
 			indices.graphicsFamily = i;
+		}
+
+		if (queueFamily.queueFlags & VK_QUEUE_TRANSFER_BIT) {
+			indices.transferFamily = i;
 		}
 
 		VkBool32 bPresentSupport = false;
@@ -980,7 +993,7 @@ VulkanDevice::CachePhysicalDeviceProperties() {
 */
 void 
 VulkanDevice::CacheExtensions() {
-	uint32_t nExtensionCount = 0;
+	u32 nExtensionCount = 0;
 	vkEnumerateDeviceExtensionProperties(this->m_physicalDevice, nullptr, &nExtensionCount, nullptr);
 
 	this->m_extensions.resize(nExtensionCount);
