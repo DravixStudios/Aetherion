@@ -487,6 +487,7 @@ DeferredRenderer::CreateBindlessResources() {
 
     /* Bindless descriptor set layout */
     DescriptorSetLayoutCreateInfo layoutInfo = { };
+    layoutInfo.bUpdateAfterBind = true;
     layoutInfo.bindings = {
         { 0, EDescriptorType::COMBINED_IMAGE_SAMPLER, 4096, EShaderStage::FRAGMENT, true }
     };
