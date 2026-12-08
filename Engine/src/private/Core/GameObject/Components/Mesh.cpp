@@ -80,14 +80,14 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 		Vector<Vertex> vertices(nVertexCount);
 		Vector<u32> indices(nIndexCount);
 
-		const Byte* pVerticesBegin = subMesh.buffer.data();
-		const Byte* pIndicesBegin = subMesh.buffer.data() + nVertexSize;
+		{
+			const Byte* pVerticesBegin = subMesh.buffer.data();
+			const Byte* pIndicesBegin = subMesh.buffer.data() + nVertexSize;
 
-		memcpy(vertices.data(), pVerticesBegin, nVertexSize);
-		memcpy(indices.data(), pIndicesBegin, nIndexSize);
+			memcpy(vertices.data(), pVerticesBegin, nVertexSize);
+			memcpy(indices.data(), pIndicesBegin, nIndexSize);
+		}
 
-		pVerticesBegin = nullptr;
-		pIndicesBegin = nullptr;
 
 		const AssetHandle materialHandle = subMesh.header.materialHandle;
 		Material material;
@@ -150,15 +150,15 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 		subData.metallic = material.m_metallic;
 		subData.emissiveColor = material.m_emissiveColor;
 
-		subData.albedo = albedoData;
-		subData.orm = ormData;
-		subData.emissive = emissiveData;
-		subData.normal = normalData;
+		subData.albedo = std::move(albedoData);
+		subData.orm = std::move(ormData);
+		subData.emissive = std::move(emissiveData);
+		subData.normal = std::move(normalData);
 
 		this->m_meshData.subMeshes[i] = std::move(subData);
 	}
 
-	this->m_meshData.name = meshAsset.header.displayName;
+	this->m_meshData.name = std::move(meshAsset.header.displayName);
 
 	this->m_meshData.bLoaded = true;
 

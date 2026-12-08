@@ -7,19 +7,19 @@
 #include "Core/Renderer/GPUBuffer.h"
 #include "Core/Renderer/UploadContext.h"
 
-enum class ETextureType {
+enum class ETextureType : u8 {
 	TEXTURE,
 	CUBEMAP,
 	UNDEFINED
 };
 
-enum class ETextureDimensions {
+enum class ETextureDimensions : u8 {
 	TYPE_1D,
 	TYPE_2D,
 	TYPE_3D
 };
 
-enum class ETextureFlags : u32 {
+enum class ETextureFlags : u8 {
 	SPARSE_BINDING = 1,
 	SPARSE_RESIDENCY = 1 << 1,
 	SPARSE_ALIASED = 1 << 2,
@@ -37,7 +37,7 @@ operator&(ETextureFlags a, ETextureFlags b) {
 	return static_cast<ETextureFlags>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
-enum class ESampleCount : u32 {
+enum class ESampleCount : u8 {
 	SAMPLE_1 = 1,
 	SAMPLE_2 = 2,
 	SAMPLE_4 = 4,
@@ -52,7 +52,7 @@ enum class ETextureTiling {
 	LINEAR
 };
 
-enum class ETextureUsage : u32 {
+enum class ETextureUsage : u16 {
 	TRANSFER_SRC = 1,
 	TRANSFER_DST = 1 << 2,
 	SAMPLED = 1 << 3,
@@ -73,7 +73,7 @@ operator&(ETextureUsage a, ETextureUsage b) {
 	return static_cast<ETextureUsage>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
-enum class ETextureLayout {
+enum class ETextureLayout : u8 {
 	UNDEFINED,
 	GENERAL,
 	COLOR_ATTACHMENT_OPTIMAL,
@@ -86,21 +86,22 @@ enum class ETextureLayout {
 };
 
 struct TextureCreateInfo {
+	GPUFormat format;
+	ETextureTiling tiling = ETextureTiling::OPTIMAL;
+	ESharingMode sharingMode = ESharingMode::EXCLUSIVE;
+	ETextureDimensions imageType;
+	ETextureFlags flags;
+	ESampleCount samples = ESampleCount::SAMPLE_1;
+	ETextureUsage usage = ETextureUsage::COLOR_ATTACHMENT;
+	ETextureLayout initialLayout = ETextureLayout::UNDEFINED;
+	Extent3D extent;
+	u32 nArrayLayers = 1;
+	u32 nMipLevels = 1;
+	u32 nQueueFamilyIndexCount = 0;
+	u64 nBufferOffset = 0;
+	const u32* pQueueFamilyIndices = nullptr;
 	Ref<GPUBuffer> buffer;
 	Ref<UploadContext> uploadContext;
-	ETextureFlags flags;
-	ETextureDimensions imageType;
-	GPUFormat format;
-	Extent3D extent;
-	u32 nMipLevels = 1;
-	u32 nArrayLayers = 1;
-	ESampleCount samples = ESampleCount::SAMPLE_1;
-	ETextureTiling tiling = ETextureTiling::OPTIMAL;
-	ETextureUsage usage = ETextureUsage::COLOR_ATTACHMENT;
-	ESharingMode sharingMode = ESharingMode::EXCLUSIVE;
-	u32 nQueueFamilyIndexCount = 0;
-	const u32* pQueueFamilyIndices = nullptr;
-	ETextureLayout initialLayout = ETextureLayout::UNDEFINED;
 };
 
 class GPUTexture {

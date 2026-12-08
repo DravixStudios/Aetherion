@@ -309,15 +309,10 @@ Core::SetupCallbacks() {
             /* Check if asset variant holds SceneAsset */
             if (const SceneAsset* pSceneAsset = std::get_if<SceneAsset>(&sceneAssetVariant)) {
                 const SceneAsset sceneAsset = *pSceneAsset;
-
-                /* Create scene from asset */
-                const String sceneName(sceneAsset.header.displayName);
-                Scene* pScene = new Scene(sceneName);
-                pScene->SetupFromAsset(sceneAsset);
                 
                 /* Add scene to the scene manager and set it as current */
-                this->m_sceneMgr->AddScene(pScene);
-                this->m_sceneMgr->SetCurrentScene(sceneName);
+                MAYBE_UNUSED Scene* pScene = this->m_sceneMgr->CreateSceneFromAsset(sceneAsset);
+                this->m_sceneMgr->SetCurrentScene(pScene->GetName());
 
                 this->SetupSceneCallbacks();
             }
@@ -437,8 +432,8 @@ Core::SetupCallbacks() {
             */
             const Name& assetName = ProjectManagerHelpers::GetAssetName(handle);
             GameObject* pObj = new GameObject(String(assetName));
-            pObj->transform.Rotate(Vector3{ 90.f, 0.f, 0.f });
-            //pObj->transform.scale = Vector3(.05f, .05f, .05f);
+            //pObj->transform.Rotate(Vector3{ 90.f, 0.f, 0.f });
+            pObj->transform.scale = Vector3(.05f, .05f, .05f);
             Mesh* pMesh = new Mesh("MeshComponent");
             pMesh->LoadAsset(handle);
 

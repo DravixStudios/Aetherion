@@ -3,7 +3,7 @@
 #include <variant>
 #include <mutex>
 
-#include "Core/Containers.h"
+#include "Core/Common.h"
 #include "Utils.h"
 
 #include "Core/Resources/MeshAsset.h"
@@ -12,6 +12,7 @@
 #include "Core/Resources/MaterialAsset.h"
 
 #include "Core/Resources/AssetHandle.h"
+#include "Core/Memory/MemoryArena.h"
 
 using AssetVariant = std::variant<MeshAsset, TextureAsset, SceneAsset, MaterialAsset>;
 
@@ -97,6 +98,8 @@ static constexpr u32 MAGIC_NUMBER = 0x48544541; // AETH
 
 class AssetManager {
 public:
+	DECLARE_ARENA_ALLOCATOR();
+
 	AssetManager();
 
 	~AssetManager() = default;

@@ -12,6 +12,8 @@
 #include "Core/Camera/EditorCamera.h"
 #include "Utils.h"
 
+#include "Core/Memory/MemoryArena.h"
+
 struct SceneAsset;
 
 struct Hierarchy {
@@ -182,6 +184,8 @@ struct Hierarchy {
 class Scene {
 	friend class SceneManager;
 public:
+	DECLARE_ARENA_ALLOCATOR();
+
 	Scene(const String& name);
 
 	void AddObject(GameObject* object);

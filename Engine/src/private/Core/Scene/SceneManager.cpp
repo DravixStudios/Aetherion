@@ -2,11 +2,14 @@
 
 SceneManager* SceneManager::m_instance;
 
+static constexpr size_t SCENE_ARENA_SIZE = 8 * MB;
+
 /** 
 * Constructor 
 */
 SceneManager::SceneManager() {
-	this->m_currentScene = new Scene("DefaultScene");
+	MemoryArena* sceneArena = new MemoryArena(SCENE_ARENA_SIZE);
+	this->m_currentScene = new(sceneArena) Scene("DefaultScene");
 }
 
 /** 
@@ -37,6 +40,40 @@ SceneManager::GetScene(String name) {
 	}
 	
 	return this->m_scenes[name];
+}
+
+Scene* 
+SceneManager::CreateScene(String name) {
+	if (this->SceneExists(name)) {
+		ASSERT_DESC(false, "Scene already exists");
+		return this->m_scenes[name];
+	}
+
+	MemoryArena* sceneArena = new MemoryArena(SCENE_ARENA_SIZE);
+	this->m_arenas[name] = sceneArena;
+
+	Scene* pScene = new(sceneArena) Scene(name);
+	this->m_scenes[name] = pScene;
+
+	return pScene;
+}
+
+Scene*
+SceneManager::CreateSceneFromAsset(const SceneAsset& sceneAsset) {
+	const String name(sceneAsset.header.displayName);
+
+	if (this->SceneExists(name)) {
+		ASSERT_DESC(false, "Scene already exists");
+		return this->m_scenes[name];
+	}
+
+	MemoryArena* sceneArena = new MemoryArena(SCENE_ARENA_SIZE);
+	this->m_arenas[name] = sceneArena;
+
+	Scene* pScene = new(sceneArena) Scene(name);
+	pScene->SetupFromAsset(sceneAsset);
+
+	return pScene;
 }
 
 /** 

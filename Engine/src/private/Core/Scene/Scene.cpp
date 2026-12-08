@@ -2,7 +2,11 @@
 #include "Core/Resources/SceneAsset.h"
 #include "Core/Resources/GameObjectAsset.h"
 
-Scene::Scene(const String& name) : m_name(name) {
+Scene::Scene(const String& name) 
+	: m_name(name),
+	m_cameras(this->GetArena()),
+	m_gameObjects(this->GetArena())
+{
 	this->m_currentCamera = new EditorCamera("EditorCamera");
 
 	/* Setup scene hierarchy */
@@ -93,7 +97,7 @@ const SceneAsset
 Scene::SerializeScene() {
 	/* Get GameObject count */
 	const u32 nObjectCount = this->m_gameObjects.size();
-	std::vector<GameObjectAsset> assets(nObjectCount);
+	Vector<GameObjectAsset> assets(nObjectCount);
 
 	SceneAsset sceneAsset = { };
 

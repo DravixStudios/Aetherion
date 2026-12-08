@@ -99,7 +99,7 @@ VulkanTexture::Create(const TextureCreateInfo& createInfo, const String& debugNa
 
 		for (u32 i = 0; i < createInfo.nArrayLayers; i++) {
 			regions[i] = { };
-			regions[i].bufferOffset = i * nLayerBytes;
+			regions[i].bufferOffset = createInfo.nBufferOffset + i * nLayerBytes;
 			regions[i].bufferRowLength = 0;
 			regions[i].bufferImageHeight = 0;
 			regions[i].imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;

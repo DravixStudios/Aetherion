@@ -40,10 +40,40 @@ private:
 	size_t m_offset = 0;
 };
 
+namespace ArenaAllocation {
+	struct Header {
+		MemoryArena* pArena;
+	};
+
+	inline void* 
+	Allocate(std::size_t size, std::size_t alignment, MemoryArena& arena) {
+		const std::size_t headerAlignment = alignof(Header);
+		if (alignment < headerAlignment)
+			alignment = headerAlignment;
+
+		const std::size_t total = size + sizeof(Header) + alignment - 1;
+		void* pBase = arena.Allocate(total, alignment);
+
+		const std::uintptr_t start = reinterpret_cast<uintptr_t>(pBase) + sizeof(Header);
+		const std::uintptr_t objectAddr = (start + alignment - 1) & ~(static_cast<std::uintptr_t>(alignment) - 1);
+
+		Header* pHeader = reinterpret_cast<Header*>(objectAddr) - 1;
+		::new (pHeader) Header{ &arena };
+
+		return reinterpret_cast<void*>(objectAddr);
+	}
+
+	inline MemoryArena*
+	GetArena(const void* pObj) noexcept {
+		const Header* pHeader = reinterpret_cast<const Header*>(pObj) - 1;
+		return pHeader->pArena;
+	}
+}
+
 #define DECLARE_ARENA_ALLOCATOR()																	\
 	static void* operator new(std::size_t size, MemoryArena& arena)									\
 	{																								\
-		return arena.Allocate(size, alignof(std::max_align_t));										\
+		return ArenaAllocation::Allocate(size, alignof(std::max_align_t), arena);										\
 	}																								\
 	static void operator delete(void* ptr, MemoryArena& arena) noexcept								\
 	{																								\
@@ -51,7 +81,7 @@ private:
 	}																								\
 	static void* operator new(std::size_t size, std::align_val_t alignment, MemoryArena& arena)		\
 	{																								\
-		return arena.Allocate(size, static_cast<std::size_t>(alignment));							\
+		return ArenaAllocation::Allocate(size, static_cast<std::size_t>(alignment), arena);							\
 	}																								\
 	static void operator delete(void* ptr, std::align_val_t alignment, MemoryArena& arena) noexcept \
 	{																								\
@@ -59,7 +89,7 @@ private:
 	}																								\
 	static void* operator new(std::size_t size, MemoryArena* arena)									\
 	{																								\
-		return arena->Allocate(size, alignof(std::max_align_t));									\
+		return ArenaAllocation::Allocate(size, alignof(std::max_align_t), *arena);									\
 	}																								\
 	static void operator delete(void* ptr, MemoryArena* arena) noexcept								\
 	{																								\
@@ -67,9 +97,12 @@ private:
 	}																								\
 	static void* operator new(std::size_t size, std::align_val_t alignment, MemoryArena* arena)		\
 	{																								\
-		return arena->Allocate(size, static_cast<std::size_t>(alignment));							\
+		return ArenaAllocation::Allocate(size, static_cast<std::size_t>(alignment), *arena);							\
 	}																								\
 	static void operator delete(void* ptr, std::align_val_t alignment, MemoryArena* arena) noexcept \
 	{																								\
 		/* No individual dealloc */																	\
+	}																								\
+	MemoryArena* GetArena() const noexcept {														\
+		return ArenaAllocation::GetArena(this);														\
 	}

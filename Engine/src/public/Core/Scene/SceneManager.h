@@ -4,6 +4,8 @@
 #include <spdlog/spdlog.h>
 
 #include "Core/Scene/Scene.h"
+#include "Core/Memory/MemoryArena.h"
+#include "Core/Resources/SceneAsset.h"
 
 class SceneManager {
 public:
@@ -11,6 +13,9 @@ public:
 
 	void AddScene(Scene* scene);
 	Scene* GetScene(String name);
+
+	Scene* CreateScene(String name);
+	Scene* CreateSceneFromAsset(const SceneAsset& sceneAsset);
 
 	bool SceneExists(String name);
 
@@ -26,6 +31,7 @@ public:
 private:
 	Scene* m_currentScene;
 	Map<String, Scene*> m_scenes;
+	Map<String, MemoryArena*> m_arenas;
 
 	static SceneManager* m_instance;
 };

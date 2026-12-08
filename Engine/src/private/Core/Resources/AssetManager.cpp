@@ -16,7 +16,10 @@ namespace fs = std::filesystem;
 
 AssetManager* AssetManager::m_instance;
 
-AssetManager::AssetManager() {}
+AssetManager::AssetManager() 
+	: m_assetCache(&GLOBAL_ARENA),
+	m_handleToPath(&GLOBAL_ARENA)
+{}
 
 enum class EImportedAssetType : u32 {
 	MESH = 0x01,
@@ -459,7 +462,7 @@ AssetManager::ReadAssetData<MeshAsset, MeshAssetHeader>(
 
 	handle = AssetHandle::FromPath(filename, EAssetType::MESH);
 
-	this->m_assetCache[handle] = static_cast<AssetVariant>(asset);
+	this->m_assetCache[handle] = std::move(static_cast<AssetVariant>(asset));
 
 	file.close();
 
@@ -738,7 +741,7 @@ AssetManager::ImportAsset(const String& path, const String& projectAssets) {
 				const size_t indexSize = indices.size() * sizeof(u32);
 
 				const size_t totalByteSize = vertexSize + indexSize;
-				std::vector<Byte> combined;
+				Vector<Byte> combined;
 				combined.resize(totalByteSize);
 
 				memcpy(combined.data(), vertices.data(), vertexSize);
@@ -863,7 +866,7 @@ AssetManager::ImportAsset(const String& path, const String& projectAssets) {
 				subMesh.header.displayName = subMeshName;
 				subMesh.buffer = std::move(combined);
 
-				meshAsset.subMeshes[i] = subMesh;
+				meshAsset.subMeshes[i] = std::move(subMesh);
 			}
 
 			fs::path meshPath = projectAssets;
@@ -906,7 +909,7 @@ AssetManager::GetAssetPath(const AssetHandle& handle) {
 AssetManager*
 AssetManager::GetInstance() {
 	if (AssetManager::m_instance == nullptr) {
-		AssetManager::m_instance = new AssetManager();
+		AssetManager::m_instance = new(GLOBAL_ARENA) AssetManager();
 	}
 
 	return AssetManager::m_instance;

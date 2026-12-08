@@ -39,6 +39,11 @@ struct PendingTextureUpload {
 	u32 nTextureIndex;
 };
 
+struct PendingTextureBatch {
+	std::future<Vector<GPUTexture::Ptr>> future;
+	Vector<u32> textureIndices;
+};
+
 class MeshUploader {
 public:
 	void Init(
@@ -50,6 +55,11 @@ public:
 	UploadedMesh Upload(const MeshData& meshData);
 
 	void FinalizeUploads();
+	
+	bool 
+	HasPendingUploads() {
+		return !m_queuedTextures.empty() || !m_pendingBatches.empty();
+	}
 private:
 	Ref<Device> m_device;
 	MegaBuffer* m_megaBuffer;
@@ -64,6 +74,11 @@ private:
 	Vector<Ref<ImageView>> m_imageViews;
 
 	Vector<PendingTextureUpload> m_pendingTextureUploads;
+
+	Vector<TextureUploadItem> m_queuedTextures;
+	Vector<u32> m_queuedTextureIndices;
+	Vector<PendingTextureBatch> m_pendingBatches;
+
 
 	u32 QueueTextureUpload(const TextureData& textureData);
 };

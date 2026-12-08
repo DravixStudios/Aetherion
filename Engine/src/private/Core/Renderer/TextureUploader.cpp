@@ -52,6 +52,11 @@ TextureUploader::QueueUpload(
 	return std::move(future);
 }
 
+std::future<Vector<GPUTexture::Ptr>> 
+TextureUploader::QueueUploadBatch(Vector<TextureUploadItem> items) {
+	return this->m_threadPool->Submit(&TextureUploader::UploadTextureBatchTask, this, std::move(items));
+}
+
 /**
 * Internal upload task executed by thread pool
 *
@@ -96,11 +101,6 @@ TextureUploader::UploadTextureTask(
 		
 		Ref<GPUBuffer> stagingBuffer = this->m_device->CreateBuffer(bufferInfo);
 
-		/* Copy pixel data to staging buffer */
-		void* pData = stagingBuffer->Map();
-		memcpy(pData, pixelData.data(), nBufferSize);
-		stagingBuffer->Unmap();
-
 		threadContext.uploadContext->commandBuffer->Reset();
 		threadContext.uploadContext->commandBuffer->Begin(true);
 
@@ -114,6 +114,7 @@ TextureUploader::UploadTextureTask(
 		threadContext.uploadContext->commandBuffer->End();
 
 		/* Create a fence for the thread */
+		/* TODO: Avoid waiting for a fence */
 		FenceCreateInfo fenceInfo = { };
 		fenceInfo.flags = EFenceFlags::SIGNALED;
 
@@ -138,4 +139,86 @@ TextureUploader::UploadTextureTask(
 		Logger::Error("TextureUploader::UploadTexture: Failed to upload texture {}: {}", debugName, e.what());
 		throw;
 	}
+}
+
+Vector<GPUTexture::Ptr>
+TextureUploader::UploadTextureBatchTask(Vector<TextureUploadItem> items) {
+	if (items.empty())
+		return {};
+
+	struct ThreadLocalContext {
+		Ref<CommandPool> pool;
+		Ref<UploadContext> context;
+	};
+
+	static thread_local ThreadLocalContext threadContext;
+
+	if (!threadContext.pool) {
+		CommandPoolCreateInfo poolInfo = {};
+		poolInfo.flags = ECommandPoolFlags::RESET_COMMAND_BUFFER;
+
+		threadContext.pool = this->m_device->CreateCommandPool(poolInfo, EQueueType::GRAPHICS);
+		threadContext.context = CreateRef<UploadContext>();
+		threadContext.context->commandBuffer = threadContext.pool->AllocateCommandBuffer();
+	}
+
+	Vector<u64> offsets;
+	offsets.resize(items.size());
+
+	u64 nTotalBytes = 0;
+	for (size_t i = 0; i < items.size(); ++i) {
+		nTotalBytes = (nTotalBytes + 3u) & ~u64(3u);
+		offsets[i] = nTotalBytes;
+		nTotalBytes += items[i].pixels.size();
+	}
+
+	ASSERT_DESC(nTotalBytes < MAX_U32, "Texture upload batch exceeds BufferCreateInfo::nSize");
+
+	BufferCreateInfo bufferInfo = {};
+	bufferInfo.nSize = static_cast<u32>(nTotalBytes);
+	bufferInfo.sharingMode = ESharingMode::EXCLUSIVE;
+	bufferInfo.type = EBufferType::STAGING_BUFFER;
+	bufferInfo.usage = EBufferUsage::TRANSFER_SRC;
+
+	Ref<GPUBuffer> stagingBuffer = this->m_device->CreateBuffer(bufferInfo);
+
+	/* Copy data for each texture into the staging buffer */
+	u8* pDst = static_cast<u8*>(stagingBuffer->Map());
+	for (size_t i = 0; i < items.size(); ++i) {
+		std::memcpy(pDst + offsets[i], items[i].pixels.data(), items[i].pixels.size());
+	}
+
+	stagingBuffer->Unmap();
+
+	Ref<CommandBuffer> cmdBuff = threadContext.context->commandBuffer;
+	cmdBuff->Reset();
+	cmdBuff->Begin(true);
+
+	Vector<GPUTexture::Ptr> textures;
+	textures.reserve(items.size());
+
+	for (size_t i = 0; i < items.size(); ++i) {
+		TextureCreateInfo createInfo = items[i].createInfo;
+		createInfo.buffer = stagingBuffer;
+		createInfo.uploadContext = threadContext.context;
+		createInfo.nBufferOffset = offsets[i];
+		
+		textures.push_back(this->m_device->CreateTexture(createInfo));
+	}
+
+	cmdBuff->End();
+
+	FenceCreateInfo fenceInfo = {};
+	fenceInfo.flags = EFenceFlags::SIGNALED;
+
+	Ref<Fence> fence = this->m_device->CreateFence(fenceInfo);
+	fence->Reset();
+
+	SubmitInfo submitInfo = {};
+	submitInfo.commandBuffers = { cmdBuff };
+
+	this->m_device->Submit(submitInfo, fence);
+	this->m_device->WaitForFence(fence);
+
+	return textures;
 }

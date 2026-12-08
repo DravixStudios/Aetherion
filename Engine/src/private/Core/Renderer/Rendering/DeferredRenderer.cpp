@@ -518,10 +518,15 @@ DeferredRenderer::UploadMesh(const MeshData& meshData) {
     if (!meshData.bLoaded) return;
 
     const String& name = meshData.name;
-    if (this->m_uploadedMeshes.count(name) > 0) return;
+    if (this->m_uploadedMeshes.count(name) > 0 || this->m_pendingUploadedMeshes.count(name) > 0) return;
 
     UploadedMesh uploaded = this->m_meshUploader.Upload(meshData);
-    this->m_uploadedMeshes[name] = uploaded;
+    if (this->m_meshUploader.HasPendingUploads()) {
+        this->m_pendingUploadedMeshes[name] = std::move(uploaded);
+    }
+    else {
+        this->m_uploadedMeshes[name] = std::move(uploaded);
+    }
 }
 
 /**
@@ -540,6 +545,24 @@ DeferredRenderer::UnloadMesh(const String& name) {
 
         this->m_uploadedMeshes.erase(name);
     }
+}
+
+/**
+* Finalizes the mesh uploads
+*/
+void
+DeferredRenderer::FinalizeMeshUploads() {
+    this->m_meshUploader.FinalizeUploads();
+
+    if (this->m_meshUploader.HasPendingUploads()) {
+        return;
+    }
+
+    for (auto& [name, uploaded] : this->m_pendingUploadedMeshes) {
+        this->m_uploadedMeshes[name] = std::move(uploaded);
+    }
+
+    this->m_pendingUploadedMeshes.clear();
 }
 
 /**

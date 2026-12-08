@@ -13,6 +13,11 @@ struct TextureUploadJob {
 	String debugName;
 };
 
+struct TextureUploadItem {
+	TextureCreateInfo createInfo;
+	Vector<u8> pixels;
+};
+
 class TextureUploader {
 public:
 	using Ptr = Ref<TextureUploader>;
@@ -27,6 +32,8 @@ public:
 		Vector<u8> pixelData,
 		const String& debugName = ""
 	);
+
+	std::future<Vector<GPUTexture::Ptr>> QueueUploadBatch(Vector<TextureUploadItem> items);
 
 	static Ptr
 	CreateShared(Ref<Device> device) {
@@ -44,4 +51,6 @@ private:
 		Vector<u8> pixelData,
 		const String& debugName
 	);
+
+	Vector<GPUTexture::Ptr> UploadTextureBatchTask(Vector<TextureUploadItem> items);
 };

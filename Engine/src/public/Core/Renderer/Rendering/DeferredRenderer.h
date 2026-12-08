@@ -50,7 +50,7 @@ public:
 
     void UploadMesh(const MeshData& meshData);
     void UnloadMesh(const String& name);
-    void FinalizeMeshUploads() { this->m_meshUploader.FinalizeUploads(); }
+    void FinalizeMeshUploads();
     MegaBuffer& GetMegaBuffer() { return this->m_megaBuffer; }
 
     void 
@@ -95,6 +95,7 @@ private:
     MegaBuffer m_megaBuffer;
     MeshUploader m_meshUploader;
     Map<String, UploadedMesh> m_uploadedMeshes;
+    Map<String, UploadedMesh> m_pendingUploadedMeshes;
 
     Ref<DescriptorPool> m_scenePool;
     Ref<DescriptorSetLayout> m_sceneSetLayout;

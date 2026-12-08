@@ -185,7 +185,8 @@ Shader::LoadFromReference(const ShaderReference& ref, const String& name, EShade
  */
 String 
 Shader::TranspileSPIRVToGLSL(const Vector<u32>& spirv, u32 nVersion) {
-    spirv_cross::CompilerGLSL glsl(spirv);
+    std::vector<u32> standardSpirv(spirv.begin(), spirv.end());
+    spirv_cross::CompilerGLSL glsl(std::move(standardSpirv));
 
     spirv_cross::CompilerGLSL::Options options;
     options.version = nVersion;
