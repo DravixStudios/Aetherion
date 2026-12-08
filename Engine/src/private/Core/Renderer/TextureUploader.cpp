@@ -157,7 +157,7 @@ TextureUploader::UploadTextureBatchTask(Vector<TextureUploadItem> items) {
 		CommandPoolCreateInfo poolInfo = {};
 		poolInfo.flags = ECommandPoolFlags::RESET_COMMAND_BUFFER;
 
-		threadContext.pool = this->m_device->CreateCommandPool(poolInfo, EQueueType::GRAPHICS);
+		threadContext.pool = this->m_device->CreateCommandPool(poolInfo, EQueueType::PRESENT);
 		threadContext.context = CreateRef<UploadContext>();
 		threadContext.context->commandBuffer = threadContext.pool->AllocateCommandBuffer();
 	}

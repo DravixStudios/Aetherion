@@ -190,7 +190,7 @@ VulkanSwapchain::Present(
 	presentInfo.pSwapchains = &this->m_swapchain;
 	presentInfo.swapchainCount = 1;
 
-	const VkResult result = vkQueuePresentKHR(queue, &presentInfo);
+	const VkResult result = this->m_device->Present(presentInfo);
 	return result == VK_SUCCESS || result == VK_SUBOPTIMAL_KHR;
 }
 

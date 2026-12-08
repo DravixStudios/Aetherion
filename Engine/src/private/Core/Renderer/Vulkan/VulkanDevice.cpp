@@ -892,6 +892,12 @@ VulkanDevice::GetPresentQueueFamily() {
 	return indices.presentFamily.value();
 }
 
+VkResult 
+VulkanDevice::Present(const VkPresentInfoKHR& presentInfo) {
+	std::lock_guard<std::mutex> queueLock(this->m_queueMutex);
+	return vkQueuePresentKHR(this->m_presentQueue, &presentInfo);
+}
+
 /**
 * Finds memory type
 * 

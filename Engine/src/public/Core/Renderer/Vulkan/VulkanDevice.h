@@ -116,6 +116,8 @@ public:
 	u32 GetGraphicsQueueFamily();
 	u32 GetPresentQueueFamily();
 
+	VkResult Present(const VkPresentInfoKHR& presentInfo);
+
 	/**
 	* Gets physical device properties
 	*
