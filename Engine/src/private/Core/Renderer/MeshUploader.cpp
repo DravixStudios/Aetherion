@@ -8,6 +8,15 @@ String HashToString(u64 hash) {
 	return oss.str();
 }
 
+MeshUploader::MeshUploader() 
+	: m_textures(this->GetArena()),
+	m_imageViews(this->GetArena()),
+	m_pendingTextureUploads(this->GetArena()),
+	m_queuedTextures(this->GetArena()),
+	m_queuedTextureIndices(this->GetArena()),
+	m_pendingBatches(this->GetArena())
+{ }
+
 void
 MeshUploader::Init(
 	Ref<Device> device,

@@ -4,6 +4,8 @@
 #include "Core/Renderer/MegaBuffer.h"
 #include "Core/Renderer/ResourceManager.h"
 
+#include "Core/Memory/MemoryArena.h"
+
 #include "Core/Containers.h"
 
 #define INVALID_TEXTURE 0xFFFFFFFF
@@ -46,6 +48,10 @@ struct PendingTextureBatch {
 
 class MeshUploader {
 public:
+	DECLARE_ARENA_ALLOCATOR();
+
+	MeshUploader();
+
 	void Init(
 		Ref<Device> device,
 		MegaBuffer* megaBuffer,

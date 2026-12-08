@@ -92,8 +92,10 @@ private:
     Ref<DescriptorSet> m_bindlessSet;
     Ref<Sampler> m_defaultSampler;
 
+    MemoryArena* m_pMeshUploaderArena;
+    MeshUploader* m_pMeshUploader;
+
     MegaBuffer m_megaBuffer;
-    MeshUploader m_meshUploader;
     Map<String, UploadedMesh> m_uploadedMeshes;
     Map<String, UploadedMesh> m_pendingUploadedMeshes;
 

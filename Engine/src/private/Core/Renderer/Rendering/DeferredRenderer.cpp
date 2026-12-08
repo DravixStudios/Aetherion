@@ -5,6 +5,8 @@
 #include <glm/gtc/quaternion.hpp>
 #include <imgui/imgui.h>
 
+static constexpr size_t MESH_UPLOADER_ARENA_SIZE = 16 * MB;
+
 /**
 * Deferred renderer initialization
 * 
@@ -90,9 +92,12 @@ DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain, u32 nFrames
     this->CreateSkyboxDescriptors();
     this->UpdateSkyboxDescriptor();
 
+    this->m_pMeshUploaderArena = new MemoryArena(MESH_UPLOADER_ARENA_SIZE);
+    this->m_pMeshUploader = new(this->m_pMeshUploaderArena) MeshUploader();
+
     /* MegaBuffer and MeshUploader initialization */
     this->m_megaBuffer.Init(device, 1024 * 1024, 3 * 1024 * 1024);
-    this->m_meshUploader.Init(device, &this->m_megaBuffer, this->m_bindlessSet, this->m_defaultSampler);
+    this->m_pMeshUploader->Init(device, &this->m_megaBuffer, this->m_bindlessSet, this->m_defaultSampler);
 }
 
 /**
@@ -521,8 +526,8 @@ DeferredRenderer::UploadMesh(const MeshData& meshData) {
     const String& name = meshData.name;
     if (this->m_uploadedMeshes.count(name) > 0 || this->m_pendingUploadedMeshes.count(name) > 0) return;
 
-    UploadedMesh uploaded = this->m_meshUploader.Upload(meshData);
-    if (this->m_meshUploader.HasPendingUploads()) {
+    UploadedMesh uploaded = this->m_pMeshUploader->Upload(meshData);
+    if (this->m_pMeshUploader->HasPendingUploads()) {
         this->m_pendingUploadedMeshes[name] = std::move(uploaded);
     }
     else {
@@ -553,9 +558,9 @@ DeferredRenderer::UnloadMesh(const String& name) {
 */
 void
 DeferredRenderer::FinalizeMeshUploads() {
-    this->m_meshUploader.FinalizeUploads();
+    this->m_pMeshUploader->FinalizeUploads();
 
-    if (this->m_meshUploader.HasPendingUploads()) {
+    if (this->m_pMeshUploader->HasPendingUploads()) {
         return;
     }
 
