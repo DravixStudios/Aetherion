@@ -8,8 +8,8 @@
 * @returns Collected draw data from scene
 */
 CollectedDrawData
-SceneCollector::Collect(Scene* scene) {
-	CollectedDrawData result = { };
+SceneCollector::Collect(Scene* scene, MemoryArena* pArena) {
+	CollectedDrawData result(pArena);
 
 	if (!scene || !this->m_uploadedMeshes) return result;
 

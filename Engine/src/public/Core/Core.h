@@ -17,10 +17,14 @@
 
 #include "Core/Renderer/SceneCollector.h"
 
+#ifdef RENDERER_USE_VULKAN
 #include "Core/Renderer/Vulkan/VulkanRenderer.h"
+#endif
 
 #include "Core/Renderer/Semaphore.h"
 #include "Core/Renderer/Fence.h"
+
+#include "Core/Memory/MemoryArena.h"
 
 /* TODO: Custom width */
 #define WIDTH 1920
@@ -80,6 +84,8 @@ private:
     Vector<Ref<Fence>> m_inFlightFences;
 
     SceneCollector m_sceneCollector;
+
+    Map<u32, MemoryArena*> m_frameArenas;
 
     u32 m_nImageIndex = 0;
 

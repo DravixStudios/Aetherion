@@ -16,6 +16,8 @@ extern "C" void NFD_FreePathU8(char* path);
 
 Core* Core::m_instance;
 
+static constexpr size_t FRAME_ARENA_SIZE = 16 * MB; // 16MB for the frame arena
+
 /* Drop callback for GLFW */
 void
 DropCallback(GLFWwindow* window, int nCount, const char** paths) {
@@ -200,7 +202,17 @@ Core::Update() {
 
         const auto& meshCache = this->m_deferredRenderer.GetUploadedMeshes();
         this->m_sceneCollector.SetUploadedMeshes(&meshCache);
-        CollectedDrawData drawData = this->m_sceneCollector.Collect(currentScene);
+
+        /* Create per-frame memory arena */
+        if (this->m_frameArenas.count(nImgIdx) == 0) {
+            MemoryArena* pArena = new MemoryArena(FRAME_ARENA_SIZE);
+            this->m_frameArenas[nImgIdx] = pArena;
+        }
+
+        MemoryArena* pFrameArena = this->m_frameArenas[nImgIdx];
+        pFrameArena->Reset();
+
+        CollectedDrawData drawData = this->m_sceneCollector.Collect(currentScene, pFrameArena);
 
         this->m_deferredRenderer.Render(context, this->m_swapchain, drawData, nImgIdx);
 

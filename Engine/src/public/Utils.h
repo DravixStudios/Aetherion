@@ -164,6 +164,9 @@ struct FrameIndirectData {
 };
 
 struct CollectedDrawData {
+    explicit CollectedDrawData(std::pmr::memory_resource* pResource = std::pmr::get_default_resource())
+        : instances(pResource), materials(pResource), batches(pResource), wvps(pResource) { }
+
     Vector<ObjectInstanceData> instances;
     Vector<MaterialInstanceData> materials;
     Vector<DrawBatch> batches;
