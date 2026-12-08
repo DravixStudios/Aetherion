@@ -40,7 +40,7 @@ VulkanDevice::Create(const DeviceCreateInfo& createInfo) {
 	float queuePriority = 1.f;
 
 	/* Discard repeated queue families as std::set doesn't allow repeated values */
-	std::set<u32> queueFamilies = { indices.graphicsFamily.value(), indices.presentFamily.value() };
+	std::set<u32> queueFamilies = { indices.graphicsFamily.value(), indices.presentFamily.value(), indices.transferFamily.value() };
 	Vector<VkDeviceQueueCreateInfo> queueCreateInfos;
 
 	/* If in same family, will only add one queue create info */
@@ -160,6 +160,7 @@ VulkanDevice::Create(const DeviceCreateInfo& createInfo) {
 
 	/* Store our graphics and present queues on it's respective class members */
 	vkGetDeviceQueue(this->m_device, indices.graphicsFamily.value(), 0, &this->m_graphicsQueue);
+	vkGetDeviceQueue(this->m_device, indices.transferFamily.value(), 0, &this->m_transferQueue);
 	vkGetDeviceQueue(this->m_device, indices.presentFamily.value(), 0, &this->m_presentQueue);
 
 	/* Create transfer command pool */
@@ -204,6 +205,7 @@ VulkanDevice::CreateCommandPool(const CommandPoolCreateInfo& createInfo, EQueueT
 	QueueFamilyIndices indices = this->FindQueueFamilies();
 	switch (queueType) {
 		case EQueueType::GRAPHICS: poolInfo.nQueueFamilyIndex = indices.graphicsFamily.value(); break;
+		case EQueueType::TRANSFER: poolInfo.nQueueFamilyIndex = indices.transferFamily.value(); break;
 		case EQueueType::PRESENT: poolInfo.nQueueFamilyIndex = indices.presentFamily.value(); break;
 		default: poolInfo.nQueueFamilyIndex = indices.graphicsFamily.value(); break;
 	}
@@ -845,8 +847,9 @@ VulkanDevice::Submit(const SubmitInfo& submitInfo, Ref<Fence> fence) {
 	const VkFence vkFence = fence ? fence.As<VulkanFence>()->GetVkFence() : VK_NULL_HANDLE;
 
 	std::lock_guard<std::mutex> queueLock(this->m_queueMutex);
+	const VkQueue queue = submitInfo.bIsTransfer ? this->m_transferQueue : this->m_graphicsQueue;
 	VK_CHECK(
-		vkQueueSubmit(this->m_graphicsQueue, 1, &vkSubmit, vkFence),
+		vkQueueSubmit(queue, 1, &vkSubmit, vkFence),
 		"Failed to submit to graphics queue"
 	);
 }
@@ -952,6 +955,10 @@ VulkanDevice::FindQueueFamilies() {
 	for (const VkQueueFamilyProperties& queueFamily : this->m_queueFamilyProperties) {
 		if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
 			indices.graphicsFamily = i;
+		}
+
+		if (queueFamily.queueFlags & VK_QUEUE_TRANSFER_BIT) {
+			indices.transferFamily = i;
 		}
 
 		VkBool32 bPresentSupport = false;

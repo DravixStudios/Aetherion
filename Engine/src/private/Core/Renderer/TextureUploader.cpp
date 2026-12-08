@@ -216,6 +216,7 @@ TextureUploader::UploadTextureBatchTask(Vector<TextureUploadItem> items) {
 
 	SubmitInfo submitInfo = {};
 	submitInfo.commandBuffers = { cmdBuff };
+	submitInfo.bIsTransfer = true;
 
 	this->m_device->Submit(submitInfo, fence);
 	this->m_device->WaitForFence(fence);

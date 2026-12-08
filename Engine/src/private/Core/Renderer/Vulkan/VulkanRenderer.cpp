@@ -233,6 +233,10 @@ VulkanRenderer::FindQueueFamilies(const VkPhysicalDevice& physicalDevice) {
 			indices.graphicsFamily = i;
 		}
 
+		if (queueFamily.queueFlags & VK_QUEUE_TRANSFER_BIT) {
+			indices.transferFamily = i;
+		}
+
 		VkBool32 bPresentSupport = false;
 		vkGetPhysicalDeviceSurfaceSupportKHR(physicalDevice, i, this->m_surface, &bPresentSupport);
 

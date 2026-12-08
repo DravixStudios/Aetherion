@@ -140,6 +140,7 @@ private:
 	VkDevice m_device;
 
 	VkQueue m_graphicsQueue;
+	VkQueue m_transferQueue;
 	VkQueue m_presentQueue;
 
 	Ref<CommandPool> m_transferPool;

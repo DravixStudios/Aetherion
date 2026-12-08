@@ -27,6 +27,7 @@ struct SubmitInfo {
 	Vector<EPipelineStage> waitStages;
 	Vector<Ref<CommandBuffer>> commandBuffers;
 	Vector<Ref<Semaphore>> signalSemaphores;
+	bool bIsTransfer = false;
 };
 
 struct DeviceCreateInfo {

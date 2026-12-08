@@ -12,10 +12,11 @@ class VulkanDevice;
 
 struct QueueFamilyIndices {
 	std::optional<u32> graphicsFamily;
+	std::optional<u32> transferFamily;
 	std::optional<u32> presentFamily;
 
 	bool IsComplete() {
-		return graphicsFamily.has_value() && presentFamily.has_value();
+		return graphicsFamily.has_value() && presentFamily.has_value() && transferFamily.has_value();
 	}
 };
 
