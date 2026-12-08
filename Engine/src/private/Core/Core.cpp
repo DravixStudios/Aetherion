@@ -174,6 +174,8 @@ Core::Update() {
             Ref<Fence>()
         );
 
+        ASSERT_DESC(nImgIdx < this->m_nImageCount, "Image index was greater than the image count");
+
         Ref<GraphicsContext> context = this->m_contexts[this->m_nImageIndex];
         Ref<CommandBuffer> commandBuffer = context->GetCommandBuffer();
         commandBuffer->Reset();
