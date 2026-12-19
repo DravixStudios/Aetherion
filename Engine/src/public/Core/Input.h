@@ -6,69 +6,76 @@
 
 #include "Core/Containers.h"
 
-enum EInputState {
-	PRESSED = 0,
-	RELEASED = 1
+enum EInputState
+{
+  PRESSED = 0,
+  RELEASED = 1
 };
 
-enum EMouseButton {
-	LEFT = 0,
-	RIGHT = 1
+enum EMouseButton
+{
+  LEFT = 0,
+  RIGHT = 1
 };
 
-enum EInputType {
-	KEYBOARD = 0,
-	MOUSE_BUTTON = 1
+enum EInputType
+{
+  KEYBOARD = 0,
+  MOUSE_BUTTON = 1
 };
 
-class Input {
+class Input
+{
 public:
-	Input();
+  Input();
 
-	void ShowCursor(bool bShow);
-	void SetWindow(GLFWwindow* pWindow);
-	
-	/* Key setters */
-	void SetKey(char key, EInputState state);
-	void SetKeyDown(char key);
-	void SetKeyUp(char key);
+  void ShowCursor(bool bShow);
+  void SetWindow(GLFWwindow *pWindow);
 
-	/* Button setters */
-	void SetButton(EMouseButton btn, EInputState state);
-	void SetButtonDown(EMouseButton btn);
-	void SetButtonUp(EMouseButton btn);
+  /* Key setters */
+  void SetKey(char key, EInputState state);
+  void SetKeyDown(char key);
+  void SetKeyUp(char key);
 
-	/* Key getters */
-	bool GetKey(char key, EInputState state);
-	bool GetKeyDown(char key);
-	bool GetKeyUp(char key);
+  /* Button setters */
+  void SetButton(EMouseButton btn, EInputState state);
+  void SetButtonDown(EMouseButton btn);
+  void SetButtonUp(EMouseButton btn);
 
-	/* Button Getters */
-	bool GetButton(EMouseButton btn, EInputState state);
-	bool GetButtonDown(EMouseButton btn);
-	bool GetButtonUp(EMouseButton btn);
-	float GetDeltaX();
-	float GetDeltaY();
+  /* Key getters */
+  bool GetKey(char key, EInputState state);
+  bool GetKeyDown(char key);
+  bool GetKeyUp(char key);
 
-	/* GLFW Callbacks */
-	void Callback(EInputType nEventType, int nKeyOrButton = 0, int nAction = 0, float posX = 0.f, float posY = 0.f);
-	static void KeyCallback(GLFWwindow* pWindow, int nKey, int nScancode, int nAction, int nMods);
-	static void MouseButtonCallback(GLFWwindow* pWindow, int nButton, int nAction, int nMods);
+  /* Button Getters */
+  bool GetButton(EMouseButton btn, EInputState state);
+  bool GetButtonDown(EMouseButton btn);
+  bool GetButtonUp(EMouseButton btn);
+  float GetDeltaX();
+  float GetDeltaY();
 
-	void Close();
+  /* GLFW Callbacks */
+  void Callback(EInputType nEventType, int nKeyOrButton = 0, int nAction = 0,
+                float posX = 0.f, float posY = 0.f);
+  static void KeyCallback(GLFWwindow *pWindow, int nKey, int nScancode,
+                          int nAction, int nMods);
+  static void MouseButtonCallback(GLFWwindow *pWindow, int nButton, int nAction,
+                                  int nMods);
 
-	static Input* GetInstance();
+  void Close();
+
+  static Input *GetInstance();
+
 private:
-	float deltaX;
-	float deltaY;
-	float centerX;
-	float centerY;
+  float deltaX;
+  float deltaY;
+  float centerX;
+  float centerY;
 
-	GLFWwindow* m_pWindow;
+  GLFWwindow *m_pWindow;
 
-	Map<char, EInputState> m_keys;
-	Map<EMouseButton, EInputState> m_buttons;
+  Map<char, EInputState> m_keys;
+  Map<EMouseButton, EInputState> m_buttons;
 
-
-	static Input* m_instance;
+  static Input *m_instance;
 };

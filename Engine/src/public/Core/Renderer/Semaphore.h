@@ -1,16 +1,17 @@
 #pragma once
 #include "Core/Containers.h"
 
-class Semaphore {
+class Semaphore
+{
 public:
-	static constexpr const char* CLASS_NAME = "Semaphore";
+  static constexpr const char *CLASS_NAME = "Semaphore";
 
-	using Ptr = Ref<Semaphore>;
+  using Ptr = Ref<Semaphore>;
 
-	virtual ~Semaphore() = default;
+  virtual ~Semaphore() = default;
 
-	/**
-	* Creates a semaphore
-	*/
-	virtual void Create() = 0;
+  /**
+   * Creates a semaphore
+   */
+  virtual void Create() = 0;
 };

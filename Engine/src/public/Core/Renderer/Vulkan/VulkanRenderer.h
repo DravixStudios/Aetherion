@@ -10,76 +10,78 @@
 
 class VulkanDevice;
 
-struct QueueFamilyIndices {
-	std::optional<uint32_t> graphicsFamily;
-	std::optional<uint32_t> presentFamily;
+struct QueueFamilyIndices
+{
+  std::optional<uint32_t> graphicsFamily;
+  std::optional<uint32_t> presentFamily;
 
-	bool IsComplete() {
-		return graphicsFamily.has_value() && presentFamily.has_value();
-	}
+  bool IsComplete()
+  {
+    return graphicsFamily.has_value() && presentFamily.has_value();
+  }
 };
 
-struct SwapChainSupportDetails {
-	VkSurfaceCapabilitiesKHR capabilities = { };
-	Vector<VkSurfaceFormatKHR> formats;
-	Vector<VkPresentModeKHR> presentModes;
+struct SwapChainSupportDetails
+{
+  VkSurfaceCapabilitiesKHR capabilities = {};
+  Vector<VkSurfaceFormatKHR> formats;
+  Vector<VkPresentModeKHR> presentModes;
 };
 
-class VulkanRenderer : public Renderer {
+class VulkanRenderer : public Renderer
+{
 public:
-	using Ptr = Ref<VulkanRenderer>;
+  using Ptr = Ref<VulkanRenderer>;
 
-	static constexpr const char* CLASS_NAME = "VulkanRenderer";
+  static constexpr const char *CLASS_NAME = "VulkanRenderer";
 
-	explicit VulkanRenderer();
-	~VulkanRenderer() override;
+  explicit VulkanRenderer();
+  ~VulkanRenderer() override;
 
-	void Create(GLFWwindow* pWindow) override;
+  void Create(GLFWwindow *pWindow) override;
 
-	Ref<Device> CreateDevice() override;
+  Ref<Device> CreateDevice() override;
 
-	static Ptr
-	CreateShared() {
-		return CreateRef<VulkanRenderer>();
-	}
+  static Ptr CreateShared()
+  {
+    return CreateRef<VulkanRenderer>();
+  }
 
 private:
-	GLFWwindow* m_pWindow;
+  GLFWwindow *m_pWindow;
 
-	bool m_bEnableValidationLayers;
-	VkInstance m_instance;
-	
-	VkSurfaceKHR m_surface;
+  bool m_bEnableValidationLayers;
+  VkInstance m_instance;
 
-	VkDebugUtilsMessengerEXT m_debugMessenger;
+  VkSurfaceKHR m_surface;
 
-	VkPhysicalDevice m_physicalDevice;
+  VkDebugUtilsMessengerEXT m_debugMessenger;
 
-	void PickPhysicalDevice();
-	bool IsDeviceSuitable(const VkPhysicalDevice& physicalDevice);
-	QueueFamilyIndices FindQueueFamilies(const VkPhysicalDevice& physicalDevice);
-	void CheckDescirptorIndexingSupport();
+  VkPhysicalDevice m_physicalDevice;
 
-	bool CheckDeviceExtensionSupport(const VkPhysicalDevice& physicalDevice);
-	SwapChainSupportDetails QuerySwapChainSupport(const VkPhysicalDevice& physicalDevice);
+  void PickPhysicalDevice();
+  bool IsDeviceSuitable(const VkPhysicalDevice &physicalDevice);
+  QueueFamilyIndices FindQueueFamilies(const VkPhysicalDevice &physicalDevice);
+  void CheckDescirptorIndexingSupport();
 
-	bool CheckValidationLayersSupport();
-	Vector<const char*> GetRequiredExtensions();
+  bool CheckDeviceExtensionSupport(const VkPhysicalDevice &physicalDevice);
+  SwapChainSupportDetails
+  QuerySwapChainSupport(const VkPhysicalDevice &physicalDevice);
 
-	void PopulateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& messengerInfo);
+  bool CheckValidationLayersSupport();
+  Vector<const char *> GetRequiredExtensions();
 
-	static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
-		VkDebugUtilsMessageSeverityFlagBitsEXT severity, 
-		VkDebugUtilsMessageTypeFlagsEXT type, 
-		const VkDebugUtilsMessengerCallbackDataEXT* pcData, 
-		void* pvUserData
-	);
+  void PopulateDebugMessengerCreateInfo(
+      VkDebugUtilsMessengerCreateInfoEXT &messengerInfo);
 
-	VkResult CreateDebugUtilsMessengerEXT(
-		VkInstance instance,
-		const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, 
-		VkAllocationCallbacks* pAllocator, 
-		VkDebugUtilsMessengerEXT* pDebugMessenger
-	);
+  static VKAPI_ATTR VkBool32 VKAPI_CALL DebugCallback(
+      VkDebugUtilsMessageSeverityFlagBitsEXT severity,
+      VkDebugUtilsMessageTypeFlagsEXT type,
+      const VkDebugUtilsMessengerCallbackDataEXT *pcData, void *pvUserData);
 
+  VkResult CreateDebugUtilsMessengerEXT(
+      VkInstance instance,
+      const VkDebugUtilsMessengerCreateInfoEXT *pCreateInfo,
+      VkAllocationCallbacks *pAllocator,
+      VkDebugUtilsMessengerEXT *pDebugMessenger);
 };

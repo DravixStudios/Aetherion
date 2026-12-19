@@ -1,23 +1,25 @@
 #pragma once
-#include <iostream>
 #include <chrono>
+#include <iostream>
 
-class Time {
+class Time
+{
 public:
-	Time();
+  Time();
 
-	void Start();
-	void PreUpdate();
-	void Update();
-	void PostUpdate();
+  void Start();
+  void PreUpdate();
+  void Update();
+  void PostUpdate();
 
-	float deltaTime;
+  float deltaTime;
 
-	static Time* GetInstance();
+  static Time *GetInstance();
+
 private:
-	std::chrono::time_point<std::chrono::high_resolution_clock> m_startTime;
-	std::chrono::time_point<std::chrono::high_resolution_clock> m_currentTime;
-	std::chrono::time_point<std::chrono::high_resolution_clock> m_lastTime;
+  std::chrono::time_point<std::chrono::high_resolution_clock> m_startTime;
+  std::chrono::time_point<std::chrono::high_resolution_clock> m_currentTime;
+  std::chrono::time_point<std::chrono::high_resolution_clock> m_lastTime;
 
-	static Time* m_instance;
+  static Time *m_instance;
 };

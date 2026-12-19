@@ -3,7 +3,8 @@
 
 class CommandBuffer;
 
-struct UploadContext {
-	using Ptr = Ref<UploadContext>;
-	Ref<CommandBuffer> commandBuffer;
+struct UploadContext
+{
+  using Ptr = Ref<UploadContext>;
+  Ref<CommandBuffer> commandBuffer;
 };

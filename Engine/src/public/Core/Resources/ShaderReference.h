@@ -1,10 +1,12 @@
 #pragma once
 #include "Core/Containers.h"
 
-struct ShaderReference {
-	Path shaderPath;
+struct ShaderReference
+{
+  Path shaderPath;
 
-	bool operator!() const {
-		return this->shaderPath.Length() <= 0;
-	}
+  bool operator!() const
+  {
+    return this->shaderPath.Length() <= 0;
+  }
 };

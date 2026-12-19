@@ -1,26 +1,28 @@
 #pragma once
-#include <iostream>
 #include "Core/Renderer/DescriptorSetLayout.h"
 #include "Core/Renderer/Shader.h"
+#include <iostream>
 
-struct PushConstantRange {
-	EShaderStage stage;
-	uint32_t nOffset;
-	uint32_t nSize;
+struct PushConstantRange
+{
+  EShaderStage stage;
+  uint32_t nOffset;
+  uint32_t nSize;
 };
 
-struct PipelineLayoutCreateInfo {
-	Vector<Ref<DescriptorSetLayout>> setLayouts;
-	Vector<PushConstantRange> pushConstantRanges;
+struct PipelineLayoutCreateInfo
+{
+  Vector<Ref<DescriptorSetLayout>> setLayouts;
+  Vector<PushConstantRange> pushConstantRanges;
 };
 
-class PipelineLayout {
+class PipelineLayout
+{
 public:
-	static constexpr const char* CLASS_NAME = "PipelineLayout";
-	using Ptr = Ref<PipelineLayout>;
+  static constexpr const char *CLASS_NAME = "PipelineLayout";
+  using Ptr = Ref<PipelineLayout>;
 
-	virtual ~PipelineLayout() = default;
+  virtual ~PipelineLayout() = default;
 
-	virtual void Create(const PipelineLayoutCreateInfo& createInfo) = 0;
-
+  virtual void Create(const PipelineLayoutCreateInfo &createInfo) = 0;
 };

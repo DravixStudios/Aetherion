@@ -1,13 +1,15 @@
 #pragma once
+#include "Core/Containers.h"
 #include <iostream>
-#include "Core/Containers.h" 
 
-class Component {
+class Component
+{
 public:
-	Component(String name);
+  Component(String name);
 
-	virtual void Start();
-	virtual void Update();
+  virtual void Start();
+  virtual void Update();
+
 protected:
-	String m_name;
+  String m_name;
 };

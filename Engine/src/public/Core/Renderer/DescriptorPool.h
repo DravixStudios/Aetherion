@@ -2,26 +2,29 @@
 #include "Core/Renderer/DescriptorSetLayout.h"
 #include <memory>
 
-struct DescriptorPoolSize {
-	EDescriptorType type;
-	uint32_t nDescriptorCount;
+struct DescriptorPoolSize
+{
+  EDescriptorType type;
+  uint32_t nDescriptorCount;
 };
 
-struct DescriptorPoolCreateInfo {
-	uint32_t nMaxSets;
-	Vector<DescriptorPoolSize> poolSizes;
-	bool bUpdateAfterBind = false;
+struct DescriptorPoolCreateInfo
+{
+  uint32_t nMaxSets;
+  Vector<DescriptorPoolSize> poolSizes;
+  bool bUpdateAfterBind = false;
 };
 
-class DescriptorPool {
+class DescriptorPool
+{
 public:
-	static constexpr const char* CLASS_NAME = "DescriptorPool";
+  static constexpr const char *CLASS_NAME = "DescriptorPool";
 
-	using Ptr = Ref<DescriptorPool>;
+  using Ptr = Ref<DescriptorPool>;
 
-	DescriptorPool() = default;
-	virtual ~DescriptorPool() = default;
+  DescriptorPool() = default;
+  virtual ~DescriptorPool() = default;
 
-	virtual void Create(const DescriptorPoolCreateInfo& createInfo) = 0;
-	virtual void Reset() = 0;
+  virtual void Create(const DescriptorPoolCreateInfo &createInfo) = 0;
+  virtual void Reset() = 0;
 };

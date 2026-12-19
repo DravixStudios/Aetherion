@@ -5,12 +5,13 @@
 
 class TransientResourcePool;
 
-class RenderGraphContext {
+class RenderGraphContext
+{
 public:
-	Ref<GPUTexture> GetTexture(TextureHandle handle);
-	Ref<ImageView> GetImageView(TextureHandle handle);
+  Ref<GPUTexture> GetTexture(TextureHandle handle);
+  Ref<ImageView> GetImageView(TextureHandle handle);
 
 private:
-	friend class RenderGraph;
-	TransientResourcePool* m_pool;
+  friend class RenderGraph;
+  TransientResourcePool *m_pool;
 };

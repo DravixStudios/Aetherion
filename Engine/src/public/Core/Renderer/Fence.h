@@ -1,31 +1,34 @@
 #pragma once
 #include "Core/Containers.h"
 
-enum class EFenceFlags {
-	SIGNALED
+enum class EFenceFlags
+{
+  SIGNALED
 };
 
-struct FenceCreateInfo {
-	EFenceFlags flags;
+struct FenceCreateInfo
+{
+  EFenceFlags flags;
 };
 
-class Fence {
+class Fence
+{
 public:
-	static constexpr const char* CLASS_NAME = "Fence";
+  static constexpr const char *CLASS_NAME = "Fence";
 
-	using Ptr = Ref<Fence>;
+  using Ptr = Ref<Fence>;
 
-	virtual ~Fence() = default;
+  virtual ~Fence() = default;
 
-	/**
-	* Creates a fence
-	* 
-	* @param createInfo Fence create info
-	*/
-	virtual void Create(const FenceCreateInfo& createInfo) = 0;
+  /**
+   * Creates a fence
+   *
+   * @param createInfo Fence create info
+   */
+  virtual void Create(const FenceCreateInfo &createInfo) = 0;
 
-	/**
-	* Resets the fence
-	*/
-	virtual void Reset() = 0;
+  /**
+   * Resets the fence
+   */
+  virtual void Reset() = 0;
 };

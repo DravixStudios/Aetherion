@@ -10,40 +10,49 @@
 class Device;
 class VulkanDevice;
 
-class VulkanTexture : public GPUTexture {
+class VulkanTexture : public GPUTexture
+{
 public:
-	using Ptr = Ref<VulkanTexture>;
+  using Ptr = Ref<VulkanTexture>;
 
-	explicit VulkanTexture(Ref<VulkanDevice> device);
-	~VulkanTexture() override;
+  explicit VulkanTexture(Ref<VulkanDevice> device);
+  ~VulkanTexture() override;
 
-	void Create(const TextureCreateInfo& createInfo, const String& debugName = "GPUTexture") override;
-	void Create(const VkImage& image);
+  void Create(const TextureCreateInfo &createInfo,
+              const String &debugName = "GPUTexture") override;
+  void Create(const VkImage &image);
 
-	VkImage GetVkImage() const { return this->m_image; }
+  VkImage GetVkImage() const
+  {
+    return this->m_image;
+  }
 
-	uint32_t GetSize() const { return this->m_nSize; };
+  uint32_t GetSize() const
+  {
+    return this->m_nSize;
+  };
 
-	void Reset() override;
+  void Reset() override;
 
-	static Ptr
-	CreateShared(Ref<VulkanDevice> device) {
-		return CreateRef<VulkanTexture>(device);
-	}
+  static Ptr CreateShared(Ref<VulkanDevice> device)
+  {
+    return CreateRef<VulkanTexture>(device);
+  }
+
 private:
-	Ref<VulkanDevice> m_device;
-	VkImage m_image;
-	VkDeviceMemory m_memory;
+  Ref<VulkanDevice> m_device;
+  VkImage m_image;
+  VkDeviceMemory m_memory;
 
-	bool m_bOwnsImage = true;
+  bool m_bOwnsImage = true;
 
-	uint32_t m_nSize = 0;
+  uint32_t m_nSize = 0;
 
-	VkImageType ConvertTextureDimensions(ETextureDimensions dimensions);
-	VkImageTiling ConvertTextureTiling(ETextureTiling tiling);
-	VkImageUsageFlags ConvertTextureUsage(ETextureUsage usage);
-	VkSampleCountFlagBits ConvertSampleCount(ESampleCount samples);
-	VkSharingMode ConvertSharingMode(ESharingMode sharingMode);
-	VkImageCreateFlags ConvertTextureFlags(ETextureFlags flags);
-	VkImageLayout ConvertTextureLayout(ETextureLayout layout);
+  VkImageType ConvertTextureDimensions(ETextureDimensions dimensions);
+  VkImageTiling ConvertTextureTiling(ETextureTiling tiling);
+  VkImageUsageFlags ConvertTextureUsage(ETextureUsage usage);
+  VkSampleCountFlagBits ConvertSampleCount(ESampleCount samples);
+  VkSharingMode ConvertSharingMode(ESharingMode sharingMode);
+  VkImageCreateFlags ConvertTextureFlags(ETextureFlags flags);
+  VkImageLayout ConvertTextureLayout(ETextureLayout layout);
 };

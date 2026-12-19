@@ -2,76 +2,90 @@
 #include "Core/Containers.h"
 #include "Utils.h"
 
-#include <thread>
+#include <atomic>
+#include <condition_variable>
 #include <functional>
 #include <future>
 #include <mutex>
 #include <queue>
-#include <condition_variable>
-#include <atomic>
+#include <thread>
 
-class ThreadPool {
+class ThreadPool
+{
 public:
-	using Ptr = Ref<ThreadPool>;
+  using Ptr = Ref<ThreadPool>;
 
-	explicit ThreadPool(uint32_t nNumThreads = std::thread::hardware_concurrency());
-	~ThreadPool();
+  explicit ThreadPool(
+      uint32_t nNumThreads = std::thread::hardware_concurrency());
+  ~ThreadPool();
 
-	/**
-	* Submit a task and get the future for the result 
-	*/
-	template<typename F, typename... Args>
-	auto Submit(F&&, Args&&... args) -> std::future<typename std::invoke_result_t<F, Args...>>;
+  /**
+   * Submit a task and get the future for the result
+   */
+  template <typename F, typename... Args>
+  auto Submit(F &&, Args &&...args)
+      -> std::future<typename std::invoke_result_t<F, Args...>>;
 
-	void WaitAll();
+  void WaitAll();
 
-	/**
-	* Get number of worker threads
-	* 
-	* @returns Thread count
-	*/
-	uint32_t GetThreadCount() const { return static_cast<uint32_t>(this->m_workers.size()); }
+  /**
+   * Get number of worker threads
+   *
+   * @returns Thread count
+   */
+  uint32_t GetThreadCount() const
+  {
+    return static_cast<uint32_t>(this->m_workers.size());
+  }
 
-	static Ptr
-	CreateShared(uint32_t nNumThreads = std::thread::hardware_concurrency()) {
-		return CreateRef<ThreadPool>(nNumThreads);
-	}
+  static Ptr
+  CreateShared(uint32_t nNumThreads = std::thread::hardware_concurrency())
+  {
+    return CreateRef<ThreadPool>(nNumThreads);
+  }
 
 private:
-	Vector<std::thread> m_workers;
-	Vector<std::future<void>> m_pendingTasks;
-	std::queue<std::function<void()>> m_tasks;
+  Vector<std::thread> m_workers;
+  Vector<std::future<void>> m_pendingTasks;
+  std::queue<std::function<void()>> m_tasks;
 
-	std::mutex m_queueMutex;
-	std::condition_variable m_condition;
-	std::atomic<bool> m_stop{ false };
-	std::atomic<uint32_t> m_activeTasks{ 0 };
-	std::condition_variable m_doneCondition;
+  std::mutex m_queueMutex;
+  std::condition_variable m_condition;
+  std::atomic<bool> m_stop{false};
+  std::atomic<uint32_t> m_activeTasks{0};
+  std::condition_variable m_doneCondition;
 };
 
-template<typename F, typename... Args>
-auto 
-ThreadPool::Submit(F&& f, Args&&... args) -> std::future<typename std::invoke_result_t<F, Args...>> {
-	using ReturnType = typename std::invoke_result_t<F, Args...>;
+template <typename F, typename... Args>
+auto ThreadPool::Submit(F &&f, Args &&...args)
+    -> std::future<typename std::invoke_result_t<F, Args...>>
+{
+  using ReturnType = typename std::invoke_result_t<F, Args...>;
 
-	auto task = std::make_shared<std::packaged_task<ReturnType()>>(
-		std::bind(std::forward<F>(f), std::forward<Args>(args)...)
-	);
+  auto task = std::make_shared<std::packaged_task<ReturnType()>>(
+      std::bind(std::forward<F>(f), std::forward<Args>(args)...));
 
-	std::future<ReturnType> result = task->get_future();
-	
-	{
-		std::unique_lock<std::mutex> lock(this->m_queueMutex);
-		if (this->m_stop) {
-			Logger::Error("ThreadPool::Submit: Cannot submit task to stopped ThreadPool");
-			throw std::runtime_error("ThreadPool::Submit: Cannot submit task to stopped ThreadPool");
-		}
+  std::future<ReturnType> result = task->get_future();
 
-		this->m_tasks.emplace([task]() { (*task)(); });
-		this->m_activeTasks++;
-	}
+  {
+    std::unique_lock<std::mutex> lock(this->m_queueMutex);
+    if (this->m_stop)
+    {
+      Logger::Error(
+          "ThreadPool::Submit: Cannot submit task to stopped ThreadPool");
+      throw std::runtime_error(
+          "ThreadPool::Submit: Cannot submit task to stopped ThreadPool");
+    }
 
-	this->m_condition.notify_one();
+    this->m_tasks.emplace(
+        [task]()
+        {
+          (*task)();
+        });
+    this->m_activeTasks++;
+  }
 
-	return result;
+  this->m_condition.notify_one();
+
+  return result;
 }

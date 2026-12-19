@@ -5,27 +5,29 @@
 
 #include "Core/Scene/Scene.h"
 
-class SceneManager {
+class SceneManager
+{
 public:
-	SceneManager();
+  SceneManager();
 
-	void AddScene(Scene* scene);
-	Scene* GetScene(String name);
+  void AddScene(Scene *scene);
+  Scene *GetScene(String name);
 
-	bool SceneExists(String name);
+  bool SceneExists(String name);
 
-	Scene* GetCurrentScene();
-	void SetCurrentScene(const String& name);
+  Scene *GetCurrentScene();
+  void SetCurrentScene(const String &name);
 
-	void Start();
-	void Update();
+  void Start();
+  void Update();
 
-	void SetDimensions(uint32_t nWidth, uint32_t nHeight);
+  void SetDimensions(uint32_t nWidth, uint32_t nHeight);
 
-	static SceneManager* GetInstance();
+  static SceneManager *GetInstance();
+
 private:
-	Scene* m_currentScene;
-	Map<String, Scene*> m_scenes;
+  Scene *m_currentScene;
+  Map<String, Scene *> m_scenes;
 
-	static SceneManager* m_instance;
+  static SceneManager *m_instance;
 };
