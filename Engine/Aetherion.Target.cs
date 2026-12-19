@@ -470,7 +470,28 @@ public class AetherionTarget : TargetRules
         string srcDir = Path.Combine(engineDir, "src");
         if (Directory.Exists(srcDir))
         {
-            SourceFiles.AddRange(Directory.GetFiles(srcDir, "*.cpp", SearchOption.AllDirectories));
+            string[] windowsOnlyRendererPaths =
+            {
+                Path.Combine("private", "Core", "Renderer", "D3D12"),
+                Path.Combine("private", "Core", "Renderer", "DXGI")
+            };
+
+            foreach (string sourceFile in Directory.GetFiles(srcDir, "*.cpp", SearchOption.AllDirectories))
+            {
+                string relativePath = Path.GetRelativePath(srcDir, sourceFile);
+                bool isWindowsOnlyRendererSource = false;
+                foreach (string path in windowsOnlyRendererPaths)
+                {
+                    if (relativePath.StartsWith(path + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    {
+                        isWindowsOnlyRendererSource = true;
+                        break;
+                    }
+                }
+
+                if (isWindows || !isWindowsOnlyRendererSource)
+                    SourceFiles.Add(sourceFile);
+            }
         }
 
     }
