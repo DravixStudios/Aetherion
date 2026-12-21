@@ -35,7 +35,7 @@ public:
    */
   uint32_t GetThreadCount() const
   {
-    return static_cast<uint32_t>(this->m_workers.size());
+    return static_cast<uint32_t>(m_workers.size());
   }
 
   static Ptr
@@ -68,8 +68,8 @@ auto ThreadPool::Submit(F &&f, Args &&...args)
   std::future<ReturnType> result = task->get_future();
 
   {
-    std::unique_lock<std::mutex> lock(this->m_queueMutex);
-    if (this->m_stop)
+    std::unique_lock<std::mutex> lock(m_queueMutex);
+    if (m_stop)
     {
       Logger::Error(
           "ThreadPool::Submit: Cannot submit task to stopped ThreadPool");
@@ -77,15 +77,15 @@ auto ThreadPool::Submit(F &&f, Args &&...args)
           "ThreadPool::Submit: Cannot submit task to stopped ThreadPool");
     }
 
-    this->m_tasks.emplace(
+    m_tasks.emplace(
         [task]()
         {
           (*task)();
         });
-    this->m_activeTasks++;
+    m_activeTasks++;
   }
 
-  this->m_condition.notify_one();
+  m_condition.notify_one();
 
   return result;
 }

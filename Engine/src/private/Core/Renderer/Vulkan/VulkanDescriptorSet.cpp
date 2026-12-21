@@ -8,11 +8,11 @@ VulkanDescriptorSet::VulkanDescriptorSet(VkDevice device)
 
 VulkanDescriptorSet::~VulkanDescriptorSet()
 {
-  if (this->m_descriptorSet != VK_NULL_HANDLE && this->m_poolRef)
+  if (m_descriptorSet != VK_NULL_HANDLE && m_poolRef)
   {
     VkDescriptorPool vkPool =
-        this->m_poolRef.As<VulkanDescriptorPool>()->GetVkPool();
-    vkFreeDescriptorSets(this->m_device, vkPool, 1, &this->m_descriptorSet);
+        m_poolRef.As<VulkanDescriptorPool>()->GetVkPool();
+    vkFreeDescriptorSets(m_device, vkPool, 1, &m_descriptorSet);
   }
 }
 
@@ -24,7 +24,7 @@ void VulkanDescriptorSet::Allocate(Ref<DescriptorPool> pool,
   Ref<VulkanDescriptorSetLayout> vkLayout =
       layout.As<VulkanDescriptorSetLayout>();
 
-  this->m_poolRef = pool;
+  m_poolRef = pool;
   const VkDescriptorPool vkPool = vkDescriptorPool->GetVkPool();
   const VkDescriptorSetLayout vkLayoutHandle = vkLayout->GetVkLayout();
 
@@ -35,11 +35,11 @@ void VulkanDescriptorSet::Allocate(Ref<DescriptorPool> pool,
   allocInfo.descriptorSetCount = 1;
   allocInfo.pSetLayouts = &vkLayoutHandle;
 
-  VK_CHECK(vkAllocateDescriptorSets(this->m_device, &allocInfo,
-                                    &this->m_descriptorSet),
+  VK_CHECK(vkAllocateDescriptorSets(m_device, &allocInfo,
+                                    &m_descriptorSet),
            "Failed allocating descriptor sets");
 
-  this->m_layout = layout;
+  m_layout = layout;
 }
 
 /**
@@ -51,7 +51,7 @@ void VulkanDescriptorSet::Allocate(Ref<DescriptorPool> pool,
  */
 void VulkanDescriptorSet::CreateFromExisting(VkDescriptorSet set)
 {
-  this->m_descriptorSet = set;
+  m_descriptorSet = set;
 }
 
 /* Adds a buffer for writing */
@@ -68,19 +68,19 @@ void VulkanDescriptorSet::WriteBuffer(uint32_t nBinding, uint32_t nArrayElement,
   /* Create a vector for this write operation */
   Vector<VkDescriptorBufferInfo> bufferVec;
   bufferVec.push_back(buffInfo);
-  this->m_bufferInfos.push_back(bufferVec);
+  m_bufferInfos.push_back(bufferVec);
 
   VkWriteDescriptorSet write = {};
   write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
   write.dstBinding = nBinding;
   write.dstArrayElement = nArrayElement;
-  write.dstSet = this->m_descriptorSet;
+  write.dstSet = m_descriptorSet;
   write.descriptorCount = 1;
-  write.pBufferInfo = this->m_bufferInfos.back().data();
+  write.pBufferInfo = m_bufferInfos.back().data();
 
   /* (EBufferType -> VkDescriptorType) */
   const DescriptorSetLayoutCreateInfo &layoutInfo =
-      this->m_layout->GetCreateInfo();
+      m_layout->GetCreateInfo();
   VkDescriptorType expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
   for (const DescriptorSetLayoutBinding &binding : layoutInfo.bindings)
@@ -108,7 +108,7 @@ void VulkanDescriptorSet::WriteBuffer(uint32_t nBinding, uint32_t nArrayElement,
 
   write.descriptorType = expectedType;
 
-  this->m_pendingWrites.push_back(write);
+  m_pendingWrites.push_back(write);
 }
 
 /* Adds a texture for writing */
@@ -127,18 +127,18 @@ void VulkanDescriptorSet::WriteTexture(uint32_t nBinding,
   /* Create a vector for this write operation */
   Vector<VkDescriptorImageInfo> imageVec;
   imageVec.push_back(imgInfo);
-  this->m_imageInfos.push_back(imageVec);
+  m_imageInfos.push_back(imageVec);
 
   VkWriteDescriptorSet write = {};
   write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
   write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-  write.dstSet = this->m_descriptorSet;
+  write.dstSet = m_descriptorSet;
   write.dstBinding = nBinding;
   write.dstArrayElement = nArrayElement;
   write.descriptorCount = 1;
-  write.pImageInfo = this->m_imageInfos.back().data();
+  write.pImageInfo = m_imageInfos.back().data();
 
-  this->m_pendingWrites.push_back(write);
+  m_pendingWrites.push_back(write);
 }
 
 /*
@@ -169,18 +169,18 @@ void VulkanDescriptorSet::WriteBuffers(
 
     bufferVec.push_back(buffInfo);
   }
-  this->m_bufferInfos.push_back(bufferVec);
+  m_bufferInfos.push_back(bufferVec);
 
   VkWriteDescriptorSet write = {};
   write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-  write.dstSet = this->m_descriptorSet;
+  write.dstSet = m_descriptorSet;
   write.dstBinding = nBinding;
   write.dstArrayElement = nFirstArrayElement;
   write.descriptorCount = bufferInfos.size();
-  write.pBufferInfo = this->m_bufferInfos.back().data();
+  write.pBufferInfo = m_bufferInfos.back().data();
 
   /* (EBufferType -> VkDescriptorType) */
-  const auto &layoutInfo = this->m_layout->GetCreateInfo();
+  const auto &layoutInfo = m_layout->GetCreateInfo();
   VkDescriptorType expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
   for (const auto &binding : layoutInfo.bindings)
@@ -210,7 +210,7 @@ void VulkanDescriptorSet::WriteBuffers(
 
   write.descriptorType = expectedType;
 
-  this->m_pendingWrites.push_back(write);
+  m_pendingWrites.push_back(write);
 }
 
 /*
@@ -250,18 +250,18 @@ void VulkanDescriptorSet::WriteTextures(
 
     imageVec.push_back(imgInfo);
   }
-  this->m_imageInfos.push_back(imageVec);
+  m_imageInfos.push_back(imageVec);
 
   VkWriteDescriptorSet write = {};
   write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-  write.dstSet = this->m_descriptorSet;
+  write.dstSet = m_descriptorSet;
   write.dstBinding = nBinding;
   write.dstArrayElement = nFirstArrayElement;
   write.descriptorType = VulkanHelpers::ConvertDescriptorType(descriptorType);
   write.descriptorCount = imageInfos.size();
-  write.pImageInfo = this->m_imageInfos.back().data();
+  write.pImageInfo = m_imageInfos.back().data();
 
-  this->m_pendingWrites.push_back(write);
+  m_pendingWrites.push_back(write);
 }
 
 /*
@@ -273,13 +273,13 @@ void VulkanDescriptorSet::WriteTextures(
 */
 void VulkanDescriptorSet::UpdateWrites()
 {
-  if (!this->m_pendingWrites.empty())
+  if (!m_pendingWrites.empty())
   {
-    vkUpdateDescriptorSets(this->m_device, this->m_pendingWrites.size(),
-                           this->m_pendingWrites.data(), 0, nullptr);
+    vkUpdateDescriptorSets(m_device, m_pendingWrites.size(),
+                           m_pendingWrites.data(), 0, nullptr);
 
-    this->m_pendingWrites.clear();
-    this->m_bufferInfos.clear();
-    this->m_imageInfos.clear();
+    m_pendingWrites.clear();
+    m_bufferInfos.clear();
+    m_imageInfos.clear();
   }
 }

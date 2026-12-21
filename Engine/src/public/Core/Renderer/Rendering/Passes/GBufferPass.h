@@ -43,28 +43,28 @@ public:
 
   Ref<DescriptorSet> GetReadDescriptorSet() const
   {
-    return this->m_gbuffer.GetReadDescriptorSet();
+    return m_gbuffer.GetReadDescriptorSet();
   }
   Ref<ImageView> GetDepthView() const
   {
-    return this->m_gbuffer.GetDepthView();
+    return m_gbuffer.GetDepthView();
   }
   Output GetOutput() const
   {
-    return this->m_output;
+    return m_output;
   }
 
   bool IsMultiSampled() const
   {
-    return this->m_gbuffer.IsMultiSampled();
+    return m_gbuffer.IsMultiSampled();
   }
   ESampleCount GetSampleCount() const
   {
-    return this->m_sampleCount;
+    return m_sampleCount;
   }
   void SetSampleCount(ESampleCount sampleCount)
   {
-    this->m_sampleCount = sampleCount;
+    m_sampleCount = sampleCount;
   }
 
 private:

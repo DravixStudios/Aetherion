@@ -5,7 +5,7 @@
  */
 void SkyboxPass::Init(Ref<Device> device)
 {
-  this->m_device = device;
+  m_device = device;
 }
 
 /**
@@ -16,8 +16,8 @@ void SkyboxPass::Init(Ref<Device> device)
  */
 void SkyboxPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
 
   /* Create a ring buffer for our camera data */
   const uint32_t nCamDataSize = sizeof(SkyboxCamera);
@@ -25,11 +25,11 @@ void SkyboxPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
 
   RingBufferCreateInfo buffInfo = {};
   buffInfo.nAlignment = nAligned;
-  buffInfo.nBufferSize = this->m_nFramesInFlight * nAligned;
-  buffInfo.nFramesInFlight = this->m_nFramesInFlight;
+  buffInfo.nBufferSize = m_nFramesInFlight * nAligned;
+  buffInfo.nFramesInFlight = m_nFramesInFlight;
   buffInfo.usage = EBufferUsage::UNIFORM_BUFFER;
 
-  this->m_camBuff = this->m_device->CreateRingBuffer(buffInfo);
+  m_camBuff = m_device->CreateRingBuffer(buffInfo);
 }
 
 /**
@@ -37,11 +37,11 @@ void SkyboxPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
  */
 void SkyboxPass::SetupNode(RenderGraphBuilder &builder)
 {
-  builder.ReadTexture(this->m_input.depth);
-  builder.UseColorOutput(this->m_input.hdrOutput,
+  builder.ReadTexture(m_input.depth);
+  builder.UseColorOutput(m_input.hdrOutput,
                          EImageLayout::SHADER_READ_ONLY,
                          EAttachmentLoadOp::LOAD);
-  builder.SetDimensions(this->m_nWidth, this->m_nHeight);
+  builder.SetDimensions(m_nWidth, m_nHeight);
 }
 
 /**
@@ -50,45 +50,45 @@ void SkyboxPass::SetupNode(RenderGraphBuilder &builder)
 void SkyboxPass::Execute(Ref<GraphicsContext> context,
                          RenderGraphContext &graphCtx, uint32_t nFrameIndex)
 {
-  context->BindPipeline(this->m_pipeline);
+  context->BindPipeline(m_pipeline);
 
-  this->m_camBuff->Reset(nFrameIndex);
+  m_camBuff->Reset(nFrameIndex);
 
   SkyboxCamera camData = {};
   camData.inverseView =
-      GPUMath::Transpose(GPUMath::AffineInverse(this->m_view));
-  camData.inverseProj = GPUMath::Transpose(GPUMath::Inverse(this->m_proj));
-  camData.camPos = this->m_cameraPosition;
+      GPUMath::Transpose(GPUMath::AffineInverse(m_view));
+  camData.inverseProj = GPUMath::Transpose(GPUMath::Inverse(m_proj));
+  camData.camPos = m_cameraPosition;
 
   uint32_t nCamDataSize = 0;
   void *pCamData =
-      this->m_camBuff->Allocate(sizeof(SkyboxCamera), nCamDataSize);
+      m_camBuff->Allocate(sizeof(SkyboxCamera), nCamDataSize);
   memcpy(pCamData, &camData, sizeof(SkyboxCamera));
 
   SkyboxPushConstant pushConstant = {};
-  pushConstant.nSampleCount = static_cast<uint32_t>(this->m_sampleCount);
+  pushConstant.nSampleCount = static_cast<uint32_t>(m_sampleCount);
 
-  context->PushConstants(this->m_pipelineLayout, EShaderStage::FRAGMENT, 0,
+  context->PushConstants(m_pipelineLayout, EShaderStage::FRAGMENT, 0,
                          sizeof(pushConstant), &pushConstant);
 
   const Viewport vp{0.f,
                     0.f,
-                    static_cast<float>(this->m_nWidth),
-                    static_cast<float>(this->m_nHeight),
+                    static_cast<float>(m_nWidth),
+                    static_cast<float>(m_nHeight),
                     0.f,
                     1.f};
 
   context->SetViewport(vp);
-  context->SetScissor({{0, 0}, {this->m_nWidth, this->m_nHeight}});
+  context->SetScissor({{0, 0}, {m_nWidth, m_nHeight}});
 
-  context->BindDescriptorSets(0, {this->m_skyboxSet});
+  context->BindDescriptorSets(0, {m_skyboxSet});
   context->BindDescriptorSets(
-      1, {this->m_camSet}, {this->m_camBuff->GetPerFrameSize() * nFrameIndex});
+      1, {m_camSet}, {m_camBuff->GetPerFrameSize() * nFrameIndex});
 
-  context->BindVertexBuffers({this->m_vertexBuffer});
-  context->BindIndexBuffer(this->m_indexBuffer);
+  context->BindVertexBuffers({m_vertexBuffer});
+  context->BindIndexBuffer(m_indexBuffer);
 
-  context->DrawIndexed(this->m_nIndexCount, 1, 0, 0, 0);
+  context->DrawIndexed(m_nIndexCount, 1, 0, 0, 0);
 }
 
 /**
@@ -99,16 +99,16 @@ void SkyboxPass::SetSkyboxData(Ref<DescriptorSet> skyboxSet,
                                Ref<GPUBuffer> vertexBuffer,
                                Ref<GPUBuffer> indexBuffer, uint32_t nIndexCount)
 {
-  this->m_skyboxSet = skyboxSet;
-  this->m_skyboxSetLayout = skyboxSetLayout;
-  this->m_vertexBuffer = vertexBuffer;
-  this->m_indexBuffer = indexBuffer;
-  this->m_nIndexCount = nIndexCount;
+  m_skyboxSet = skyboxSet;
+  m_skyboxSetLayout = skyboxSetLayout;
+  m_vertexBuffer = vertexBuffer;
+  m_indexBuffer = indexBuffer;
+  m_nIndexCount = nIndexCount;
 
-  if (this->m_device && !this->m_pipeline)
+  if (m_device && !m_pipeline)
   {
-    this->CreateDescriptors();
-    this->CreatePipeline();
+    CreateDescriptors();
+    CreatePipeline();
   }
 }
 
@@ -127,7 +127,7 @@ void SkyboxPass::CreateDescriptors()
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = Vector{binding};
 
-  this->m_camSetLayout = this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_camSetLayout = m_device->CreateDescriptorSetLayout(layoutInfo);
 
   /* Descriptor pool */
   DescriptorPoolSize poolSize = {};
@@ -138,19 +138,19 @@ void SkyboxPass::CreateDescriptors()
   poolInfo.poolSizes = Vector{poolSize};
   poolInfo.nMaxSets = 1;
 
-  this->m_camPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_camPool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Allocate and write descriptor set */
-  this->m_camSet = this->m_device->CreateDescriptorSet(this->m_camPool,
-                                                       this->m_camSetLayout);
+  m_camSet = m_device->CreateDescriptorSet(m_camPool,
+                                                       m_camSetLayout);
 
   DescriptorBufferInfo buffInfo = {};
-  buffInfo.buffer = this->m_camBuff->GetBuffer();
+  buffInfo.buffer = m_camBuff->GetBuffer();
   buffInfo.nOffset = 0;
   buffInfo.nRange = 0;
 
-  this->m_camSet->WriteBuffer(0, 0, buffInfo);
-  this->m_camSet->UpdateWrites();
+  m_camSet->WriteBuffer(0, 0, buffInfo);
+  m_camSet->UpdateWrites();
 }
 
 /**
@@ -163,10 +163,10 @@ void SkyboxPass::CreatePipeline()
   pushRange.stage = EShaderStage::FRAGMENT;
 
   PipelineLayoutCreateInfo plInfo = {};
-  plInfo.setLayouts = {this->m_skyboxSetLayout, this->m_camSetLayout};
+  plInfo.setLayouts = {m_skyboxSetLayout, m_camSetLayout};
   plInfo.pushConstantRanges = {pushRange};
 
-  this->m_pipelineLayout = this->m_device->CreatePipelineLayout(plInfo);
+  m_pipelineLayout = m_device->CreatePipelineLayout(plInfo);
 
   /* Compile shaders */
   Ref<Shader> vertexShader = Shader::CreateShared();
@@ -231,13 +231,13 @@ void SkyboxPass::CreatePipeline()
 
   rpInfo.subpasses = {subpass};
 
-  this->m_compatRenderPass = this->m_device->CreateRenderPass(rpInfo);
+  m_compatRenderPass = m_device->CreateRenderPass(rpInfo);
 
   pipelineInfo.colorFormats = {GPUFormat::RGBA16_FLOAT};
 
-  pipelineInfo.renderPass = this->m_compatRenderPass;
+  pipelineInfo.renderPass = m_compatRenderPass;
   pipelineInfo.nSubpass = 0;
-  pipelineInfo.pipelineLayout = this->m_pipelineLayout;
+  pipelineInfo.pipelineLayout = m_pipelineLayout;
 
-  this->m_pipeline = this->m_device->CreateGraphicsPipeline(pipelineInfo);
+  m_pipeline = m_device->CreateGraphicsPipeline(pipelineInfo);
 }

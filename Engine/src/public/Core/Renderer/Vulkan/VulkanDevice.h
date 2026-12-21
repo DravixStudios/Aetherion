@@ -117,24 +117,24 @@ public:
 
   VkDevice GetVkDevice() const
   {
-    return this->m_device;
+    return m_device;
   }
   VkPhysicalDevice GetVkPhysicalDevice() const
   {
-    return this->m_physicalDevice;
+    return m_physicalDevice;
   }
   VkInstance GetVkInstance() const
   {
-    return this->m_instance;
+    return m_instance;
   }
 
   VkQueue GetPresentQueue() const
   {
-    return this->m_presentQueue;
+    return m_presentQueue;
   }
   VkQueue GetGraphicsQueue() const
   {
-    return this->m_graphicsQueue;
+    return m_graphicsQueue;
   }
   uint32_t GetGraphicsQueueFamily();
   uint32_t GetPresentQueueFamily();
@@ -146,7 +146,7 @@ public:
    */
   VkPhysicalDeviceProperties GetPhysicalDeviceProperties() const
   {
-    return this->m_devProperties;
+    return m_devProperties;
   }
 
   uint32_t FindMemoryType(uint32_t typeFilter,

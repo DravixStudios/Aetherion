@@ -12,12 +12,12 @@ TextureHandle RenderGraphBuilder::CreateColorOutput(const TextureDesc &desc,
                                                     EImageLayout finalLayout,
                                                     EAttachmentLoadOp loadOp)
 {
-  const TextureHandle handle = this->m_pool->AcquireTexture(desc);
-  this->m_node->colorOutputs.push_back(handle);
-  this->m_node->colorFinalLayouts.push_back(finalLayout);
-  this->m_node->colorLoadOps.push_back(loadOp);
-  this->m_node->nWidth = desc.nWidth;
-  this->m_node->nHeight = desc.nHeight;
+  const TextureHandle handle = m_pool->AcquireTexture(desc);
+  m_node->colorOutputs.push_back(handle);
+  m_node->colorFinalLayouts.push_back(finalLayout);
+  m_node->colorLoadOps.push_back(loadOp);
+  m_node->nWidth = desc.nWidth;
+  m_node->nHeight = desc.nHeight;
 
   return handle;
 }
@@ -33,13 +33,13 @@ TextureHandle RenderGraphBuilder::CreateDepthOutput(const TextureDesc &desc,
                                                     EImageLayout finalLayout,
                                                     EAttachmentLoadOp loadOp)
 {
-  const TextureHandle handle = this->m_pool->AcquireTexture(desc);
-  this->m_node->depthOutput = handle;
-  this->m_node->depthFinalLayout = finalLayout;
-  this->m_node->depthLoadOp = loadOp;
-  this->m_node->bHasDepth = true;
-  this->m_node->nWidth = desc.nWidth;
-  this->m_node->nHeight = desc.nHeight;
+  const TextureHandle handle = m_pool->AcquireTexture(desc);
+  m_node->depthOutput = handle;
+  m_node->depthFinalLayout = finalLayout;
+  m_node->depthLoadOp = loadOp;
+  m_node->bHasDepth = true;
+  m_node->nWidth = desc.nWidth;
+  m_node->nHeight = desc.nHeight;
 
   return handle;
 }
@@ -53,7 +53,7 @@ TextureHandle RenderGraphBuilder::CreateDepthOutput(const TextureDesc &desc,
  */
 TextureHandle RenderGraphBuilder::ReadTexture(TextureHandle handle)
 {
-  this->m_node->textureInputs.push_back(handle);
+  m_node->textureInputs.push_back(handle);
   return handle;
 }
 
@@ -66,9 +66,9 @@ void RenderGraphBuilder::UseColorOutput(TextureHandle handle,
                                         EImageLayout finalLayout,
                                         EAttachmentLoadOp loadOp)
 {
-  this->m_node->colorOutputs.push_back(handle);
-  this->m_node->colorFinalLayouts.push_back(finalLayout);
-  this->m_node->colorLoadOps.push_back(loadOp);
+  m_node->colorOutputs.push_back(handle);
+  m_node->colorFinalLayouts.push_back(finalLayout);
+  m_node->colorLoadOps.push_back(loadOp);
 }
 
 /**
@@ -80,10 +80,10 @@ void RenderGraphBuilder::UseDepthOutput(TextureHandle handle,
                                         EImageLayout finalLayout,
                                         EAttachmentLoadOp loadOp)
 {
-  this->m_node->depthOutput = handle;
-  this->m_node->depthFinalLayout = finalLayout;
-  this->m_node->bHasDepth = true;
-  this->m_node->depthLoadOp = loadOp;
+  m_node->depthOutput = handle;
+  m_node->depthFinalLayout = finalLayout;
+  m_node->bHasDepth = true;
+  m_node->depthLoadOp = loadOp;
 }
 
 /**
@@ -94,8 +94,8 @@ void RenderGraphBuilder::UseDepthOutput(TextureHandle handle,
  */
 void RenderGraphBuilder::SetDimensions(uint32_t nWidth, uint32_t nHeight)
 {
-  this->m_node->nWidth = nWidth;
-  this->m_node->nHeight = nHeight;
+  m_node->nWidth = nWidth;
+  m_node->nHeight = nHeight;
 }
 
 /**
@@ -104,5 +104,5 @@ void RenderGraphBuilder::SetDimensions(uint32_t nWidth, uint32_t nHeight)
  */
 void RenderGraphBuilder::SetComputeOnly()
 {
-  this->m_node->bIsComputeOnly = true;
+  m_node->bIsComputeOnly = true;
 }

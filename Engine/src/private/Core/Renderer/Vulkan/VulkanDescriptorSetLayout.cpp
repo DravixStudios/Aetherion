@@ -9,9 +9,9 @@ VulkanDescriptorSetLayout::VulkanDescriptorSetLayout(VkDevice device)
 
 VulkanDescriptorSetLayout::~VulkanDescriptorSetLayout()
 {
-  if (this->m_layout != VK_NULL_HANDLE)
+  if (m_layout != VK_NULL_HANDLE)
   {
-    vkDestroyDescriptorSetLayout(this->m_device, this->m_layout, nullptr);
+    vkDestroyDescriptorSetLayout(m_device, m_layout, nullptr);
   }
 }
 
@@ -96,7 +96,7 @@ void VulkanDescriptorSetLayout::Create(
     layoutInfo.pNext = &bindingFlagsInfo;
   }
 
-  VK_CHECK(vkCreateDescriptorSetLayout(this->m_device, &layoutInfo, nullptr,
-                                       &this->m_layout),
+  VK_CHECK(vkCreateDescriptorSetLayout(m_device, &layoutInfo, nullptr,
+                                       &m_layout),
            "(Vulkan) Failed creating descriptor set layout.");
 }

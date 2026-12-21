@@ -2,7 +2,7 @@
 
 Component::Component(String name)
 {
-  this->m_name = name;
+  m_name = name;
 }
 
 void Component::Start()

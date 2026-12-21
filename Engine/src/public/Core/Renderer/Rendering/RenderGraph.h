@@ -32,28 +32,28 @@ public:
 
     RenderGraphBuilder builder;
     builder.m_node = &node;
-    builder.m_pool = &this->m_pool;
+    builder.m_pool = &m_pool;
     setup(builder);
 
     node.execute = std::forward<Execute>(execute);
 
     /* Reusing render pass and framebuffer from cache if exists */
     String nodeName(name);
-    if (this->m_cachedRenderPasses.count(nodeName))
+    if (m_cachedRenderPasses.count(nodeName))
     {
-      node.renderPass = this->m_cachedRenderPasses[nodeName];
+      node.renderPass = m_cachedRenderPasses[nodeName];
 
-      if (this->m_cachedFramebuffers.count(nodeName))
+      if (m_cachedFramebuffers.count(nodeName))
       {
-        if (this->m_cachedFramebuffers[nodeName].size() > this->m_nFrameIndex)
+        if (m_cachedFramebuffers[nodeName].size() > m_nFrameIndex)
         {
           node.framebuffer =
-              this->m_cachedFramebuffers[nodeName][this->m_nFrameIndex];
+              m_cachedFramebuffers[nodeName][m_nFrameIndex];
         }
       }
     }
 
-    this->m_nodes.push_back(std::move(node));
+    m_nodes.push_back(std::move(node));
   }
 
   void Compile();
@@ -63,7 +63,7 @@ public:
 
   TransientResourcePool &GetPool()
   {
-    return this->m_pool;
+    return m_pool;
   }
 
 private:

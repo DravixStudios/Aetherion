@@ -8,13 +8,13 @@
  */
 void BentNormalPass::Init(Ref<Device> device)
 {
-  this->m_device = device;
+  m_device = device;
 }
 
 void BentNormalPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
 
   /* Create a linear sampler */
   SamplerCreateInfo samplerInfo = {};
@@ -31,18 +31,18 @@ void BentNormalPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
   samplerInfo.maxLod = 0.f;
   samplerInfo.mipmapMode = EMipmapMode::MIPMAP_MODE_LINEAR;
 
-  this->m_sampler = this->m_device->CreateSampler(samplerInfo);
+  m_sampler = m_device->CreateSampler(samplerInfo);
 
   /* Create camera ring buffer */
   const uint32_t nCameraAlignment = NextPowerOf2(sizeof(CameraData));
 
   RingBufferCreateInfo cameraInfo = {};
   cameraInfo.nAlignment = nCameraAlignment;
-  cameraInfo.nBufferSize = nCameraAlignment * this->m_nFramesInFlight;
-  cameraInfo.nFramesInFlight = this->m_nFramesInFlight;
+  cameraInfo.nBufferSize = nCameraAlignment * m_nFramesInFlight;
+  cameraInfo.nFramesInFlight = m_nFramesInFlight;
   cameraInfo.usage = EBufferUsage::UNIFORM_BUFFER;
 
-  this->m_cameraBuff = this->m_device->CreateRingBuffer(cameraInfo);
+  m_cameraBuff = m_device->CreateRingBuffer(cameraInfo);
 }
 
 /**
@@ -52,8 +52,8 @@ void BentNormalPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
  */
 void BentNormalPass::SetupNode(RenderGraphBuilder &builder)
 {
-  builder.SetDimensions(this->m_nWidth, this->m_nHeight);
-  builder.UseColorOutput(this->m_output, EImageLayout::SHADER_READ_ONLY);
+  builder.SetDimensions(m_nWidth, m_nHeight);
+  builder.UseColorOutput(m_output, EImageLayout::SHADER_READ_ONLY);
 }
 
 /**
@@ -64,12 +64,12 @@ void BentNormalPass::SetupNode(RenderGraphBuilder &builder)
  */
 void BentNormalPass::SetInput(TextureHandle normal, TextureHandle depth)
 {
-  this->m_input = {normal, depth};
+  m_input = {normal, depth};
 }
 
 void BentNormalPass::SetOutput(TextureHandle bentNormal)
 {
-  this->m_output = bentNormal;
+  m_output = bentNormal;
 }
 
 /**
@@ -82,46 +82,46 @@ void BentNormalPass::SetOutput(TextureHandle bentNormal)
 void BentNormalPass::Execute(Ref<GraphicsContext> context,
                              RenderGraphContext &graphCtx, uint32_t nImgIdx)
 {
-  if (!this->m_pool)
-    this->CreateDescriptors();
-  if (!this->m_pipeline)
-    this->CreatePipeline();
+  if (!m_pool)
+    CreateDescriptors();
+  if (!m_pipeline)
+    CreatePipeline();
 
-  Ref<GPUTexture> normal = graphCtx.GetTexture(this->m_input.normal);
-  Ref<GPUTexture> depth = graphCtx.GetTexture(this->m_input.depth);
+  Ref<GPUTexture> normal = graphCtx.GetTexture(m_input.normal);
+  Ref<GPUTexture> depth = graphCtx.GetTexture(m_input.depth);
 
-  Ref<ImageView> normalView = graphCtx.GetImageView(this->m_input.normal);
-  Ref<ImageView> depthView = graphCtx.GetImageView(this->m_input.depth);
+  Ref<ImageView> normalView = graphCtx.GetImageView(m_input.normal);
+  Ref<ImageView> depthView = graphCtx.GetImageView(m_input.depth);
 
   DescriptorImageInfo normalInfo = {};
-  normalInfo.sampler = this->m_sampler;
+  normalInfo.sampler = m_sampler;
   normalInfo.imageView = normalView;
   normalInfo.texture = normal;
 
   DescriptorImageInfo depthInfo = {};
-  depthInfo.sampler = this->m_sampler;
+  depthInfo.sampler = m_sampler;
   depthInfo.imageView = depthView;
   depthInfo.texture = depth;
 
-  Ref<DescriptorSet> descriptorSet = this->m_descriptorSets[nImgIdx];
+  Ref<DescriptorSet> descriptorSet = m_descriptorSets[nImgIdx];
 
   descriptorSet->WriteTexture(0, 0, normalInfo);
   descriptorSet->WriteTexture(1, 0, depthInfo);
   descriptorSet->UpdateWrites();
 
   /* Update camera data */
-  this->m_cameraBuff->Reset(nImgIdx);
+  m_cameraBuff->Reset(nImgIdx);
 
   CameraData cameraData = {};
   cameraData.inverseView =
-      GPUMath::Transpose(GPUMath::AffineInverse(this->m_view));
+      GPUMath::Transpose(GPUMath::AffineInverse(m_view));
   cameraData.inverseProjection =
-      GPUMath::Transpose(GPUMath::Inverse(this->m_projection));
-  cameraData.projection = GPUMath::Transpose(this->m_projection);
+      GPUMath::Transpose(GPUMath::Inverse(m_projection));
+  cameraData.projection = GPUMath::Transpose(m_projection);
   cameraData.radius = 1.f;
 
   uint32_t nCamDataOffset = 0;
-  void *pCamData = this->m_cameraBuff->Allocate(
+  void *pCamData = m_cameraBuff->Allocate(
       NextPowerOf2(sizeof(cameraData)), nCamDataOffset);
 
   memcpy(pCamData, &cameraData, sizeof(cameraData));
@@ -129,20 +129,20 @@ void BentNormalPass::Execute(Ref<GraphicsContext> context,
   /* Render */
   const Viewport vp{0.f,
                     0.f,
-                    static_cast<float>(this->m_nWidth),
-                    static_cast<float>(this->m_nHeight),
+                    static_cast<float>(m_nWidth),
+                    static_cast<float>(m_nHeight),
                     0.f,
                     1.f};
   context->SetViewport(vp);
-  context->SetScissor({{0, 0}, {this->m_nWidth, this->m_nHeight}});
-  context->BindPipeline(this->m_pipeline);
-  context->BindDescriptorSets(0, {descriptorSet, this->m_cameraSet},
+  context->SetScissor({{0, 0}, {m_nWidth, m_nHeight}});
+  context->BindPipeline(m_pipeline);
+  context->BindDescriptorSets(0, {descriptorSet, m_cameraSet},
                               {nCamDataOffset});
 
-  context->BindVertexBuffers({this->m_sqVBO});
-  context->BindIndexBuffer(this->m_sqIBO);
+  context->BindVertexBuffers({m_sqVBO});
+  context->BindIndexBuffer(m_sqIBO);
 
-  context->DrawIndexed(this->m_nIndexCount);
+  context->DrawIndexed(m_nIndexCount);
 }
 
 /**
@@ -156,9 +156,9 @@ void BentNormalPass::Execute(Ref<GraphicsContext> context,
 void BentNormalPass::SetScreenQuad(Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO,
                                    uint32_t nIndexCount)
 {
-  this->m_sqVBO = sqVBO;
-  this->m_sqIBO = sqIBO;
-  this->m_nIndexCount = nIndexCount;
+  m_sqVBO = sqVBO;
+  m_sqIBO = sqIBO;
+  m_nIndexCount = nIndexCount;
 }
 
 /**
@@ -175,9 +175,9 @@ void BentNormalPass::CreatePipeline()
 
   /* Create pipeline layout */
   PipelineLayoutCreateInfo layoutInfo = {};
-  layoutInfo.setLayouts = Vector{this->m_setLayout, this->m_cameraSetLayout};
+  layoutInfo.setLayouts = Vector{m_setLayout, m_cameraSetLayout};
 
-  this->m_layout = this->m_device->CreatePipelineLayout(layoutInfo);
+  m_layout = m_device->CreatePipelineLayout(layoutInfo);
 
   /* Create compatible render pass */
   AttachmentDescription attachment;
@@ -188,7 +188,7 @@ void BentNormalPass::CreatePipeline()
   attachment.stencilLoadOp = EAttachmentLoadOp::DONT_CARE;
   attachment.stencilStoreOp = EAttachmentStoreOp::DONT_CARE;
   attachment.format = GBufferLayout::BENT_NORMAL;
-  attachment.sampleCount = this->m_sampleCount;
+  attachment.sampleCount = m_sampleCount;
 
   SubpassDescription subpass = {};
   subpass.colorAttachments = {{0, EImageLayout::COLOR_ATTACHMENT}};
@@ -198,11 +198,11 @@ void BentNormalPass::CreatePipeline()
   rpInfo.subpasses = Vector{subpass};
   rpInfo.dependencies = GetDefaultSubpassDependencies(false);
 
-  this->m_renderPass = this->m_device->CreateRenderPass(rpInfo);
+  m_renderPass = m_device->CreateRenderPass(rpInfo);
 
   /* Multisampling */
   MultisampleState ms = {};
-  ms.nSampleCount = static_cast<uint32_t>(this->m_sampleCount);
+  ms.nSampleCount = static_cast<uint32_t>(m_sampleCount);
 
   /* Rasterization */
   RasterizationState raster = {};
@@ -228,8 +228,8 @@ void BentNormalPass::CreatePipeline()
   /* Create graphics pipeline */
   GraphicsPipelineCreateInfo plInfo = {};
   plInfo.nSubpass = 0;
-  plInfo.pipelineLayout = this->m_layout;
-  plInfo.renderPass = this->m_renderPass;
+  plInfo.pipelineLayout = m_layout;
+  plInfo.renderPass = m_renderPass;
   plInfo.colorFormats = Vector{GBufferLayout::BENT_NORMAL};
   plInfo.multisampleState = ms;
   plInfo.rasterizationState = raster;
@@ -244,13 +244,13 @@ void BentNormalPass::CreatePipeline()
   plInfo.vertexBindings = {{0, sizeof(ScreenQuadVertex), false}};
   plInfo.topology = EPrimitiveTopology::TRIANGLE_LIST;
 
-  this->m_pipeline = this->m_device->CreateGraphicsPipeline(plInfo);
+  m_pipeline = m_device->CreateGraphicsPipeline(plInfo);
 }
 
 void BentNormalPass::SetCameraData(GPUMath::Mat4 view, GPUMath::Mat4 projection)
 {
-  this->m_view = view;
-  this->m_projection = projection;
+  m_view = view;
+  m_projection = projection;
 }
 
 /**
@@ -265,27 +265,27 @@ void BentNormalPass::CreateDescriptors()
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = bindings;
 
-  this->m_setLayout = this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_setLayout = m_device->CreateDescriptorSetLayout(layoutInfo);
 
   /* Create descriptor pool */
   DescriptorPoolSize poolSize = {};
-  poolSize.nDescriptorCount = 2 * this->m_nFramesInFlight;
+  poolSize.nDescriptorCount = 2 * m_nFramesInFlight;
   poolSize.type = EDescriptorType::COMBINED_IMAGE_SAMPLER;
 
   DescriptorPoolCreateInfo poolInfo = {};
-  poolInfo.nMaxSets = this->m_nFramesInFlight;
+  poolInfo.nMaxSets = m_nFramesInFlight;
   poolInfo.poolSizes = Vector{poolSize};
 
-  this->m_pool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_pool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Allocate descriptor sets */
 
-  this->m_descriptorSets.resize(this->m_nFramesInFlight);
+  m_descriptorSets.resize(m_nFramesInFlight);
 
-  for (uint32_t i = 0; i < this->m_nFramesInFlight; i++)
+  for (uint32_t i = 0; i < m_nFramesInFlight; i++)
   {
-    this->m_descriptorSets[i] =
-        this->m_device->CreateDescriptorSet(this->m_pool, this->m_setLayout);
+    m_descriptorSets[i] =
+        m_device->CreateDescriptorSet(m_pool, m_setLayout);
   }
 
   /* Create camera descriptor */
@@ -295,8 +295,8 @@ void BentNormalPass::CreateDescriptors()
   DescriptorSetLayoutCreateInfo cameraLayoutInfo = {};
   cameraLayoutInfo.bindings = cameraBindings;
 
-  this->m_cameraSetLayout =
-      this->m_device->CreateDescriptorSetLayout(cameraLayoutInfo);
+  m_cameraSetLayout =
+      m_device->CreateDescriptorSetLayout(cameraLayoutInfo);
 
   DescriptorPoolSize cameraPoolSize = {};
   cameraPoolSize.nDescriptorCount = 1;
@@ -306,16 +306,16 @@ void BentNormalPass::CreateDescriptors()
   cameraPoolInfo.nMaxSets = 1;
   cameraPoolInfo.poolSizes = Vector{cameraPoolSize};
 
-  this->m_cameraPool = this->m_device->CreateDescriptorPool(cameraPoolInfo);
+  m_cameraPool = m_device->CreateDescriptorPool(cameraPoolInfo);
 
-  this->m_cameraSet = this->m_device->CreateDescriptorSet(
-      this->m_cameraPool, this->m_cameraSetLayout);
+  m_cameraSet = m_device->CreateDescriptorSet(
+      m_cameraPool, m_cameraSetLayout);
 
   DescriptorBufferInfo cameraInfo = {};
-  cameraInfo.buffer = this->m_cameraBuff->GetBuffer();
+  cameraInfo.buffer = m_cameraBuff->GetBuffer();
   cameraInfo.nOffset = 0;
   cameraInfo.nRange = sizeof(CameraData);
 
-  this->m_cameraSet->WriteBuffer(0, 0, cameraInfo);
-  this->m_cameraSet->UpdateWrites();
+  m_cameraSet->WriteBuffer(0, 0, cameraInfo);
+  m_cameraSet->UpdateWrites();
 }

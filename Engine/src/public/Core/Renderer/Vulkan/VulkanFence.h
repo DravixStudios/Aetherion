@@ -20,7 +20,7 @@ public:
 
   VkFence GetVkFence() const
   {
-    return this->m_fence;
+    return m_fence;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device)

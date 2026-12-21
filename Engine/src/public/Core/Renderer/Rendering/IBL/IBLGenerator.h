@@ -28,28 +28,28 @@ public:
 
   Ref<GPUTexture> GetIrradiance() const
   {
-    return this->m_irradiance;
+    return m_irradiance;
   }
   Ref<GPUTexture> GetPrefilter() const
   {
-    return this->m_prefilter;
+    return m_prefilter;
   }
   Ref<GPUTexture> GetBRDF() const
   {
-    return this->m_brdf;
+    return m_brdf;
   }
 
   Ref<ImageView> GetIrradianceView() const
   {
-    return this->m_irradianceView;
+    return m_irradianceView;
   }
   Ref<ImageView> GetPrefilterView() const
   {
-    return this->m_prefilterView;
+    return m_prefilterView;
   }
   Ref<ImageView> GetBRDFView() const
   {
-    return this->m_brdfView;
+    return m_brdfView;
   }
 
 private:

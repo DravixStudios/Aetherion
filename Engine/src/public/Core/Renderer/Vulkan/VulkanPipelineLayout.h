@@ -18,12 +18,12 @@ public:
   void Create(const PipelineLayoutCreateInfo &createInfo) override;
   void Create(VkPipelineLayout layout)
   {
-    this->m_layout = layout;
+    m_layout = layout;
   }
 
   VkPipelineLayout GetVkLayout() const
   {
-    return this->m_layout;
+    return m_layout;
   }
 
   static Ptr CreateShared(VkDevice device)

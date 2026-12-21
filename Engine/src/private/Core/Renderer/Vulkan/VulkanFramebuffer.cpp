@@ -7,9 +7,9 @@ VulkanFramebuffer::VulkanFramebuffer(VkDevice device)
 
 VulkanFramebuffer::~VulkanFramebuffer()
 {
-  if (this->m_framebuffer != VK_NULL_HANDLE)
+  if (m_framebuffer != VK_NULL_HANDLE)
   {
-    vkDestroyFramebuffer(this->m_device, this->m_framebuffer, nullptr);
+    vkDestroyFramebuffer(m_device, m_framebuffer, nullptr);
   }
 }
 
@@ -37,7 +37,7 @@ void VulkanFramebuffer::Create(const FramebufferCreateInfo &createInfo)
   fbInfo.width = createInfo.nWidth;
   fbInfo.height = createInfo.nHeight;
   fbInfo.layers = createInfo.nLayers;
-  VK_CHECK(vkCreateFramebuffer(this->m_device, &fbInfo, nullptr,
-                               &this->m_framebuffer),
+  VK_CHECK(vkCreateFramebuffer(m_device, &fbInfo, nullptr,
+                               &m_framebuffer),
            "Failed creating framebuffer");
 }

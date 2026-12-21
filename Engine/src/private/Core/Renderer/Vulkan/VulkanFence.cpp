@@ -19,11 +19,11 @@ VulkanFence::VulkanFence(Ref<VulkanDevice> device)
 
 VulkanFence::~VulkanFence()
 {
-  VkDevice vkDevice = this->m_device.As<VulkanDevice>()->GetVkDevice();
+  VkDevice vkDevice = m_device.As<VulkanDevice>()->GetVkDevice();
 
-  if (this->m_fence != VK_NULL_HANDLE)
+  if (m_fence != VK_NULL_HANDLE)
   {
-    vkDestroyFence(vkDevice, this->m_fence, nullptr);
+    vkDestroyFence(vkDevice, m_fence, nullptr);
   }
 }
 
@@ -34,13 +34,13 @@ VulkanFence::~VulkanFence()
  */
 void VulkanFence::Create(const FenceCreateInfo &createInfo)
 {
-  VkDevice vkDevice = this->m_device.As<VulkanDevice>()->GetVkDevice();
+  VkDevice vkDevice = m_device.As<VulkanDevice>()->GetVkDevice();
 
   VkFenceCreateInfo fenceInfo = {};
   fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
   fenceInfo.flags = ConvertFlags(createInfo.flags);
 
-  VK_CHECK(vkCreateFence(vkDevice, &fenceInfo, nullptr, &this->m_fence),
+  VK_CHECK(vkCreateFence(vkDevice, &fenceInfo, nullptr, &m_fence),
            "Failed to create fence");
 }
 
@@ -49,7 +49,7 @@ void VulkanFence::Create(const FenceCreateInfo &createInfo)
  */
 void VulkanFence::Reset()
 {
-  VkDevice vkDevice = this->m_device.As<VulkanDevice>()->GetVkDevice();
+  VkDevice vkDevice = m_device.As<VulkanDevice>()->GetVkDevice();
 
-  vkResetFences(vkDevice, 1, &this->m_fence);
+  vkResetFences(vkDevice, 1, &m_fence);
 }

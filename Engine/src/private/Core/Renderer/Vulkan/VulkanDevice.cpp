@@ -12,9 +12,9 @@ VulkanDevice::VulkanDevice(VkPhysicalDevice physicalDevice, VkInstance instance,
 
 VulkanDevice::~VulkanDevice()
 {
-  if (this->m_device != VK_NULL_HANDLE)
+  if (m_device != VK_NULL_HANDLE)
   {
-    vkDestroyDevice(this->m_device, nullptr);
+    vkDestroyDevice(m_device, nullptr);
   }
 }
 
@@ -25,11 +25,11 @@ VulkanDevice::~VulkanDevice()
  */
 void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
 {
-  this->CachePhysicalDeviceProperties();
-  this->CacheQueueFamilyProperties();
-  this->CacheExtensions();
+  CachePhysicalDeviceProperties();
+  CacheQueueFamilyProperties();
+  CacheExtensions();
 
-  QueueFamilyIndices indices = this->FindQueueFamilies();
+  QueueFamilyIndices indices = FindQueueFamilies();
 
   if (!indices.IsComplete())
   {
@@ -77,7 +77,7 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
   supportedFeatures2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
   supportedFeatures2.pNext = &supportedVulkan11Feats;
 
-  vkGetPhysicalDeviceFeatures2(this->m_physicalDevice, &supportedFeatures2);
+  vkGetPhysicalDeviceFeatures2(m_physicalDevice, &supportedFeatures2);
 
   /* Physical device features */
   VkPhysicalDeviceFeatures deviceFeatures = {};
@@ -138,7 +138,7 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
       supportedVulkan12Feats.descriptorBindingUniformBufferUpdateAfterBind;
 
   const bool bIndirectCountSupported =
-      this->IsExtensionSupported("VK_KHR_draw_indirect_count");
+      IsExtensionSupported("VK_KHR_draw_indirect_count");
   Logger::Debug("VulkanDevice::Create: VK_KHR_draw_indirect_count support: {}",
                 bIndirectCountSupported ? "TRUE" : "FALSE");
   vulkan12Feats.drawIndirectCount =
@@ -176,27 +176,27 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
     deviceInfo.ppEnabledLayerNames = nullptr;
   }
 
-  VK_CHECK(vkCreateDevice(this->m_physicalDevice, &deviceInfo, nullptr,
-                          &this->m_device),
+  VK_CHECK(vkCreateDevice(m_physicalDevice, &deviceInfo, nullptr,
+                          &m_device),
            "Failed creating logical device");
 
   /* Store our graphics and present queues on it's respective class members */
-  vkGetDeviceQueue(this->m_device, indices.graphicsFamily.value(), 0,
-                   &this->m_graphicsQueue);
-  vkGetDeviceQueue(this->m_device, indices.presentFamily.value(), 0,
-                   &this->m_presentQueue);
+  vkGetDeviceQueue(m_device, indices.graphicsFamily.value(), 0,
+                   &m_graphicsQueue);
+  vkGetDeviceQueue(m_device, indices.presentFamily.value(), 0,
+                   &m_presentQueue);
 
   /* Create transfer command pool */
   CommandPoolCreateInfo poolInfo = {};
   poolInfo.nQueueFamilyIndex = indices.graphicsFamily.value();
   poolInfo.flags = ECommandPoolFlags::TRANSIENT;
 
-  this->m_transferPool = this->CreateCommandPool(poolInfo);
+  m_transferPool = CreateCommandPool(poolInfo);
 }
 
 void VulkanDevice::WaitIdle()
 {
-  vkDeviceWaitIdle(this->m_device);
+  vkDeviceWaitIdle(m_device);
 }
 
 /**
@@ -207,7 +207,7 @@ void VulkanDevice::WaitIdle()
 void VulkanDevice::WaitForFence(Ref<Fence> fence)
 {
   const VkFence vkFence = fence.As<VulkanFence>()->GetVkFence();
-  vkWaitForFences(this->m_device, 1, &vkFence, VK_TRUE, UINT64_MAX);
+  vkWaitForFences(m_device, 1, &vkFence, VK_TRUE, UINT64_MAX);
 }
 
 /**
@@ -227,7 +227,7 @@ VulkanDevice::CreateCommandPool(const CommandPoolCreateInfo &createInfo,
   CommandPoolCreateInfo poolInfo = {};
   memcpy(&poolInfo, &createInfo, sizeof(CommandPoolCreateInfo));
 
-  QueueFamilyIndices indices = this->FindQueueFamilies();
+  QueueFamilyIndices indices = FindQueueFamilies();
   switch (queueType)
   {
   case EQueueType::GRAPHICS:
@@ -242,7 +242,7 @@ VulkanDevice::CreateCommandPool(const CommandPoolCreateInfo &createInfo,
   }
 
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
   Ref<VulkanCommandPool> pool = VulkanCommandPool::CreateShared(deviceRef);
   pool->Create(poolInfo);
 
@@ -279,7 +279,7 @@ Ref<PipelineLayout>
 VulkanDevice::CreatePipelineLayout(const PipelineLayoutCreateInfo &createInfo)
 {
   Ref<VulkanPipelineLayout> layout =
-      VulkanPipelineLayout::CreateShared(this->m_device);
+      VulkanPipelineLayout::CreateShared(m_device);
   layout->Create(createInfo);
 
   return layout.As<PipelineLayout>();
@@ -295,7 +295,7 @@ VulkanDevice::CreatePipelineLayout(const PipelineLayoutCreateInfo &createInfo)
 Ref<Pipeline> VulkanDevice::CreateGraphicsPipeline(
     const GraphicsPipelineCreateInfo &createInfo)
 {
-  Ref<VulkanPipeline> pipeline = VulkanPipeline::CreateShared(this->m_device);
+  Ref<VulkanPipeline> pipeline = VulkanPipeline::CreateShared(m_device);
   pipeline->CreateGraphics(createInfo);
 
   return pipeline.As<Pipeline>();
@@ -311,7 +311,7 @@ Ref<Pipeline> VulkanDevice::CreateGraphicsPipeline(
 Ref<Pipeline>
 VulkanDevice::CreateComputePipeline(const ComputePipelineCreateInfo &createInfo)
 {
-  Ref<VulkanPipeline> pipeline = VulkanPipeline::CreateShared(this->m_device);
+  Ref<VulkanPipeline> pipeline = VulkanPipeline::CreateShared(m_device);
   pipeline->CreateCompute(createInfo);
 
   return pipeline.As<Pipeline>();
@@ -322,10 +322,10 @@ VulkanDevice::CreateComputePipeline(const ComputePipelineCreateInfo &createInfo)
  */
 Ref<CommandBuffer> VulkanDevice::BeginSingleTimeCommandBuffer()
 {
-  this->m_transferMutex.lock();
+  m_transferMutex.lock();
 
   Ref<CommandBuffer> commandBuff =
-      this->m_transferPool->AllocateCommandBuffer();
+      m_transferPool->AllocateCommandBuffer();
   commandBuff->Begin(true);
 
   return commandBuff;
@@ -343,7 +343,7 @@ void VulkanDevice::EndSingleTimeCommandBuffer(Ref<CommandBuffer> commandBuffer)
 
   /* Create fence */
   FenceCreateInfo fenceInfo = {};
-  Ref<Fence> fence = this->CreateFence(fenceInfo);
+  Ref<Fence> fence = CreateFence(fenceInfo);
   fence->Reset();
 
   /* Submit command buffer */
@@ -352,14 +352,14 @@ void VulkanDevice::EndSingleTimeCommandBuffer(Ref<CommandBuffer> commandBuffer)
   SubmitInfo submitInfo = {};
   submitInfo.commandBuffers = commandBuffers;
 
-  this->Submit(submitInfo, fence);
+  Submit(submitInfo, fence);
 
   /* Wait for fence */
-  this->WaitForFence(fence);
+  WaitForFence(fence);
 
   /* Cleanup */
-  this->m_transferPool->FreeCommandBuffer(commandBuffer);
-  this->m_transferMutex.unlock();
+  m_transferPool->FreeCommandBuffer(commandBuffer);
+  m_transferMutex.unlock();
 }
 
 /**
@@ -380,7 +380,7 @@ VkFormat VulkanDevice::FindSupportedFormat(const Vector<VkFormat> &candidates,
   for (const VkFormat &format : candidates)
   {
     VkFormatProperties properties;
-    vkGetPhysicalDeviceFormatProperties(this->m_physicalDevice, format,
+    vkGetPhysicalDeviceFormatProperties(m_physicalDevice, format,
                                         &properties);
 
     if (tiling == VK_IMAGE_TILING_LINEAR &&
@@ -409,7 +409,7 @@ void VulkanDevice::GetLimits(uint32_t &nMaxUniformBufferRange,
                              uint32_t &nMaxPushConstantSize,
                              uint32_t &nMaxBoundDescriptorSets) const
 {
-  const VkPhysicalDeviceLimits limits = this->m_devProperties.limits;
+  const VkPhysicalDeviceLimits limits = m_devProperties.limits;
 
   nMaxUniformBufferRange = limits.maxUniformBufferRange;
   nMaxStorageBufferRange = limits.maxStorageBufferRange;
@@ -424,7 +424,7 @@ void VulkanDevice::GetLimits(uint32_t &nMaxUniformBufferRange,
  */
 const char *VulkanDevice::GetDeviceName() const
 {
-  return this->m_devProperties.deviceName;
+  return m_devProperties.deviceName;
 }
 
 /**
@@ -460,7 +460,7 @@ void VulkanDevice::TransitionLayout(Ref<GPUTexture> image, GPUFormat format,
                                     uint32_t nBaseArrayLayer)
 {
   Ref<VulkanCommandBuffer> commandBuffer =
-      this->BeginSingleTimeCommandBuffer().As<VulkanCommandBuffer>();
+      BeginSingleTimeCommandBuffer().As<VulkanCommandBuffer>();
   const VkImage vkImage = image.As<VulkanTexture>()->GetVkImage();
 
   /* Create a barrier */
@@ -505,7 +505,7 @@ void VulkanDevice::TransitionLayout(Ref<GPUTexture> image, GPUFormat format,
   {
     barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
 
-    if (this->HasStencilComponent(format))
+    if (HasStencilComponent(format))
     {
       barrier.subresourceRange.aspectMask |= VK_IMAGE_ASPECT_STENCIL_BIT;
     }
@@ -570,7 +570,7 @@ void VulkanDevice::TransitionLayout(Ref<GPUTexture> image, GPUFormat format,
   vkCmdPipelineBarrier(commandBuffer->GetVkCommandBuffer(), srcStage, dstStage,
                        0, 0, nullptr, 0, nullptr, 1, &barrier);
 
-  this->EndSingleTimeCommandBuffer(commandBuffer.As<CommandBuffer>());
+  EndSingleTimeCommandBuffer(commandBuffer.As<CommandBuffer>());
 }
 
 /**
@@ -591,12 +591,12 @@ VulkanDevice::CreateSwapchain(const SwapchainCreateInfo &createInfo)
   }
 
   VkSurfaceKHR surface = VK_NULL_HANDLE;
-  VK_CHECK(glfwCreateWindowSurface(this->m_instance, createInfo.pWindow,
+  VK_CHECK(glfwCreateWindowSurface(m_instance, createInfo.pWindow,
                                    nullptr, &surface),
            "Failed to create window surface");
 
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
 
   Ref<VulkanSwapchain> swapchain =
       VulkanSwapchain::CreateShared(deviceRef, surface);
@@ -616,7 +616,7 @@ Ref<RenderPass>
 VulkanDevice::CreateRenderPass(const RenderPassCreateInfo &createInfo)
 {
   Ref<VulkanRenderPass> renderPass =
-      VulkanRenderPass::CreateShared(this->m_device);
+      VulkanRenderPass::CreateShared(m_device);
   renderPass->Create(createInfo);
 
   return renderPass.As<RenderPass>();
@@ -632,7 +632,7 @@ VulkanDevice::CreateRenderPass(const RenderPassCreateInfo &createInfo)
 Ref<GPUBuffer> VulkanDevice::CreateBuffer(const BufferCreateInfo &createInfo)
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
 
   Ref<VulkanBuffer> buffer = VulkanBuffer::CreateShared(deviceRef);
   buffer->Create(createInfo);
@@ -652,7 +652,7 @@ VulkanDevice::CreateRingBuffer(const RingBufferCreateInfo &createInfo,
                                bool persistentlyMapped)
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
 
   Ref<VulkanRingBuffer> ringBuffer = VulkanRingBuffer::CreateShared(deviceRef);
   ringBuffer->Create(createInfo, persistentlyMapped);
@@ -670,7 +670,7 @@ VulkanDevice::CreateRingBuffer(const RingBufferCreateInfo &createInfo,
 Ref<GPUTexture> VulkanDevice::CreateTexture(const TextureCreateInfo &createInfo)
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
 
   Ref<VulkanTexture> texture = VulkanTexture::CreateShared(deviceRef);
   texture->Create(createInfo);
@@ -688,7 +688,7 @@ Ref<ImageView>
 VulkanDevice::CreateImageView(const ImageViewCreateInfo &createInfo)
 {
   Ref<VulkanImageView> imageView =
-      VulkanImageView::CreateShared(this->m_device);
+      VulkanImageView::CreateShared(m_device);
   imageView->Create(createInfo);
   return imageView.As<ImageView>();
 }
@@ -704,7 +704,7 @@ Ref<Framebuffer>
 VulkanDevice::CreateFramebuffer(const FramebufferCreateInfo &createInfo)
 {
   Ref<VulkanFramebuffer> framebuffer =
-      VulkanFramebuffer::CreateShared(this->m_device);
+      VulkanFramebuffer::CreateShared(m_device);
   framebuffer->Create(createInfo);
 
   return framebuffer.As<Framebuffer>();
@@ -720,7 +720,7 @@ VulkanDevice::CreateFramebuffer(const FramebufferCreateInfo &createInfo)
 Ref<Sampler> VulkanDevice::CreateSampler(const SamplerCreateInfo &createInfo)
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
   Ref<VulkanSampler> sampler = VulkanSampler::CreateShared(deviceRef);
   sampler->Create(createInfo);
 
@@ -738,7 +738,7 @@ Ref<DescriptorPool>
 VulkanDevice::CreateDescriptorPool(const DescriptorPoolCreateInfo &createInfo)
 {
   Ref<VulkanDescriptorPool> pool =
-      VulkanDescriptorPool::CreateShared(this->m_device);
+      VulkanDescriptorPool::CreateShared(m_device);
   pool->Create(createInfo);
 
   return pool.As<DescriptorPool>();
@@ -755,7 +755,7 @@ Ref<DescriptorSetLayout> VulkanDevice::CreateDescriptorSetLayout(
     const DescriptorSetLayoutCreateInfo &createInfo)
 {
   Ref<VulkanDescriptorSetLayout> layout =
-      VulkanDescriptorSetLayout::CreateShared(this->m_device);
+      VulkanDescriptorSetLayout::CreateShared(m_device);
   layout->Create(createInfo);
 
   return layout.As<DescriptorSetLayout>();
@@ -774,7 +774,7 @@ VulkanDevice::CreateDescriptorSet(Ref<DescriptorPool> pool,
                                   Ref<DescriptorSetLayout> layout)
 {
   Ref<VulkanDescriptorSet> set =
-      VulkanDescriptorSet::CreateShared(this->m_device);
+      VulkanDescriptorSet::CreateShared(m_device);
   set->Allocate(pool, layout);
 
   return set.As<DescriptorSet>();
@@ -792,7 +792,7 @@ VulkanDevice::CreateDescriptorSet(Ref<DescriptorPool> pool,
 Ref<DescriptorSet> VulkanDevice::CreateDescriptorSet(VkDescriptorSet set)
 {
   Ref<VulkanDescriptorSet> descriptorSet =
-      VulkanDescriptorSet::CreateShared(this->m_device);
+      VulkanDescriptorSet::CreateShared(m_device);
   descriptorSet->CreateFromExisting(set);
 
   return descriptorSet.As<DescriptorSet>();
@@ -806,7 +806,7 @@ Ref<DescriptorSet> VulkanDevice::CreateDescriptorSet(VkDescriptorSet set)
 Ref<Semaphore> VulkanDevice::CreateSemaphore()
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
   Ref<VulkanSemaphore> semaphore = VulkanSemaphore::CreateShared(deviceRef);
   semaphore->Create();
 
@@ -823,7 +823,7 @@ Ref<Semaphore> VulkanDevice::CreateSemaphore()
 Ref<Fence> VulkanDevice::CreateFence(const FenceCreateInfo &createInfo)
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
   Ref<VulkanFence> fence = VulkanFence::CreateShared(deviceRef);
   fence->Create(createInfo);
 
@@ -840,7 +840,7 @@ Ref<Fence> VulkanDevice::CreateFence(const FenceCreateInfo &createInfo)
 Ref<ImGuiImpl> VulkanDevice::CreateImGui(const ImGuiImplCreateInfo &createInfo)
 {
   Ref<VulkanDevice> deviceRef =
-      std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+      std::static_pointer_cast<VulkanDevice>(shared_from_this());
   Ref<VulkanImGuiImpl> imguiImpl = VulkanImGuiImpl::CreateShared(deviceRef);
   imguiImpl->Create(createInfo);
 
@@ -854,15 +854,15 @@ Ref<ImGuiImpl> VulkanDevice::CreateImGui(const ImGuiImplCreateInfo &createInfo)
  */
 Ref<TextureUploader> VulkanDevice::GetTextureUploader()
 {
-  if (!this->m_textureUploader)
+  if (!m_textureUploader)
   {
     Ref<Device> deviceRef =
-        std::static_pointer_cast<Device>(this->shared_from_this());
-    this->m_textureUploader = TextureUploader::CreateShared(deviceRef);
-    this->m_textureUploader->Init();
+        std::static_pointer_cast<Device>(shared_from_this());
+    m_textureUploader = TextureUploader::CreateShared(deviceRef);
+    m_textureUploader->Init();
   }
 
-  return this->m_textureUploader;
+  return m_textureUploader;
 }
 
 /**
@@ -939,8 +939,8 @@ void VulkanDevice::Submit(const SubmitInfo &submitInfo, Ref<Fence> fence)
   const VkFence vkFence =
       fence ? fence.As<VulkanFence>()->GetVkFence() : VK_NULL_HANDLE;
 
-  std::lock_guard<std::mutex> queueLock(this->m_queueMutex);
-  VK_CHECK(vkQueueSubmit(this->m_graphicsQueue, 1, &vkSubmit, vkFence),
+  std::lock_guard<std::mutex> queueLock(m_queueMutex);
+  VK_CHECK(vkQueueSubmit(m_graphicsQueue, 1, &vkSubmit, vkFence),
            "Failed to submit to graphics queue");
 }
 
@@ -954,7 +954,7 @@ void VulkanDevice::Submit(const SubmitInfo &submitInfo, Ref<Fence> fence)
  */
 bool VulkanDevice::IsExtensionSupported(const char *extensionName)
 {
-  return std::any_of(this->m_extensions.begin(), this->m_extensions.end(),
+  return std::any_of(m_extensions.begin(), m_extensions.end(),
                      [&](const VkExtensionProperties &extension)
                      {
                        return strcmp(extension.extensionName, extensionName) ==
@@ -969,7 +969,7 @@ bool VulkanDevice::IsExtensionSupported(const char *extensionName)
  */
 uint32_t VulkanDevice::GetGraphicsQueueFamily()
 {
-  QueueFamilyIndices indices = this->FindQueueFamilies();
+  QueueFamilyIndices indices = FindQueueFamilies();
   return indices.graphicsFamily.value();
 }
 
@@ -980,7 +980,7 @@ uint32_t VulkanDevice::GetGraphicsQueueFamily()
  */
 uint32_t VulkanDevice::GetPresentQueueFamily()
 {
-  QueueFamilyIndices indices = this->FindQueueFamilies();
+  QueueFamilyIndices indices = FindQueueFamilies();
   return indices.presentFamily.value();
 }
 
@@ -996,7 +996,7 @@ uint32_t VulkanDevice::FindMemoryType(uint32_t typeFilter,
                                       VkMemoryPropertyFlags properties)
 {
   VkPhysicalDeviceMemoryProperties memProps = {};
-  vkGetPhysicalDeviceMemoryProperties(this->m_physicalDevice, &memProps);
+  vkGetPhysicalDeviceMemoryProperties(m_physicalDevice, &memProps);
 
   for (uint32_t i = 0; i < memProps.memoryTypeCount; i++)
   {
@@ -1019,14 +1019,14 @@ uint32_t VulkanDevice::FindMemoryType(uint32_t typeFilter,
 void VulkanDevice::CacheQueueFamilyProperties()
 {
   uint32_t nQueueFamilyCount = 0;
-  vkGetPhysicalDeviceQueueFamilyProperties(this->m_physicalDevice,
+  vkGetPhysicalDeviceQueueFamilyProperties(m_physicalDevice,
                                            &nQueueFamilyCount, nullptr);
 
-  this->m_queueFamilyProperties.resize(nQueueFamilyCount);
+  m_queueFamilyProperties.resize(nQueueFamilyCount);
 
   vkGetPhysicalDeviceQueueFamilyProperties(
-      this->m_physicalDevice, &nQueueFamilyCount,
-      this->m_queueFamilyProperties.data());
+      m_physicalDevice, &nQueueFamilyCount,
+      m_queueFamilyProperties.data());
 }
 
 /**
@@ -1040,7 +1040,7 @@ QueueFamilyIndices VulkanDevice::FindQueueFamilies()
 
   uint32_t i = 0;
   for (const VkQueueFamilyProperties &queueFamily :
-       this->m_queueFamilyProperties)
+       m_queueFamilyProperties)
   {
     if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT)
     {
@@ -1048,8 +1048,8 @@ QueueFamilyIndices VulkanDevice::FindQueueFamilies()
     }
 
     VkBool32 bPresentSupport = false;
-    vkGetPhysicalDeviceSurfaceSupportKHR(this->m_physicalDevice, i,
-                                         this->m_surface, &bPresentSupport);
+    vkGetPhysicalDeviceSurfaceSupportKHR(m_physicalDevice, i,
+                                         m_surface, &bPresentSupport);
 
     if (bPresentSupport)
     {
@@ -1072,9 +1072,9 @@ QueueFamilyIndices VulkanDevice::FindQueueFamilies()
 void VulkanDevice::CachePhysicalDeviceProperties()
 {
   VkPhysicalDeviceProperties devProps = {};
-  vkGetPhysicalDeviceProperties(this->m_physicalDevice, &devProps);
+  vkGetPhysicalDeviceProperties(m_physicalDevice, &devProps);
 
-  this->m_devProperties = devProps;
+  m_devProperties = devProps;
 }
 
 /**
@@ -1083,11 +1083,11 @@ void VulkanDevice::CachePhysicalDeviceProperties()
 void VulkanDevice::CacheExtensions()
 {
   uint32_t nExtensionCount = 0;
-  vkEnumerateDeviceExtensionProperties(this->m_physicalDevice, nullptr,
+  vkEnumerateDeviceExtensionProperties(m_physicalDevice, nullptr,
                                        &nExtensionCount, nullptr);
 
-  this->m_extensions.resize(nExtensionCount);
-  vkEnumerateDeviceExtensionProperties(this->m_physicalDevice, nullptr,
+  m_extensions.resize(nExtensionCount);
+  vkEnumerateDeviceExtensionProperties(m_physicalDevice, nullptr,
                                        &nExtensionCount,
-                                       this->m_extensions.data());
+                                       m_extensions.data());
 }

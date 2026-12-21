@@ -5,44 +5,44 @@ void IBLGenerator::Init(Ref<Device> device, Ref<GPUTexture> skybox,
                         Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO,
                         uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
-  this->m_skybox = skybox;
-  this->m_skyboxView = skyboxView;
-  this->m_sampler = sampler;
-  this->m_sqVBO = sqVBO;
-  this->m_sqIBO = sqIBO;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
+  m_skybox = skybox;
+  m_skyboxView = skyboxView;
+  m_sampler = sampler;
+  m_sqVBO = sqVBO;
+  m_sqIBO = sqIBO;
 
-  this->CreateDescriptors();
-  this->CreateRenderPasses();
-  this->CreatePipelines();
-  this->CreateResources();
+  CreateDescriptors();
+  CreateRenderPasses();
+  CreatePipelines();
+  CreateResources();
 
   /* Write descriptor sets (once at init, not per frame) */
   DescriptorImageInfo skyboxInfo = {};
-  skyboxInfo.texture = this->m_skybox;
-  skyboxInfo.imageView = this->m_skyboxView;
-  skyboxInfo.sampler = this->m_sampler;
+  skyboxInfo.texture = m_skybox;
+  skyboxInfo.imageView = m_skyboxView;
+  skyboxInfo.sampler = m_sampler;
 
-  this->m_irradianceSet->WriteTexture(0, 0, skyboxInfo);
-  this->m_prefilterSet->WriteTexture(0, 0, skyboxInfo);
+  m_irradianceSet->WriteTexture(0, 0, skyboxInfo);
+  m_prefilterSet->WriteTexture(0, 0, skyboxInfo);
 
-  this->m_irradianceSet->UpdateWrites();
-  this->m_prefilterSet->UpdateWrites();
+  m_irradianceSet->UpdateWrites();
+  m_prefilterSet->UpdateWrites();
 
   /* Write viewProj descriptor */
   DescriptorBufferInfo viewProjInfo = {};
-  viewProjInfo.buffer = this->m_viewProjBuffer->GetBuffer();
+  viewProjInfo.buffer = m_viewProjBuffer->GetBuffer();
   viewProjInfo.nOffset = 0;
   viewProjInfo.nRange = sizeof(ViewProjection);
 
-  this->m_viewProjSet->WriteBuffer(0, 0, viewProjInfo);
-  this->m_viewProjSet->UpdateWrites();
+  m_viewProjSet->WriteBuffer(0, 0, viewProjInfo);
+  m_viewProjSet->UpdateWrites();
 }
 
 void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
 {
-  this->m_viewProjBuffer->Reset(nFrameIdx);
+  m_viewProjBuffer->Reset(nFrameIdx);
 
   /* Projection matrices for each cubemap face */
   const GPUMath::Mat4 captureProjection =
@@ -64,14 +64,14 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
 
   const ClearValue clearValue{{0.f, 0.f, 0.f, 1.f}};
 
-  context->ImageBarrier(this->m_irradiance, EImageLayout::UNDEFINED,
+  context->ImageBarrier(m_irradiance, EImageLayout::UNDEFINED,
                         EImageLayout::COLOR_ATTACHMENT, 6, 0);
 
   for (uint32_t nFace = 0; nFace < 6; nFace++)
   {
     RenderPassBeginInfo beginInfo = {};
-    beginInfo.renderPass = this->m_irradianceRP;
-    beginInfo.framebuffer = this->m_irradianceFBs[nFace];
+    beginInfo.renderPass = m_irradianceRP;
+    beginInfo.framebuffer = m_irradianceFBs[nFace];
     beginInfo.renderArea.extent = {IRRADIANCE_SIZE, IRRADIANCE_SIZE};
     beginInfo.clearValues = Vector{clearValue};
 
@@ -92,8 +92,8 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
     context->SetViewport(viewport);
     context->SetScissor(scissor);
 
-    context->BindPipeline(this->m_irradiancePipeline);
-    context->BindDescriptorSets(0, Vector{this->m_irradianceSet});
+    context->BindPipeline(m_irradiancePipeline);
+    context->BindDescriptorSets(0, Vector{m_irradianceSet});
 
     struct
     {
@@ -104,18 +104,18 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
     pushData.View = GPUMath::Transpose(captureViews[nFace]);
     pushData.Projection = GPUMath::Transpose(captureProjection);
 
-    context->PushConstants(this->m_irradianceLayout, EShaderStage::VERTEX, 0,
+    context->PushConstants(m_irradianceLayout, EShaderStage::VERTEX, 0,
                            sizeof(pushData), &pushData);
 
-    context->BindVertexBuffers(Vector{this->m_cubeVBO});
-    context->BindIndexBuffer(this->m_cubeIBO);
+    context->BindVertexBuffers(Vector{m_cubeVBO});
+    context->BindIndexBuffer(m_cubeIBO);
 
-    context->DrawIndexed(this->m_nIndexCount);
+    context->DrawIndexed(m_nIndexCount);
 
     context->EndRenderPass();
   }
 
-  context->ImageBarrier(this->m_irradiance, EImageLayout::COLOR_ATTACHMENT,
+  context->ImageBarrier(m_irradiance, EImageLayout::COLOR_ATTACHMENT,
                         EImageLayout::SHADER_READ_ONLY, 6, 0);
 
   for (uint32_t nMip = 0; nMip < MIP_LEVELS; nMip++)
@@ -124,32 +124,32 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
     const float roughness =
         static_cast<float>(nMip) / static_cast<float>(MIP_LEVELS - 1);
 
-    context->ImageBarrier(this->m_prefilter, EImageLayout::UNDEFINED,
+    context->ImageBarrier(m_prefilter, EImageLayout::UNDEFINED,
                           EImageLayout::COLOR_ATTACHMENT, 6, nMip);
 
     for (uint32_t nFace = 0; nFace < 6; nFace++)
     {
       RenderPassBeginInfo beginInfo = {};
-      beginInfo.renderPass = this->m_prefilterRP;
-      beginInfo.framebuffer = this->m_prefilterFBs[nMip][nFace];
+      beginInfo.renderPass = m_prefilterRP;
+      beginInfo.framebuffer = m_prefilterFBs[nMip][nFace];
       beginInfo.renderArea.extent = {nMipSize, nMipSize};
       beginInfo.clearValues = Vector{clearValue};
 
       context->BeginRenderPass(beginInfo);
 
-      context->BindPipeline(this->m_prefilterPipeline);
+      context->BindPipeline(m_prefilterPipeline);
 
       ViewProjection viewProj = {GPUMath::Transpose(captureViews[nFace]),
                                  GPUMath::Transpose(captureProjection)};
 
       uint32_t nViewProjectionOffset = 0;
-      void *pViewProjection = this->m_viewProjBuffer->Allocate(
+      void *pViewProjection = m_viewProjBuffer->Allocate(
           sizeof(viewProj), nViewProjectionOffset);
       memcpy(pViewProjection, &viewProj, sizeof(viewProj));
 
-      context->BindDescriptorSets(0, Vector{this->m_prefilterSet});
+      context->BindDescriptorSets(0, Vector{m_prefilterSet});
 
-      context->BindDescriptorSets(1, Vector{this->m_viewProjSet},
+      context->BindDescriptorSets(1, Vector{m_viewProjSet},
                                   Vector{nViewProjectionOffset});
 
       struct
@@ -161,7 +161,7 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
       pushData.roughness = roughness;
       pushData.nMipLevel = nMip;
 
-      context->PushConstants(this->m_prefilterLayout,
+      context->PushConstants(m_prefilterLayout,
                              EShaderStage::VERTEX | EShaderStage::FRAGMENT, 0,
                              sizeof(pushData), &pushData);
 
@@ -180,24 +180,24 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
       context->SetViewport(viewport);
       context->SetScissor(scissor);
 
-      context->BindVertexBuffers(Vector{this->m_cubeVBO});
-      context->BindIndexBuffer(this->m_cubeIBO);
+      context->BindVertexBuffers(Vector{m_cubeVBO});
+      context->BindIndexBuffer(m_cubeIBO);
 
-      context->DrawIndexed(this->m_nIndexCount);
+      context->DrawIndexed(m_nIndexCount);
       context->EndRenderPass();
     }
 
-    context->ImageBarrier(this->m_prefilter, EImageLayout::COLOR_ATTACHMENT,
+    context->ImageBarrier(m_prefilter, EImageLayout::COLOR_ATTACHMENT,
                           EImageLayout::SHADER_READ_ONLY, 6, nMip);
   }
 
-  context->ImageBarrier(this->m_brdf, EImageLayout::UNDEFINED,
+  context->ImageBarrier(m_brdf, EImageLayout::UNDEFINED,
                         EImageLayout::COLOR_ATTACHMENT);
 
   {
     RenderPassBeginInfo beginInfo = {};
-    beginInfo.framebuffer = this->m_brdfFB;
-    beginInfo.renderPass = this->m_brdfRP;
+    beginInfo.framebuffer = m_brdfFB;
+    beginInfo.renderPass = m_brdfRP;
     beginInfo.clearValues = Vector{clearValue};
     beginInfo.renderArea.extent = {BRDF_SIZE, BRDF_SIZE};
 
@@ -218,16 +218,16 @@ void IBLGenerator::Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx)
     context->SetViewport(viewport);
     context->SetScissor(scissor);
 
-    context->BindVertexBuffers(Vector{this->m_sqVBO});
-    context->BindIndexBuffer(this->m_sqIBO);
-    context->BindPipeline(this->m_brdfPipeline);
+    context->BindVertexBuffers(Vector{m_sqVBO});
+    context->BindIndexBuffer(m_sqIBO);
+    context->BindPipeline(m_brdfPipeline);
 
     context->DrawIndexed(6);
 
     context->EndRenderPass();
   }
 
-  context->ImageBarrier(this->m_brdf, EImageLayout::COLOR_ATTACHMENT,
+  context->ImageBarrier(m_brdf, EImageLayout::COLOR_ATTACHMENT,
                         EImageLayout::SHADER_READ_ONLY);
 }
 
@@ -242,14 +242,14 @@ void IBLGenerator::CreateDescriptors()
   DescriptorSetLayoutCreateInfo irradianceLayoutInfo = {};
   irradianceLayoutInfo.bindings = Vector{samplerBinding};
 
-  this->m_irradianceSetLayout =
-      this->m_device->CreateDescriptorSetLayout(irradianceLayoutInfo);
+  m_irradianceSetLayout =
+      m_device->CreateDescriptorSetLayout(irradianceLayoutInfo);
 
   DescriptorSetLayoutCreateInfo prefilterLayoutInfo = {};
   prefilterLayoutInfo.bindings = Vector{samplerBinding};
 
-  this->m_prefilterSetLayout =
-      this->m_device->CreateDescriptorSetLayout(prefilterLayoutInfo);
+  m_prefilterSetLayout =
+      m_device->CreateDescriptorSetLayout(prefilterLayoutInfo);
 
   DescriptorPoolSize poolSize = {};
   poolSize.nDescriptorCount = 1;
@@ -259,13 +259,13 @@ void IBLGenerator::CreateDescriptors()
   poolInfo.nMaxSets = 1;
   poolInfo.poolSizes = Vector{poolSize};
 
-  this->m_irradiancePool = this->m_device->CreateDescriptorPool(poolInfo);
-  this->m_prefilterPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_irradiancePool = m_device->CreateDescriptorPool(poolInfo);
+  m_prefilterPool = m_device->CreateDescriptorPool(poolInfo);
 
-  this->m_irradianceSet = this->m_device->CreateDescriptorSet(
-      this->m_irradiancePool, this->m_irradianceSetLayout);
-  this->m_prefilterSet = this->m_device->CreateDescriptorSet(
-      this->m_prefilterPool, this->m_prefilterSetLayout);
+  m_irradianceSet = m_device->CreateDescriptorSet(
+      m_irradiancePool, m_irradianceSetLayout);
+  m_prefilterSet = m_device->CreateDescriptorSet(
+      m_prefilterPool, m_prefilterSetLayout);
 
   /* View projection descriptor set */
   DescriptorSetLayoutBinding viewProjBinding = {};
@@ -277,8 +277,8 @@ void IBLGenerator::CreateDescriptors()
   DescriptorSetLayoutCreateInfo vpLayoutInfo = {};
   vpLayoutInfo.bindings = Vector{viewProjBinding};
 
-  this->m_viewProjSetLayout =
-      this->m_device->CreateDescriptorSetLayout(vpLayoutInfo);
+  m_viewProjSetLayout =
+      m_device->CreateDescriptorSetLayout(vpLayoutInfo);
 
   DescriptorPoolSize vpPoolSize = {};
   vpPoolSize.nDescriptorCount = 1;
@@ -288,10 +288,10 @@ void IBLGenerator::CreateDescriptors()
   vpPoolInfo.nMaxSets = 1;
   vpPoolInfo.poolSizes = Vector{vpPoolSize};
 
-  this->m_viewProjPool = this->m_device->CreateDescriptorPool(vpPoolInfo);
+  m_viewProjPool = m_device->CreateDescriptorPool(vpPoolInfo);
 
-  this->m_viewProjSet = this->m_device->CreateDescriptorSet(
-      this->m_viewProjPool, this->m_viewProjSetLayout);
+  m_viewProjSet = m_device->CreateDescriptorSet(
+      m_viewProjPool, m_viewProjSetLayout);
 }
 
 void IBLGenerator::CreateRenderPasses()
@@ -319,7 +319,7 @@ void IBLGenerator::CreateRenderPasses()
   irradianceRPInfo.subpasses = Vector{irradianceSubpass};
   irradianceRPInfo.dependencies = GetDefaultSubpassDependencies(true);
 
-  this->m_irradianceRP = this->m_device->CreateRenderPass(irradianceRPInfo);
+  m_irradianceRP = m_device->CreateRenderPass(irradianceRPInfo);
 
   /* Prefilter render pass */
   AttachmentDescription prefilterAttachment = {};
@@ -344,7 +344,7 @@ void IBLGenerator::CreateRenderPasses()
   prefilterRPInfo.subpasses = Vector{prefilterSubpass};
   prefilterRPInfo.dependencies = GetDefaultSubpassDependencies(true);
 
-  this->m_prefilterRP = this->m_device->CreateRenderPass(prefilterRPInfo);
+  m_prefilterRP = m_device->CreateRenderPass(prefilterRPInfo);
 
   /* BRDF render pass */
   AttachmentDescription brdfAttachment = {};
@@ -369,7 +369,7 @@ void IBLGenerator::CreateRenderPasses()
   brdfRPInfo.subpasses = Vector{brdfSubpass};
   brdfRPInfo.dependencies = GetDefaultSubpassDependencies();
 
-  this->m_brdfRP = this->m_device->CreateRenderPass(brdfRPInfo);
+  m_brdfRP = m_device->CreateRenderPass(brdfRPInfo);
 }
 
 void IBLGenerator::CreatePipelines()
@@ -429,11 +429,11 @@ void IBLGenerator::CreatePipelines()
   pushRange.nSize = sizeof(GPUMath::Mat4) * 2;
 
   PipelineLayoutCreateInfo irradianceLayoutInfo = {};
-  irradianceLayoutInfo.setLayouts = {this->m_irradianceSetLayout};
+  irradianceLayoutInfo.setLayouts = {m_irradianceSetLayout};
   irradianceLayoutInfo.pushConstantRanges = {pushRange};
 
-  this->m_irradianceLayout =
-      this->m_device->CreatePipelineLayout(irradianceLayoutInfo);
+  m_irradianceLayout =
+      m_device->CreatePipelineLayout(irradianceLayoutInfo);
 
   GraphicsPipelineCreateInfo irradiancePipelineInfo = {};
   irradiancePipelineInfo.colorBlendState = blendState;
@@ -444,13 +444,13 @@ void IBLGenerator::CreatePipelines()
   irradiancePipelineInfo.rasterizationState = iblRaster;
   irradiancePipelineInfo.multisampleState = iblMS;
   irradiancePipelineInfo.shaders = {irradianceVS, irradiancePS};
-  irradiancePipelineInfo.pipelineLayout = this->m_irradianceLayout;
+  irradiancePipelineInfo.pipelineLayout = m_irradianceLayout;
   irradiancePipelineInfo.topology = EPrimitiveTopology::TRIANGLE_LIST;
   irradiancePipelineInfo.depthStencilState = dsState;
-  irradiancePipelineInfo.renderPass = this->m_irradianceRP;
+  irradiancePipelineInfo.renderPass = m_irradianceRP;
 
-  this->m_irradiancePipeline =
-      this->m_device->CreateGraphicsPipeline(irradiancePipelineInfo);
+  m_irradiancePipeline =
+      m_device->CreateGraphicsPipeline(irradiancePipelineInfo);
 
   /* Prefilter pipeline */
   VertexInputBinding prefilterBindingDesc(1);
@@ -476,12 +476,12 @@ void IBLGenerator::CreatePipelines()
   pushRange.nSize = sizeof(uint32_t) * 2;
 
   PipelineLayoutCreateInfo prefilterLayoutInfo = {};
-  prefilterLayoutInfo.setLayouts = {this->m_prefilterSetLayout,
-                                    this->m_viewProjSetLayout};
+  prefilterLayoutInfo.setLayouts = {m_prefilterSetLayout,
+                                    m_viewProjSetLayout};
   prefilterLayoutInfo.pushConstantRanges = {pushRange};
 
-  this->m_prefilterLayout =
-      this->m_device->CreatePipelineLayout(prefilterLayoutInfo);
+  m_prefilterLayout =
+      m_device->CreatePipelineLayout(prefilterLayoutInfo);
 
   GraphicsPipelineCreateInfo prefilterPipelineInfo = {};
   prefilterPipelineInfo.colorBlendState = blendState;
@@ -492,13 +492,13 @@ void IBLGenerator::CreatePipelines()
   prefilterPipelineInfo.rasterizationState = iblRaster;
   prefilterPipelineInfo.multisampleState = iblMS;
   prefilterPipelineInfo.shaders = {prefilterVS, prefilterPS};
-  prefilterPipelineInfo.pipelineLayout = this->m_prefilterLayout;
+  prefilterPipelineInfo.pipelineLayout = m_prefilterLayout;
   prefilterPipelineInfo.topology = EPrimitiveTopology::TRIANGLE_LIST;
   prefilterPipelineInfo.depthStencilState = dsState;
-  prefilterPipelineInfo.renderPass = this->m_prefilterRP;
+  prefilterPipelineInfo.renderPass = m_prefilterRP;
 
-  this->m_prefilterPipeline =
-      this->m_device->CreateGraphicsPipeline(prefilterPipelineInfo);
+  m_prefilterPipeline =
+      m_device->CreateGraphicsPipeline(prefilterPipelineInfo);
 
   /* BRDF pipeline */
   VertexInputBinding brdfBindingDesc(2);
@@ -525,7 +525,7 @@ void IBLGenerator::CreatePipelines()
 
   PipelineLayoutCreateInfo brdfLayoutInfo = {};
 
-  this->m_brdfLayout = this->m_device->CreatePipelineLayout(brdfLayoutInfo);
+  m_brdfLayout = m_device->CreatePipelineLayout(brdfLayoutInfo);
 
   GraphicsPipelineCreateInfo brdfPipelineInfo = {};
   brdfPipelineInfo.colorBlendState = blendState;
@@ -536,13 +536,13 @@ void IBLGenerator::CreatePipelines()
   brdfPipelineInfo.rasterizationState = iblRaster;
   brdfPipelineInfo.multisampleState = iblMS;
   brdfPipelineInfo.shaders = {brdfVS, brdfPS};
-  brdfPipelineInfo.pipelineLayout = this->m_brdfLayout;
+  brdfPipelineInfo.pipelineLayout = m_brdfLayout;
   brdfPipelineInfo.topology = EPrimitiveTopology::TRIANGLE_LIST;
   brdfPipelineInfo.depthStencilState = dsState;
-  brdfPipelineInfo.renderPass = this->m_brdfRP;
+  brdfPipelineInfo.renderPass = m_brdfRP;
 
-  this->m_brdfPipeline =
-      this->m_device->CreateGraphicsPipeline(brdfPipelineInfo);
+  m_brdfPipeline =
+      m_device->CreateGraphicsPipeline(brdfPipelineInfo);
 }
 
 void IBLGenerator::CreateResources()
@@ -601,21 +601,21 @@ void IBLGenerator::CreateResources()
   iboInfo.sharingMode = ESharingMode::EXCLUSIVE;
   iboInfo.usage = EBufferUsage::INDEX_BUFFER | EBufferUsage::TRANSFER_DST;
 
-  this->m_cubeVBO = this->m_device->CreateBuffer(vboInfo);
-  this->m_cubeIBO = this->m_device->CreateBuffer(iboInfo);
+  m_cubeVBO = m_device->CreateBuffer(vboInfo);
+  m_cubeIBO = m_device->CreateBuffer(iboInfo);
 
-  this->m_nIndexCount = indices.size();
+  m_nIndexCount = indices.size();
 
   /* Create view projection ring buffer */
   const uint32_t nViewProjectionSize = sizeof(ViewProjection);
 
   RingBufferCreateInfo viewProjInfo = {};
   viewProjInfo.nAlignment = nViewProjectionSize;
-  viewProjInfo.nFramesInFlight = this->m_nFramesInFlight;
-  viewProjInfo.nBufferSize = nViewProjectionSize * 36 * this->m_nFramesInFlight;
+  viewProjInfo.nFramesInFlight = m_nFramesInFlight;
+  viewProjInfo.nBufferSize = nViewProjectionSize * 36 * m_nFramesInFlight;
   viewProjInfo.usage = EBufferUsage::UNIFORM_BUFFER;
 
-  this->m_viewProjBuffer = this->m_device->CreateRingBuffer(viewProjInfo);
+  m_viewProjBuffer = m_device->CreateRingBuffer(viewProjInfo);
 
   TextureCreateInfo cubemapInfo = {};
   cubemapInfo.format = CUBEMAP_FORMAT;
@@ -632,14 +632,14 @@ void IBLGenerator::CreateResources()
   cubemapInfo.initialLayout = ETextureLayout::UNDEFINED;
   cubemapInfo.samples = ESampleCount::SAMPLE_1;
 
-  this->m_irradiance = this->m_device->CreateTexture(cubemapInfo);
+  m_irradiance = m_device->CreateTexture(cubemapInfo);
 
-  this->m_irradianceFBs.resize(6);
-  this->m_irradianceFaceViews.resize(6);
+  m_irradianceFBs.resize(6);
+  m_irradianceFaceViews.resize(6);
   for (uint32_t nFace = 0; nFace < 6; nFace++)
   {
     ImageViewCreateInfo viewInfo = {};
-    viewInfo.image = this->m_irradiance;
+    viewInfo.image = m_irradiance;
     viewInfo.viewType = EImageViewType::TYPE_2D;
     viewInfo.format = CUBEMAP_FORMAT;
     viewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
@@ -648,23 +648,23 @@ void IBLGenerator::CreateResources()
     viewInfo.subresourceRange.nBaseArrayLayer = nFace;
     viewInfo.subresourceRange.nLayerCount = 1;
 
-    this->m_irradianceFaceViews[nFace] =
-        this->m_device->CreateImageView(viewInfo);
+    m_irradianceFaceViews[nFace] =
+        m_device->CreateImageView(viewInfo);
 
     FramebufferCreateInfo fbInfo = {};
-    fbInfo.renderPass = this->m_irradianceRP;
-    fbInfo.attachments = Vector{this->m_irradianceFaceViews[nFace]};
+    fbInfo.renderPass = m_irradianceRP;
+    fbInfo.attachments = Vector{m_irradianceFaceViews[nFace]};
     fbInfo.nLayers = 1;
     fbInfo.nWidth = IRRADIANCE_SIZE;
     fbInfo.nHeight = IRRADIANCE_SIZE;
 
-    this->m_irradianceFBs[nFace] = this->m_device->CreateFramebuffer(fbInfo);
+    m_irradianceFBs[nFace] = m_device->CreateFramebuffer(fbInfo);
   }
 
   /* Irradiance cubemap view (for sampling) */
   ImageViewCreateInfo cubemapViewInfo = {};
   cubemapViewInfo.format = CUBEMAP_FORMAT;
-  cubemapViewInfo.image = this->m_irradiance;
+  cubemapViewInfo.image = m_irradiance;
   cubemapViewInfo.viewType = EImageViewType::TYPE_CUBE;
   cubemapViewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
   cubemapViewInfo.subresourceRange.nBaseArrayLayer = 0;
@@ -672,27 +672,27 @@ void IBLGenerator::CreateResources()
   cubemapViewInfo.subresourceRange.nBaseMipLevel = 0;
   cubemapViewInfo.subresourceRange.nLevelCount = 1;
 
-  this->m_irradianceView = this->m_device->CreateImageView(cubemapViewInfo);
+  m_irradianceView = m_device->CreateImageView(cubemapViewInfo);
 
   cubemapInfo.extent.width = PREFILTER_SIZE;
   cubemapInfo.extent.height = PREFILTER_SIZE;
   cubemapInfo.nMipLevels = MIP_LEVELS;
 
-  this->m_prefilter = this->m_device->CreateTexture(cubemapInfo);
+  m_prefilter = m_device->CreateTexture(cubemapInfo);
 
-  this->m_prefilterFBs.resize(MIP_LEVELS);
-  this->m_prefilterFaceViews.resize(MIP_LEVELS);
+  m_prefilterFBs.resize(MIP_LEVELS);
+  m_prefilterFaceViews.resize(MIP_LEVELS);
   for (uint32_t nMip = 0; nMip < MIP_LEVELS; nMip++)
   {
     const uint32_t nMipSize = PREFILTER_SIZE >> nMip;
 
-    this->m_prefilterFBs[nMip].resize(6);
-    this->m_prefilterFaceViews[nMip].resize(6);
+    m_prefilterFBs[nMip].resize(6);
+    m_prefilterFaceViews[nMip].resize(6);
 
     for (uint32_t nFace = 0; nFace < 6; nFace++)
     {
       ImageViewCreateInfo viewInfo = {};
-      viewInfo.image = this->m_prefilter;
+      viewInfo.image = m_prefilter;
       viewInfo.viewType = EImageViewType::TYPE_2D;
       viewInfo.format = CUBEMAP_FORMAT;
       viewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
@@ -701,26 +701,26 @@ void IBLGenerator::CreateResources()
       viewInfo.subresourceRange.nBaseMipLevel = nMip;
       viewInfo.subresourceRange.nLevelCount = 1;
 
-      this->m_prefilterFaceViews[nMip][nFace] =
-          this->m_device->CreateImageView(viewInfo);
+      m_prefilterFaceViews[nMip][nFace] =
+          m_device->CreateImageView(viewInfo);
 
       FramebufferCreateInfo fbInfo = {};
-      fbInfo.renderPass = this->m_prefilterRP;
+      fbInfo.renderPass = m_prefilterRP;
       fbInfo.nWidth = nMipSize;
       fbInfo.nHeight = nMipSize;
-      fbInfo.attachments = Vector{this->m_prefilterFaceViews[nMip][nFace]};
+      fbInfo.attachments = Vector{m_prefilterFaceViews[nMip][nFace]};
       fbInfo.nLayers = 1;
 
-      this->m_prefilterFBs[nMip][nFace] =
-          this->m_device->CreateFramebuffer(fbInfo);
+      m_prefilterFBs[nMip][nFace] =
+          m_device->CreateFramebuffer(fbInfo);
     }
   }
 
   /* Prefilter cubemap view (for sampling) */
-  cubemapViewInfo.image = this->m_prefilter;
+  cubemapViewInfo.image = m_prefilter;
   cubemapViewInfo.subresourceRange.nLevelCount = MIP_LEVELS;
 
-  this->m_prefilterView = this->m_device->CreateImageView(cubemapViewInfo);
+  m_prefilterView = m_device->CreateImageView(cubemapViewInfo);
 
   TextureCreateInfo brdfTexInfo = {};
   brdfTexInfo.format = BRDF_FORMAT;
@@ -734,11 +734,11 @@ void IBLGenerator::CreateResources()
   brdfTexInfo.initialLayout = ETextureLayout::UNDEFINED;
   brdfTexInfo.tiling = ETextureTiling::OPTIMAL;
 
-  this->m_brdf = this->m_device->CreateTexture(brdfTexInfo);
+  m_brdf = m_device->CreateTexture(brdfTexInfo);
 
   ImageViewCreateInfo brdfFaceViewInfo = {};
   brdfFaceViewInfo.format = BRDF_FORMAT;
-  brdfFaceViewInfo.image = this->m_brdf;
+  brdfFaceViewInfo.image = m_brdf;
   brdfFaceViewInfo.viewType = EImageViewType::TYPE_2D;
   brdfFaceViewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
   brdfFaceViewInfo.subresourceRange.nBaseArrayLayer = 0;
@@ -746,21 +746,21 @@ void IBLGenerator::CreateResources()
   brdfFaceViewInfo.subresourceRange.nBaseMipLevel = 0;
   brdfFaceViewInfo.subresourceRange.nLevelCount = 1;
 
-  this->m_brdfFaceView = this->m_device->CreateImageView(brdfFaceViewInfo);
+  m_brdfFaceView = m_device->CreateImageView(brdfFaceViewInfo);
 
   FramebufferCreateInfo brdfFBInfo = {};
   brdfFBInfo.nWidth = BRDF_SIZE;
   brdfFBInfo.nHeight = BRDF_SIZE;
-  brdfFBInfo.renderPass = this->m_brdfRP;
+  brdfFBInfo.renderPass = m_brdfRP;
   brdfFBInfo.nLayers = 1;
-  brdfFBInfo.attachments = Vector{this->m_brdfFaceView};
+  brdfFBInfo.attachments = Vector{m_brdfFaceView};
 
-  this->m_brdfFB = this->m_device->CreateFramebuffer(brdfFBInfo);
+  m_brdfFB = m_device->CreateFramebuffer(brdfFBInfo);
 
   /* BRDF sampling view */
   ImageViewCreateInfo brdfViewInfo = {};
   brdfViewInfo.format = BRDF_FORMAT;
-  brdfViewInfo.image = this->m_brdf;
+  brdfViewInfo.image = m_brdf;
   brdfViewInfo.viewType = EImageViewType::TYPE_2D;
   brdfViewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
   brdfViewInfo.subresourceRange.nBaseArrayLayer = 0;
@@ -768,5 +768,5 @@ void IBLGenerator::CreateResources()
   brdfViewInfo.subresourceRange.nBaseMipLevel = 0;
   brdfViewInfo.subresourceRange.nLevelCount = 1;
 
-  this->m_brdfView = this->m_device->CreateImageView(brdfViewInfo);
+  m_brdfView = m_device->CreateImageView(brdfViewInfo);
 }

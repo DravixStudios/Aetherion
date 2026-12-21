@@ -9,9 +9,9 @@
  */
 void GBufferPass::Init(Ref<Device> device)
 {
-  this->m_device = device;
-  this->m_gbuffer.SetSamples(this->m_sampleCount);
-  this->m_gbuffer.Init(device, 1,
+  m_device = device;
+  m_gbuffer.SetSamples(m_sampleCount);
+  m_gbuffer.Init(device, 1,
                        1); // Start with dummy size, will resize later
 }
 
@@ -23,8 +23,8 @@ void GBufferPass::Init(Ref<Device> device)
  */
 void GBufferPass::Resize(uint32_t nWidth, uint32_t nHeight)
 {
-  this->SetDimensions(nWidth, nHeight);
-  this->m_gbuffer.Resize(nWidth, nHeight);
+  SetDimensions(nWidth, nHeight);
+  m_gbuffer.Resize(nWidth, nHeight);
 }
 
 /**
@@ -34,18 +34,18 @@ void GBufferPass::Resize(uint32_t nWidth, uint32_t nHeight)
  */
 void GBufferPass::ImportResources(RenderGraph &graph)
 {
-  this->m_output.albedo = graph.ImportTexture(this->m_gbuffer.GetAlbedo(),
-                                              this->m_gbuffer.GetAlbedoView());
-  this->m_output.normal = graph.ImportTexture(this->m_gbuffer.GetNormal(),
-                                              this->m_gbuffer.GetNormalView());
-  this->m_output.orm = graph.ImportTexture(this->m_gbuffer.GetORM(),
-                                           this->m_gbuffer.GetORMView());
-  this->m_output.emissive = graph.ImportTexture(
-      this->m_gbuffer.GetEmissive(), this->m_gbuffer.GetEmissiveView());
-  this->m_output.bentNormal = graph.ImportTexture(
-      this->m_gbuffer.GetBentNormal(), this->m_gbuffer.GetBentNormalView());
-  this->m_output.depth = graph.ImportTexture(this->m_gbuffer.GetDepth(),
-                                             this->m_gbuffer.GetDepthView());
+  m_output.albedo = graph.ImportTexture(m_gbuffer.GetAlbedo(),
+                                              m_gbuffer.GetAlbedoView());
+  m_output.normal = graph.ImportTexture(m_gbuffer.GetNormal(),
+                                              m_gbuffer.GetNormalView());
+  m_output.orm = graph.ImportTexture(m_gbuffer.GetORM(),
+                                           m_gbuffer.GetORMView());
+  m_output.emissive = graph.ImportTexture(
+      m_gbuffer.GetEmissive(), m_gbuffer.GetEmissiveView());
+  m_output.bentNormal = graph.ImportTexture(
+      m_gbuffer.GetBentNormal(), m_gbuffer.GetBentNormalView());
+  m_output.depth = graph.ImportTexture(m_gbuffer.GetDepth(),
+                                             m_gbuffer.GetDepthView());
 }
 
 /**
@@ -56,14 +56,14 @@ void GBufferPass::ImportResources(RenderGraph &graph)
 void GBufferPass::SetupNode(RenderGraphBuilder &builder)
 {
   /* Use imported textures */
-  builder.UseColorOutput(this->m_output.albedo, EImageLayout::SHADER_READ_ONLY);
-  builder.UseColorOutput(this->m_output.normal, EImageLayout::SHADER_READ_ONLY);
-  builder.UseColorOutput(this->m_output.orm, EImageLayout::SHADER_READ_ONLY);
-  builder.UseColorOutput(this->m_output.emissive,
+  builder.UseColorOutput(m_output.albedo, EImageLayout::SHADER_READ_ONLY);
+  builder.UseColorOutput(m_output.normal, EImageLayout::SHADER_READ_ONLY);
+  builder.UseColorOutput(m_output.orm, EImageLayout::SHADER_READ_ONLY);
+  builder.UseColorOutput(m_output.emissive,
                          EImageLayout::SHADER_READ_ONLY);
-  builder.UseDepthOutput(this->m_output.depth, EImageLayout::SHADER_READ_ONLY);
+  builder.UseDepthOutput(m_output.depth, EImageLayout::SHADER_READ_ONLY);
 
-  builder.SetDimensions(this->m_nWidth, this->m_nHeight);
+  builder.SetDimensions(m_nWidth, m_nHeight);
 }
 
 /**
@@ -72,18 +72,18 @@ void GBufferPass::SetupNode(RenderGraphBuilder &builder)
 void GBufferPass::Execute(Ref<GraphicsContext> context,
                           RenderGraphContext &graphCtx, uint32_t nFrameIndex)
 {
-  context->BindPipeline(this->m_pipeline);
+  context->BindPipeline(m_pipeline);
 
   const Viewport vp{0.f,
                     0.f,
-                    static_cast<float>(this->m_nWidth),
-                    static_cast<float>(this->m_nHeight),
+                    static_cast<float>(m_nWidth),
+                    static_cast<float>(m_nHeight),
                     0.f,
                     1.f};
   context->SetViewport(vp);
-  context->SetScissor({{0, 0}, {this->m_nWidth, this->m_nHeight}});
+  context->SetScissor({{0, 0}, {m_nWidth, m_nHeight}});
 
-  context->BindDescriptorSets(0, {this->m_sceneSet, this->m_bindlessSet});
+  context->BindDescriptorSets(0, {m_sceneSet, m_bindlessSet});
 
   uint32_t nCurrentOffset = 0;
 
@@ -93,27 +93,27 @@ void GBufferPass::Execute(Ref<GraphicsContext> context,
     uint32_t nMaterialAlignment;
   } pcData;
 
-  pcData.nWvpAlignment = this->m_nWvpAlignment;
-  pcData.nMaterialAlignment = this->m_nMaterialAlignment;
+  pcData.nWvpAlignment = m_nWvpAlignment;
+  pcData.nMaterialAlignment = m_nMaterialAlignment;
 
-  context->PushConstants(this->m_pipelineLayout, EShaderStage::VERTEX, 0,
+  context->PushConstants(m_pipelineLayout, EShaderStage::VERTEX, 0,
                          sizeof(pcData), &pcData);
 
-  for (uint32_t i = 0; i < this->m_nBlockCount; i++)
+  for (uint32_t i = 0; i < m_nBlockCount; i++)
   {
-    Ref<GPUBuffer> VBO = this->m_blocks[i].vertexBuffer;
-    Ref<GPUBuffer> IBO = this->m_blocks[i].indexBuffer;
+    Ref<GPUBuffer> VBO = m_blocks[i].vertexBuffer;
+    Ref<GPUBuffer> IBO = m_blocks[i].indexBuffer;
 
     context->BindVertexBuffers({VBO});
     context->BindIndexBuffer(IBO, EIndexType::UINT32);
 
     context->DrawIndexedIndirect(
-        this->m_indirectBuffer->GetBuffer(), nCurrentOffset,
-        this->m_countBuffer, i * sizeof(uint32_t), this->m_nMaxBatchesPerBlock,
+        m_indirectBuffer->GetBuffer(), nCurrentOffset,
+        m_countBuffer, i * sizeof(uint32_t), m_nMaxBatchesPerBlock,
         sizeof(DrawIndexedIndirectCommand));
 
     nCurrentOffset +=
-        this->m_nMaxBatchesPerBlock * sizeof(DrawIndexedIndirectCommand);
+        m_nMaxBatchesPerBlock * sizeof(DrawIndexedIndirectCommand);
   }
 }
 
@@ -137,42 +137,42 @@ void GBufferPass::SetSceneData(
     uint32_t nMaxBatchesPerBlock, uint32_t nWvpAlignment,
     uint32_t nMaterialAlignment)
 {
-  this->m_sceneSet = sceneSet;
-  this->m_sceneSetLayout = sceneSetLayout;
+  m_sceneSet = sceneSet;
+  m_sceneSetLayout = sceneSetLayout;
 
-  this->m_bindlessSet = bindlessSet;
-  this->m_bindlessSetLayout = bindlessSetLayout;
+  m_bindlessSet = bindlessSet;
+  m_bindlessSetLayout = bindlessSetLayout;
 
-  this->m_blocks = blocks;
-  this->m_nBlockCount = nBlockCount;
+  m_blocks = blocks;
+  m_nBlockCount = nBlockCount;
 
-  this->m_countBuffer = countBuffer;
-  this->m_indirectBuffer = indirectBuffer;
+  m_countBuffer = countBuffer;
+  m_indirectBuffer = indirectBuffer;
 
-  this->m_nIndirectOffset = nIndirectOffset;
+  m_nIndirectOffset = nIndirectOffset;
 
-  this->m_nTotalBatches = nTotalBatches;
+  m_nTotalBatches = nTotalBatches;
 
-  this->m_nMaxBatchesPerBlock = nMaxBatchesPerBlock;
+  m_nMaxBatchesPerBlock = nMaxBatchesPerBlock;
 
-  this->m_nWvpAlignment = nWvpAlignment;
-  this->m_nMaterialAlignment = nMaterialAlignment;
+  m_nWvpAlignment = nWvpAlignment;
+  m_nMaterialAlignment = nMaterialAlignment;
 
-  if (this->m_device && !this->m_pipeline)
+  if (m_device && !m_pipeline)
   {
-    this->CreatePipeline();
+    CreatePipeline();
   }
 }
 
 void GBufferPass::CreatePipeline()
 {
   PipelineLayoutCreateInfo plInfo = {};
-  plInfo.setLayouts = {this->m_sceneSetLayout, this->m_bindlessSetLayout};
+  plInfo.setLayouts = {m_sceneSetLayout, m_bindlessSetLayout};
   plInfo.pushConstantRanges = {
       {EShaderStage::VERTEX, 0, 2 * sizeof(uint32_t)} // wvpAlignment
   };
 
-  this->m_pipelineLayout = this->m_device->CreatePipelineLayout(plInfo);
+  m_pipelineLayout = m_device->CreatePipelineLayout(plInfo);
 
   /* Compile shaders (GLSL) */
   Ref<Shader> vertexShader = Shader::CreateShared();
@@ -196,7 +196,7 @@ void GBufferPass::CreatePipeline()
       {2, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, texCoord)}};
 
   /* Multisampling */
-  switch (this->m_sampleCount)
+  switch (m_sampleCount)
   {
   case ESampleCount::SAMPLE_1:
     pipelineInfo.multisampleState.nSampleCount = 1;
@@ -246,7 +246,7 @@ void GBufferPass::CreatePipeline()
   /* Attachment 0: Base color - RGBA16_FLOAT */
   AttachmentDescription colorAttachment = {};
   colorAttachment.format = GBufferLayout::ALBEDO;
-  colorAttachment.sampleCount = this->m_sampleCount;
+  colorAttachment.sampleCount = m_sampleCount;
   colorAttachment.initialLayout = EImageLayout::UNDEFINED;
   colorAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   colorAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -257,7 +257,7 @@ void GBufferPass::CreatePipeline()
   /* Attachment 1: Normal - RGBA16_FLOAT */
   AttachmentDescription normalAttachment = {};
   normalAttachment.format = GBufferLayout::NORMAL;
-  normalAttachment.sampleCount = this->m_sampleCount;
+  normalAttachment.sampleCount = m_sampleCount;
   normalAttachment.initialLayout = EImageLayout::UNDEFINED;
   normalAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   normalAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -268,7 +268,7 @@ void GBufferPass::CreatePipeline()
   /* Attachment 2: ORM - RGBA16_FLOAT */
   AttachmentDescription ormAttachment = {};
   ormAttachment.format = GBufferLayout::ORM;
-  ormAttachment.sampleCount = this->m_sampleCount;
+  ormAttachment.sampleCount = m_sampleCount;
   ormAttachment.initialLayout = EImageLayout::UNDEFINED;
   ormAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   ormAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -279,7 +279,7 @@ void GBufferPass::CreatePipeline()
   /* Attachment 3: Emissive - RGBA16_FLOAT */
   AttachmentDescription emissiveAttachment = {};
   emissiveAttachment.format = GBufferLayout::EMISSIVE;
-  emissiveAttachment.sampleCount = this->m_sampleCount;
+  emissiveAttachment.sampleCount = m_sampleCount;
   emissiveAttachment.initialLayout = EImageLayout::UNDEFINED;
   emissiveAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   emissiveAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -290,7 +290,7 @@ void GBufferPass::CreatePipeline()
   /* Attachment 4: Depth */
   AttachmentDescription depthAttachment = {};
   depthAttachment.format = GBufferLayout::DEPTH;
-  depthAttachment.sampleCount = this->m_sampleCount;
+  depthAttachment.sampleCount = m_sampleCount;
   depthAttachment.initialLayout = EImageLayout::UNDEFINED;
   depthAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   depthAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -315,16 +315,16 @@ void GBufferPass::CreatePipeline()
   subpass.depthStencilAttachment = {4, EImageLayout::DEPTH_STENCIL_ATTACHMENT};
   rpInfo.subpasses = {subpass};
 
-  this->m_compatRenderPass = this->m_device->CreateRenderPass(rpInfo);
+  m_compatRenderPass = m_device->CreateRenderPass(rpInfo);
 
   /* Set color formats for Dynamic rendering */
   pipelineInfo.colorFormats = {GBufferLayout::ALBEDO, GBufferLayout::NORMAL,
                                GBufferLayout::ORM, GBufferLayout::EMISSIVE};
 
   pipelineInfo.depthFormat = GBufferLayout::DEPTH;
-  pipelineInfo.renderPass = this->m_compatRenderPass;
-  pipelineInfo.pipelineLayout = this->m_pipelineLayout;
+  pipelineInfo.renderPass = m_compatRenderPass;
+  pipelineInfo.pipelineLayout = m_pipelineLayout;
   pipelineInfo.nSubpass = 0;
 
-  this->m_pipeline = this->m_device->CreateGraphicsPipeline(pipelineInfo);
+  m_pipeline = m_device->CreateGraphicsPipeline(pipelineInfo);
 }

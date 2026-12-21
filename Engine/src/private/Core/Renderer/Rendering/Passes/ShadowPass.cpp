@@ -16,7 +16,7 @@
  */
 void ShadowPass::Init(Ref<Device> device)
 {
-  this->m_device = device;
+  m_device = device;
 }
 
 /**
@@ -27,8 +27,8 @@ void ShadowPass::Init(Ref<Device> device)
  */
 void ShadowPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
 }
 
 /**
@@ -39,7 +39,7 @@ void ShadowPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
  */
 void ShadowPass::Resize(uint32_t nWidth, uint32_t nHeight)
 {
-  this->SetDimensions(nWidth, nHeight);
+  SetDimensions(nWidth, nHeight);
 }
 
 /**
@@ -49,7 +49,7 @@ void ShadowPass::Resize(uint32_t nWidth, uint32_t nHeight)
  */
 void ShadowPass::SetupNode(RenderGraphBuilder &builder)
 {
-  builder.SetDimensions(this->m_nWidth, this->m_nHeight);
+  builder.SetDimensions(m_nWidth, m_nHeight);
   builder.SetComputeOnly();
 }
 
@@ -63,9 +63,9 @@ void ShadowPass::SetupNode(RenderGraphBuilder &builder)
 void ShadowPass::Execute(Ref<GraphicsContext> context,
                          RenderGraphContext &graphCtx, uint32_t nFrameIdx)
 {
-  this->m_shadowFrustumBuffer->Reset(nFrameIdx);
+  m_shadowFrustumBuffer->Reset(nFrameIdx);
 
-  this->CalculateCascadeSplits();
+  CalculateCascadeSplits();
 
   struct CascadeShaderData
   {
@@ -76,17 +76,17 @@ void ShadowPass::Execute(Ref<GraphicsContext> context,
   for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++)
   {
     shaderData.cascadeViewProj[i] =
-        GPUMath::Transpose(this->m_cascades[i].viewProj);
+        GPUMath::Transpose(m_cascades[i].viewProj);
   }
 
   shaderData.cascadeSplits =
-      Vector4(this->m_cascades[0].splitDepth, this->m_cascades[1].splitDepth,
-              this->m_cascades[2].splitDepth, this->m_cascades[3].splitDepth);
+      Vector4(m_cascades[0].splitDepth, m_cascades[1].splitDepth,
+              m_cascades[2].splitDepth, m_cascades[3].splitDepth);
 
-  this->m_cascadeBuff->Reset(nFrameIdx);
+  m_cascadeBuff->Reset(nFrameIdx);
 
   uint32_t nOffset = 0;
-  void *pData = this->m_cascadeBuff->Allocate(sizeof(shaderData), nOffset);
+  void *pData = m_cascadeBuff->Allocate(sizeof(shaderData), nOffset);
   memcpy(pData, &shaderData, sizeof(shaderData));
 
   struct ShadowPushConstants
@@ -106,57 +106,57 @@ void ShadowPass::Execute(Ref<GraphicsContext> context,
 
   for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++)
   {
-    this->DispatchShadowCulling(context, i, nFrameIdx);
+    DispatchShadowCulling(context, i, nFrameIdx);
 
     ClearValue clearValue = {};
     clearValue.depthStencil.depth = 1.f;
     clearValue.depthStencil.stencil = 0;
 
     RenderPassBeginInfo beginInfo = {};
-    beginInfo.renderPass = this->m_shadowRenderPass;
-    beginInfo.framebuffer = this->m_cascadeFramebuffers[i];
+    beginInfo.renderPass = m_shadowRenderPass;
+    beginInfo.framebuffer = m_cascadeFramebuffers[i];
     beginInfo.renderArea = scissor;
     beginInfo.clearValues = Vector{clearValue};
 
     context->BeginRenderPass(beginInfo);
-    context->BindPipeline(this->m_pipeline);
+    context->BindPipeline(m_pipeline);
     context->SetViewport(vp);
     context->SetScissor(scissor);
 
     ShadowPushConstants pc = {};
-    pc.lightViewProj = GPUMath::Transpose(this->m_cascades[i].viewProj);
-    pc.nWvpAlignment = this->m_pCullingPass->GetWVPBuffer()->GetAlignment();
+    pc.lightViewProj = GPUMath::Transpose(m_cascades[i].viewProj);
+    pc.nWvpAlignment = m_pCullingPass->GetWVPBuffer()->GetAlignment();
 
-    context->PushConstants(this->m_pipelineLayout, EShaderStage::VERTEX, 0,
+    context->PushConstants(m_pipelineLayout, EShaderStage::VERTEX, 0,
                            sizeof(GPUMath::Mat4) + sizeof(uint32_t), &pc);
 
-    Ref<GPURingBuffer> indirectBuff = this->m_shadowIndirectBuffers[i];
+    Ref<GPURingBuffer> indirectBuff = m_shadowIndirectBuffers[i];
     indirectBuff->Reset(nFrameIdx);
-    context->BindDescriptorSets(0, {this->m_sceneSet});
+    context->BindDescriptorSets(0, {m_sceneSet});
 
     const uint32_t nBaseOffset = indirectBuff->GetPerFrameSize() * nFrameIdx;
     uint32_t nCurrentOffset = nBaseOffset;
     MAYBE_UNUSED uint32_t nTotalBatches =
-        this->m_pCullingPass->GetTotalBatches();
+        m_pCullingPass->GetTotalBatches();
 
-    for (uint32_t j = 0; j < this->m_nBlockCount; j++)
+    for (uint32_t j = 0; j < m_nBlockCount; j++)
     {
-      Ref<GPUBuffer> VBO = this->m_blocks[j].vertexBuffer;
-      Ref<GPUBuffer> IBO = this->m_blocks[j].indexBuffer;
+      Ref<GPUBuffer> VBO = m_blocks[j].vertexBuffer;
+      Ref<GPUBuffer> IBO = m_blocks[j].indexBuffer;
 
       context->BindVertexBuffers({VBO});
       context->BindIndexBuffer(IBO, EIndexType::UINT32);
 
-      Ref<GPURingBuffer> countBuffer = this->m_shadowCountBuffers[i];
+      Ref<GPURingBuffer> countBuffer = m_shadowCountBuffers[i];
       const uint32_t nCountOffset = nFrameIdx * j * sizeof(uint32_t);
 
       context->DrawIndexedIndirect(
           indirectBuff->GetBuffer(), nCurrentOffset,
-          this->m_shadowCountBuffers[i]->GetBuffer(), nCountOffset,
-          this->m_pCullingPass->GetMaxBatchesPerBlock(),
+          m_shadowCountBuffers[i]->GetBuffer(), nCountOffset,
+          m_pCullingPass->GetMaxBatchesPerBlock(),
           sizeof(DrawIndexedIndirectCommand));
 
-      nCurrentOffset += this->m_pCullingPass->GetMaxBatchesPerBlock() *
+      nCurrentOffset += m_pCullingPass->GetMaxBatchesPerBlock() *
                         sizeof(DrawIndexedIndirectCommand);
     }
 
@@ -168,10 +168,10 @@ void ShadowPass::SetCameraData(const GPUMath::Mat4 &view,
                                const GPUMath::Mat4 &proj, float nearPlane,
                                float farPlane)
 {
-  this->m_cameraView = view;
-  this->m_cameraProj = proj;
-  this->m_nearPlane = nearPlane;
-  this->m_farPlane = farPlane;
+  m_cameraView = view;
+  m_cameraProj = proj;
+  m_nearPlane = nearPlane;
+  m_farPlane = farPlane;
 }
 
 void ShadowPass::SetSceneData(Ref<DescriptorSet> sceneSet,
@@ -179,16 +179,16 @@ void ShadowPass::SetSceneData(Ref<DescriptorSet> sceneSet,
                               const Vector<MegaBuffer::Block> &blocks,
                               uint32_t nBlockCount)
 {
-  this->m_sceneSet = sceneSet;
-  this->m_sceneSetLayout = sceneSetLayout;
-  this->m_blocks = blocks;
-  this->m_nBlockCount = nBlockCount;
+  m_sceneSet = sceneSet;
+  m_sceneSetLayout = sceneSetLayout;
+  m_blocks = blocks;
+  m_nBlockCount = nBlockCount;
 
-  if (!this->m_bResourcesCreated)
+  if (!m_bResourcesCreated)
   {
-    this->CreateShadowResources();
-    this->CreateCullingResources();
-    this->CreatePipeline();
+    CreateShadowResources();
+    CreateCullingResources();
+    CreatePipeline();
   }
 }
 
@@ -207,7 +207,7 @@ void ShadowPass::CalculateCascadeSplits()
   static constexpr float kLambda = 0.8f;
 
   float splits[CSM_CASCADE_COUNT + 1];
-  splits[0] = this->m_nearPlane;
+  splits[0] = m_nearPlane;
 
   for (uint32_t i = 1; i <= CSM_CASCADE_COUNT; i++)
   {
@@ -215,18 +215,18 @@ void ShadowPass::CalculateCascadeSplits()
         static_cast<float>(i) / static_cast<float>(CSM_CASCADE_COUNT);
 
     const float logSplit =
-        this->m_nearPlane * std::pow(this->m_farPlane / this->m_nearPlane, p);
+        m_nearPlane * std::pow(m_farPlane / m_nearPlane, p);
 
     const float uniformSplit =
-        this->m_nearPlane + (this->m_farPlane - this->m_nearPlane) * p;
+        m_nearPlane + (m_farPlane - m_nearPlane) * p;
 
     splits[i] = kLambda * logSplit + (1.f - kLambda) * uniformSplit;
   }
 
   for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++)
   {
-    this->m_cascades[i].splitDepth = splits[i + 1];
-    this->CalculateCascadeViewProj(i, splits[i], splits[i + 1]);
+    m_cascades[i].splitDepth = splits[i + 1];
+    CalculateCascadeViewProj(i, splits[i], splits[i + 1]);
   }
 }
 
@@ -250,9 +250,9 @@ void ShadowPass::CalculateCascadeViewProj(uint32_t nCascadeIdx, float nearSplit,
                                           float farSplit)
 {
   /* Calculate local center */
-  const float tanHalfFOVY = 1.f / std::abs(this->m_cameraProj[1][1]);
+  const float tanHalfFOVY = 1.f / std::abs(m_cameraProj[1][1]);
   const float aspect =
-      std::abs(this->m_cameraProj[1][1] / this->m_cameraProj[0][0]);
+      std::abs(m_cameraProj[1][1] / m_cameraProj[0][0]);
 
   const float hn = nearSplit * tanHalfFOVY;
   const float wn = hn * aspect;
@@ -282,11 +282,11 @@ void ShadowPass::CalculateCascadeViewProj(uint32_t nCascadeIdx, float nearSplit,
     radius = std::max(radius, Vector3::Distance(localCenter, corner));
   }
 
-  const GPUMath::Mat4 cameraWorld = GPUMath::Inverse(this->m_cameraView);
+  const GPUMath::Mat4 cameraWorld = GPUMath::Inverse(m_cameraView);
   const Vector3 worldCenter = Vector3(cameraWorld * Vector4(localCenter, 1.f));
 
   /* Stable light direction and view matrix */
-  const Vector3 lightDir = Vector3::Normalize(this->m_sunDirection);
+  const Vector3 lightDir = Vector3::Normalize(m_sunDirection);
   const Vector3 up = (std::abs(lightDir.y) > .99f) ? Vector3(0.f, 0.f, 1.f)
                                                    : Vector3(0.f, 1.f, 0.f);
 
@@ -322,7 +322,7 @@ void ShadowPass::CalculateCascadeViewProj(uint32_t nCascadeIdx, float nearSplit,
   lightOrtho[2].Set(3, lightOrtho[2][3] + roundOffset.z);
   lightOrtho[3].Set(3, lightOrtho[3][3] + roundOffset.w);
 
-  this->m_cascades[nCascadeIdx].viewProj = lightOrtho * lightView;
+  m_cascades[nCascadeIdx].viewProj = lightOrtho * lightView;
 
   /*
       HOLD ON! If you're here, it's because you're researching about
@@ -352,11 +352,11 @@ void ShadowPass::CreateShadowResources()
   texInfo.imageType = ETextureDimensions::TYPE_2D;
   texInfo.initialLayout = ETextureLayout::UNDEFINED;
 
-  this->m_shadowArray = this->m_device->CreateTexture(texInfo);
+  m_shadowArray = m_device->CreateTexture(texInfo);
 
   /* Image view for the whole array */
   ImageViewCreateInfo arrayViewInfo = {};
-  arrayViewInfo.image = this->m_shadowArray;
+  arrayViewInfo.image = m_shadowArray;
   arrayViewInfo.viewType = EImageViewType::TYPE_2D_ARRAY;
   arrayViewInfo.format = GPUFormat::D32_FLOAT;
   arrayViewInfo.subresourceRange.aspectMask = EImageAspect::DEPTH;
@@ -365,15 +365,15 @@ void ShadowPass::CreateShadowResources()
   arrayViewInfo.subresourceRange.nBaseMipLevel = 0;
   arrayViewInfo.subresourceRange.nLevelCount = 1;
 
-  this->m_shadowArrayView = this->m_device->CreateImageView(arrayViewInfo);
+  m_shadowArrayView = m_device->CreateImageView(arrayViewInfo);
 
   /* One image view per cascade */
-  this->m_cascadeViews.resize(CSM_CASCADE_COUNT);
+  m_cascadeViews.resize(CSM_CASCADE_COUNT);
   for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++)
   {
     ImageViewCreateInfo viewInfo = {};
     viewInfo.format = GPUFormat::D32_FLOAT;
-    viewInfo.image = this->m_shadowArray;
+    viewInfo.image = m_shadowArray;
     viewInfo.viewType = EImageViewType::TYPE_2D;
     viewInfo.subresourceRange.aspectMask = EImageAspect::DEPTH;
     viewInfo.subresourceRange.nBaseArrayLayer = i;
@@ -381,7 +381,7 @@ void ShadowPass::CreateShadowResources()
     viewInfo.subresourceRange.nBaseMipLevel = 0;
     viewInfo.subresourceRange.nLevelCount = 1;
 
-    this->m_cascadeViews[i] = this->m_device->CreateImageView(viewInfo);
+    m_cascadeViews[i] = m_device->CreateImageView(viewInfo);
   }
 
   /* Create shadow sampler */
@@ -399,7 +399,7 @@ void ShadowPass::CreateShadowResources()
   samplerInfo.minLod = 0.f;
   samplerInfo.maxLod = 1.f;
 
-  this->m_shadowSampler = this->m_device->CreateSampler(samplerInfo);
+  m_shadowSampler = m_device->CreateSampler(samplerInfo);
 
   /* Shadow render pass */
   AttachmentDescription depthAttachment = {};
@@ -438,20 +438,20 @@ void ShadowPass::CreateShadowResources()
   rpInfo.subpasses = Vector{subpass};
   rpInfo.dependencies = Vector{inDependency, outDependency};
 
-  this->m_shadowRenderPass = this->m_device->CreateRenderPass(rpInfo);
+  m_shadowRenderPass = m_device->CreateRenderPass(rpInfo);
 
   /* Create framebuffers */
-  this->m_cascadeFramebuffers.resize(CSM_CASCADE_COUNT);
+  m_cascadeFramebuffers.resize(CSM_CASCADE_COUNT);
   for (uint32_t i = 0; i < CSM_CASCADE_COUNT; i++)
   {
     FramebufferCreateInfo fbInfo = {};
-    fbInfo.renderPass = this->m_shadowRenderPass;
-    fbInfo.attachments = {this->m_cascadeViews[i]};
+    fbInfo.renderPass = m_shadowRenderPass;
+    fbInfo.attachments = {m_cascadeViews[i]};
     fbInfo.nWidth = CSM_SHADOW_MAP_SIZE;
     fbInfo.nHeight = CSM_SHADOW_MAP_SIZE;
     fbInfo.nLayers = 1;
 
-    this->m_cascadeFramebuffers[i] = this->m_device->CreateFramebuffer(fbInfo);
+    m_cascadeFramebuffers[i] = m_device->CreateFramebuffer(fbInfo);
   }
 
   /*
@@ -468,13 +468,13 @@ void ShadowPass::CreateShadowResources()
 
   RingBufferCreateInfo uboInfo = {};
   uboInfo.nAlignment = nAlignedSize;
-  uboInfo.nBufferSize = nAlignedSize * this->m_nFramesInFlight;
-  uboInfo.nFramesInFlight = this->m_nFramesInFlight;
+  uboInfo.nBufferSize = nAlignedSize * m_nFramesInFlight;
+  uboInfo.nFramesInFlight = m_nFramesInFlight;
   uboInfo.usage = EBufferUsage::UNIFORM_BUFFER;
 
-  this->m_cascadeBuff = this->m_device->CreateRingBuffer(uboInfo);
+  m_cascadeBuff = m_device->CreateRingBuffer(uboInfo);
 
-  this->m_bResourcesCreated = true;
+  m_bResourcesCreated = true;
 }
 
 void ShadowPass::CreateCullingResources()
@@ -490,23 +490,23 @@ void ShadowPass::CreateCullingResources()
                          EBufferUsage::INDIRECT_BUFFER |
                          EBufferUsage::STORAGE_BUFFER;
     indirectInfo.nAlignment = 32;
-    indirectInfo.nFramesInFlight = this->m_nFramesInFlight;
+    indirectInfo.nFramesInFlight = m_nFramesInFlight;
     indirectInfo.nBufferSize = MAX_DRAWS * sizeof(DrawIndexedIndirectCommand);
 
-    this->m_shadowIndirectBuffers[i] =
-        this->m_device->CreateRingBuffer(indirectInfo);
+    m_shadowIndirectBuffers[i] =
+        m_device->CreateRingBuffer(indirectInfo);
 
     /* Create count buffer */
     RingBufferCreateInfo countInfo = {};
-    countInfo.nBufferSize = this->m_nFramesInFlight * 64 * sizeof(uint32_t);
+    countInfo.nBufferSize = m_nFramesInFlight * 64 * sizeof(uint32_t);
     countInfo.usage = EBufferUsage::STORAGE_BUFFER |
                       EBufferUsage::INDIRECT_BUFFER |
                       EBufferUsage::TRANSFER_DST;
     countInfo.nAlignment = 4;
-    countInfo.nFramesInFlight = this->m_nFramesInFlight;
+    countInfo.nFramesInFlight = m_nFramesInFlight;
 
-    this->m_shadowCountBuffers[i] =
-        this->m_device->CreateRingBuffer(countInfo, false);
+    m_shadowCountBuffers[i] =
+        m_device->CreateRingBuffer(countInfo, false);
   }
 
   /* Frustum ring buffer */
@@ -515,33 +515,33 @@ void ShadowPass::CreateCullingResources()
 
   RingBufferCreateInfo frustumInfo = {};
   frustumInfo.nAlignment = nAligned;
-  frustumInfo.nFramesInFlight = this->m_nFramesInFlight;
+  frustumInfo.nFramesInFlight = m_nFramesInFlight;
   frustumInfo.usage = EBufferUsage::STORAGE_BUFFER;
   frustumInfo.nBufferSize =
-      nAligned * CSM_CASCADE_COUNT * this->m_nFramesInFlight;
+      nAligned * CSM_CASCADE_COUNT * m_nFramesInFlight;
 
-  this->m_shadowFrustumBuffer = this->m_device->CreateRingBuffer(frustumInfo);
+  m_shadowFrustumBuffer = m_device->CreateRingBuffer(frustumInfo);
 
   /* Create descriptor pool */
   DescriptorPoolSize poolSize = {};
-  poolSize.nDescriptorCount = 6 * CSM_CASCADE_COUNT * this->m_nFramesInFlight;
+  poolSize.nDescriptorCount = 6 * CSM_CASCADE_COUNT * m_nFramesInFlight;
   poolSize.type = EDescriptorType::STORAGE_BUFFER;
 
   DescriptorPoolCreateInfo poolInfo = {};
-  poolInfo.nMaxSets = CSM_CASCADE_COUNT * this->m_nFramesInFlight;
+  poolInfo.nMaxSets = CSM_CASCADE_COUNT * m_nFramesInFlight;
   poolInfo.poolSizes = Vector{poolSize};
 
-  this->m_shadowCullingPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_shadowCullingPool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Reuse same layout as CullingPass */
-  Ref<DescriptorSetLayout> cullingLayout = this->m_pCullingPass->GetSetLayout();
+  Ref<DescriptorSetLayout> cullingLayout = m_pCullingPass->GetSetLayout();
 
-  this->m_shadowCullingSets.resize(CSM_CASCADE_COUNT);
+  m_shadowCullingSets.resize(CSM_CASCADE_COUNT);
 
-  std::ranges::for_each(this->m_shadowCullingSets,
+  std::ranges::for_each(m_shadowCullingSets,
                         [this](Vector<Ref<DescriptorSet>> &set)
                         {
-                          set.resize(this->m_nFramesInFlight);
+                          set.resize(m_nFramesInFlight);
                         });
 
   /*
@@ -560,56 +560,56 @@ void ShadowPass::CreateCullingResources()
   {
     /* Define per frame sizes */
     const std::array<uint32_t, 7> frameSizes = {
-        this->m_pCullingPass->GetInstanceBuffer()->GetPerFrameSize(), // 0
-        this->m_pCullingPass->GetMaterialBuffer()->GetPerFrameSize(), // 1
-        this->m_pCullingPass->GetBatchBuffer()->GetPerFrameSize(),    // 2
-        this->m_shadowIndirectBuffers[i]->GetPerFrameSize(),          // 3
-        this->m_shadowCountBuffers[i]->GetPerFrameSize(),             // 4
-        this->m_pCullingPass->GetWVPBuffer()->GetPerFrameSize(),      // 5
-        this->m_shadowFrustumBuffer->GetPerFrameSize(),               // 6
+        m_pCullingPass->GetInstanceBuffer()->GetPerFrameSize(), // 0
+        m_pCullingPass->GetMaterialBuffer()->GetPerFrameSize(), // 1
+        m_pCullingPass->GetBatchBuffer()->GetPerFrameSize(),    // 2
+        m_shadowIndirectBuffers[i]->GetPerFrameSize(),          // 3
+        m_shadowCountBuffers[i]->GetPerFrameSize(),             // 4
+        m_pCullingPass->GetWVPBuffer()->GetPerFrameSize(),      // 5
+        m_shadowFrustumBuffer->GetPerFrameSize(),               // 6
     };
 
     /* Create a descriptor set per frame in flight */
-    Vector<Ref<DescriptorSet>> &sets = this->m_shadowCullingSets[i];
-    for (uint32_t j = 0; j < this->m_nFramesInFlight; j++)
+    Vector<Ref<DescriptorSet>> &sets = m_shadowCullingSets[i];
+    for (uint32_t j = 0; j < m_nFramesInFlight; j++)
     {
-      sets[j] = this->m_device->CreateDescriptorSet(this->m_shadowCullingPool,
+      sets[j] = m_device->CreateDescriptorSet(m_shadowCullingPool,
                                                     cullingLayout);
 
       Ref<DescriptorSet> &set = sets[j];
       /* Binding 0: Instance data */
       set->WriteBuffer(0, 0,
-                       {this->m_pCullingPass->GetInstanceBuffer()->GetBuffer(),
+                       {m_pCullingPass->GetInstanceBuffer()->GetBuffer(),
                         frameSizes[0] * j, frameSizes[0]});
 
       /* Binding 1: Material data (Unused) */
       set->WriteBuffer(1, 0,
-                       {this->m_pCullingPass->GetMaterialBuffer()->GetBuffer(),
+                       {m_pCullingPass->GetMaterialBuffer()->GetBuffer(),
                         frameSizes[1] * j, frameSizes[2]});
 
       /* Binding 1: Batch data */
       set->WriteBuffer(2, 0,
-                       {this->m_pCullingPass->GetBatchBuffer()->GetBuffer(),
+                       {m_pCullingPass->GetBatchBuffer()->GetBuffer(),
                         frameSizes[2] * j, frameSizes[2]});
 
       /* Binding 2: Output commands */
       set->WriteBuffer(3, 0,
-                       {this->m_shadowIndirectBuffers[i]->GetBuffer(),
+                       {m_shadowIndirectBuffers[i]->GetBuffer(),
                         frameSizes[3] * j, frameSizes[3]});
 
       /* Binding 3: Draw count */
       set->WriteBuffer(4, 0,
-                       {this->m_shadowCountBuffers[i]->GetBuffer(),
+                       {m_shadowCountBuffers[i]->GetBuffer(),
                         frameSizes[4] * j, frameSizes[4]});
 
       /* Binding 4: WVP Data */
       set->WriteBuffer(5, 0,
-                       {this->m_pCullingPass->GetWVPBuffer()->GetBuffer(),
+                       {m_pCullingPass->GetWVPBuffer()->GetBuffer(),
                         frameSizes[5] * j, frameSizes[5]});
 
       /* Binding 5: Frustum data */
       set->WriteBuffer(6, 0,
-                       {this->m_shadowFrustumBuffer->GetBuffer(),
+                       {m_shadowFrustumBuffer->GetBuffer(),
                         frameSizes[6] * j, frameSizes[6]});
 
       set->UpdateWrites();
@@ -629,23 +629,23 @@ void ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context,
 {
   /* Reset count buffer to 0 */
   Ref<GPUBuffer> countBuffer =
-      this->m_shadowCountBuffers[nCascadeIdx]->GetBuffer();
+      m_shadowCountBuffers[nCascadeIdx]->GetBuffer();
   const uint32_t nCountStride = 64 * sizeof(uint32_t);
   const uint32_t nCountOffset = nFrameIdx * nCountStride;
   context->FillBuffer(countBuffer, nCountOffset, nCountStride, 0);
   context->BufferMemoryBarrier(countBuffer, EAccess::TRANSFER_WRITE,
                                EAccess::SHADER_WRITE);
 
-  if (this->m_pCullingPass->GetTotalBatches() == 0)
+  if (m_pCullingPass->GetTotalBatches() == 0)
   {
     return;
   }
 
-  const CascadeData cascade = this->m_cascades[nCascadeIdx];
+  const CascadeData cascade = m_cascades[nCascadeIdx];
 
   /* Calculate frustum planes for this cascade */
   Vector4 frustumPlanes[6];
-  this->ExtractFrustumPlanes(cascade.viewProj, frustumPlanes);
+  ExtractFrustumPlanes(cascade.viewProj, frustumPlanes);
 
   FrustumData frustumData = {};
   frustumData.viewProj = GPUMath::Transpose(cascade.viewProj);
@@ -653,14 +653,14 @@ void ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context,
 
   /* Upload frustum data to the ring buffer */
   uint32_t nFrustumOffset = 0;
-  void *pFrustumData = this->m_shadowFrustumBuffer->Allocate(
+  void *pFrustumData = m_shadowFrustumBuffer->Allocate(
       sizeof(frustumData), nFrustumOffset);
 
   memcpy(pFrustumData, &frustumData, sizeof(frustumData));
 
-  context->BindPipeline(this->m_pCullingPass->GetPipeline());
+  context->BindPipeline(m_pCullingPass->GetPipeline());
   context->BindDescriptorSets(
-      0, {this->m_shadowCullingSets[nCascadeIdx][nFrameIdx]});
+      0, {m_shadowCullingSets[nCascadeIdx][nFrameIdx]});
 
   /* Push constants */
   struct
@@ -673,26 +673,26 @@ void ShadowPass::DispatchShadowCulling(Ref<GraphicsContext> context,
     uint32_t nMaxDrawsPerBlock;
   } pushData;
 
-  pushData.nTotalBatches = this->m_pCullingPass->GetTotalBatches();
-  pushData.nWvpAlignment = this->m_pCullingPass->GetWVPBuffer()->GetAlignment();
+  pushData.nTotalBatches = m_pCullingPass->GetTotalBatches();
+  pushData.nWvpAlignment = m_pCullingPass->GetWVPBuffer()->GetAlignment();
   pushData.nMaterialAlignment =
-      this->m_pCullingPass->GetMaterialBuffer()->GetAlignment();
+      m_pCullingPass->GetMaterialBuffer()->GetAlignment();
   pushData.nFrustumOffset = nFrustumOffset;
-  pushData.nFrustumAlignment = this->m_shadowFrustumBuffer->GetAlignment();
-  pushData.nMaxDrawsPerBlock = this->m_pCullingPass->GetMaxBatchesPerBlock();
+  pushData.nFrustumAlignment = m_shadowFrustumBuffer->GetAlignment();
+  pushData.nMaxDrawsPerBlock = m_pCullingPass->GetMaxBatchesPerBlock();
 
-  context->PushConstants(this->m_pCullingPass->GetPipelineLayout(),
+  context->PushConstants(m_pCullingPass->GetPipelineLayout(),
                          EShaderStage::COMPUTE, 0, sizeof(pushData), &pushData);
 
   const uint32_t nGroups = (pushData.nTotalBatches + 255) / 256;
   context->Dispatch(nGroups, 1, 1);
 
   context->BufferMemoryBarrier(
-      this->m_shadowIndirectBuffers[nCascadeIdx]->GetBuffer(),
+      m_shadowIndirectBuffers[nCascadeIdx]->GetBuffer(),
       EAccess::SHADER_WRITE, EAccess::INDIRECT_COMMAND_READ);
 
   context->BufferMemoryBarrier(
-      this->m_shadowCountBuffers[nCascadeIdx]->GetBuffer(),
+      m_shadowCountBuffers[nCascadeIdx]->GetBuffer(),
       EAccess::SHADER_WRITE, EAccess::INDIRECT_COMMAND_READ);
 }
 
@@ -711,10 +711,10 @@ void ShadowPass::CreatePipeline()
   pushRange.stage = EShaderStage::VERTEX;
 
   PipelineLayoutCreateInfo layoutInfo = {};
-  layoutInfo.setLayouts = Vector{this->m_sceneSetLayout};
+  layoutInfo.setLayouts = Vector{m_sceneSetLayout};
   layoutInfo.pushConstantRanges = Vector{pushRange};
 
-  this->m_pipelineLayout = this->m_device->CreatePipelineLayout(layoutInfo);
+  m_pipelineLayout = m_device->CreatePipelineLayout(layoutInfo);
 
   /* Create pipeline */
   Vector<VertexInputBinding> bindings(1);
@@ -747,11 +747,11 @@ void ShadowPass::CreatePipeline()
   pipelineInfo.colorBlendState.attachments = {};
   pipelineInfo.depthFormat = GPUFormat::D32_FLOAT;
 
-  pipelineInfo.renderPass = this->m_shadowRenderPass;
-  pipelineInfo.pipelineLayout = this->m_pipelineLayout;
+  pipelineInfo.renderPass = m_shadowRenderPass;
+  pipelineInfo.pipelineLayout = m_pipelineLayout;
   pipelineInfo.nSubpass = 0;
 
-  this->m_pipeline = this->m_device->CreateGraphicsPipeline(pipelineInfo);
+  m_pipeline = m_device->CreateGraphicsPipeline(pipelineInfo);
 }
 
 /**

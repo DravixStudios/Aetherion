@@ -9,7 +9,7 @@ class SceneCollector
 public:
   void SetUploadedMeshes(const Map<String, UploadedMesh> *cache)
   {
-    this->m_uploadedMeshes = cache;
+    m_uploadedMeshes = cache;
   }
 
   CollectedDrawData Collect(Scene *scene);

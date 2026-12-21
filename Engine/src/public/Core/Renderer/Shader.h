@@ -65,7 +65,7 @@ public:
    */
   const Vector<uint32_t> &GetSPIRV() const
   {
-    return this->m_spirvCode;
+    return m_spirvCode;
   }
   String GetGLSL(uint32_t nVersion = 450);
 
@@ -76,7 +76,7 @@ public:
    */
   EShaderStage GetStage() const
   {
-    return this->m_stage;
+    return m_stage;
   }
 
   static Ptr CreateShared()

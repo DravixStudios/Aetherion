@@ -10,7 +10,7 @@
  */
 Ref<GPUTexture> RenderGraphContext::GetTexture(TextureHandle handle)
 {
-  return this->m_pool->GetTexture(handle);
+  return m_pool->GetTexture(handle);
 }
 
 /**
@@ -22,5 +22,5 @@ Ref<GPUTexture> RenderGraphContext::GetTexture(TextureHandle handle)
  */
 Ref<ImageView> RenderGraphContext::GetImageView(TextureHandle handle)
 {
-  return this->m_pool->GetImageView(handle);
+  return m_pool->GetImageView(handle);
 }

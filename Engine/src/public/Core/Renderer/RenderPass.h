@@ -179,12 +179,12 @@ public:
 
   virtual void Create(const RenderPassCreateInfo &createInfo)
   {
-    this->m_createInfo = createInfo;
+    m_createInfo = createInfo;
   }
 
   const RenderPassCreateInfo &GetCreateInfo() const
   {
-    return this->m_createInfo;
+    return m_createInfo;
   }
 
 protected:

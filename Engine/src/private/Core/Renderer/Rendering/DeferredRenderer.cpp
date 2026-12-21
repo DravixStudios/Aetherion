@@ -16,9 +16,9 @@
 void DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain,
                             uint32_t nFramesInFlight, GLFWwindow *pWindow)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
-  this->m_pWindow = pWindow;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
+  m_pWindow = pWindow;
 
   Extent2D ext = swapchain->GetExtent();
   if (ext.width == 0 || ext.height == 0)
@@ -33,67 +33,67 @@ void DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain,
                ext.width, ext.height);
 
   /* Render graph initialization */
-  this->m_graph.Setup(device, nFramesInFlight);
+  m_graph.Setup(device, nFramesInFlight);
 
-  this->CreateScreenquadBuffer();
-  this->LoadSkybox();
+  CreateScreenquadBuffer();
+  LoadSkybox();
 
-  // this->m_sunExtraction.Init(device, this->m_skybox, this->m_skyboxView,
-  // this->m_cubeSampler);
+  // m_sunExtraction.Init(device, m_skybox, m_skyboxView,
+  // m_cubeSampler);
 
   /* Initialize passes */
-  this->m_cullingPass.Init(device, this->m_nFramesInFlight);
+  m_cullingPass.Init(device, m_nFramesInFlight);
 
   ESampleCount sampleCount = ESampleCount::SAMPLE_4; // TODO: Promote to config
 
-  this->m_gbuffPass.SetSampleCount(sampleCount);
-  this->m_gbuffPass.Init(device);
-  this->m_gbuffPass.Resize(ext.width, ext.height);
+  m_gbuffPass.SetSampleCount(sampleCount);
+  m_gbuffPass.Init(device);
+  m_gbuffPass.Resize(ext.width, ext.height);
 
-  this->m_bentNormalPass.SetSampleCount(sampleCount);
-  this->m_bentNormalPass.SetDimensions(ext.width, ext.height);
-  this->m_bentNormalPass.SetScreenQuad(this->m_sqVBO, this->m_sqIBO, 6);
-  this->m_bentNormalPass.Init(device, this->m_nFramesInFlight);
+  m_bentNormalPass.SetSampleCount(sampleCount);
+  m_bentNormalPass.SetDimensions(ext.width, ext.height);
+  m_bentNormalPass.SetScreenQuad(m_sqVBO, m_sqIBO, 6);
+  m_bentNormalPass.Init(device, m_nFramesInFlight);
 
-  this->m_shadowPass.SetCullingPass(&this->m_cullingPass);
-  this->m_shadowPass.Init(device, this->m_nFramesInFlight);
+  m_shadowPass.SetCullingPass(&m_cullingPass);
+  m_shadowPass.Init(device, m_nFramesInFlight);
 
-  this->m_lightingPass.SetSampleCount(sampleCount);
-  this->m_lightingPass.SetDimensions(ext.width, ext.height);
-  this->m_lightingPass.Init(device, this->m_nFramesInFlight);
+  m_lightingPass.SetSampleCount(sampleCount);
+  m_lightingPass.SetDimensions(ext.width, ext.height);
+  m_lightingPass.Init(device, m_nFramesInFlight);
 
-  Ref<DescriptorSet> gbuffSet = this->m_gbuffPass.GetReadDescriptorSet();
+  Ref<DescriptorSet> gbuffSet = m_gbuffPass.GetReadDescriptorSet();
 
-  this->m_lightingPass.SetGBufferDescriptorSet(gbuffSet);
+  m_lightingPass.SetGBufferDescriptorSet(gbuffSet);
 
-  this->m_skyboxPass.SetSampleCount(sampleCount);
-  this->m_skyboxPass.Init(device, this->m_nFramesInFlight);
-  this->m_skyboxPass.SetDimensions(ext.width, ext.height);
+  m_skyboxPass.SetSampleCount(sampleCount);
+  m_skyboxPass.Init(device, m_nFramesInFlight);
+  m_skyboxPass.SetDimensions(ext.width, ext.height);
 
-  this->m_imguiPass.Init(device, this->m_nFramesInFlight);
-  this->m_imguiPass.SetDimensions(ext.width, ext.height);
-  this->m_imguiPass.SetWindow(this->m_pWindow);
+  m_imguiPass.Init(device, m_nFramesInFlight);
+  m_imguiPass.SetDimensions(ext.width, ext.height);
+  m_imguiPass.SetWindow(m_pWindow);
 
-  this->m_tonemapPass.Init(device, swapchain, this->m_nFramesInFlight);
-  this->m_tonemapPass.SetDimensions(ext.width, ext.height);
-  this->m_tonemapPass.SetScreenQuad(this->m_sqVBO, this->m_sqIBO, 6);
+  m_tonemapPass.Init(device, swapchain, m_nFramesInFlight);
+  m_tonemapPass.SetDimensions(ext.width, ext.height);
+  m_tonemapPass.SetScreenQuad(m_sqVBO, m_sqIBO, 6);
 
-  this->m_skyAtmosphere.Init(device, this->m_nFramesInFlight);
-  this->m_iblGen.Init(device, this->m_skyAtmosphere.GetSkyboxTexture(),
-                      this->m_skyAtmosphere.GetSkyboxView(),
-                      this->m_cubeSampler, this->m_sqVBO, this->m_sqIBO,
-                      this->m_nFramesInFlight);
+  m_skyAtmosphere.Init(device, m_nFramesInFlight);
+  m_iblGen.Init(device, m_skyAtmosphere.GetSkyboxTexture(),
+                      m_skyAtmosphere.GetSkyboxView(),
+                      m_cubeSampler, m_sqVBO, m_sqIBO,
+                      m_nFramesInFlight);
 
   /* Create bindless resources */
-  this->CreateBindlessResources();
-  this->CreateSceneDescriptors();
-  this->CreateSkyboxDescriptors();
-  this->UpdateSkyboxDescriptor();
+  CreateBindlessResources();
+  CreateSceneDescriptors();
+  CreateSkyboxDescriptors();
+  UpdateSkyboxDescriptor();
 
   /* MegaBuffer and MeshUploader initialization */
-  this->m_megaBuffer.Init(device, 1024 * 1024, 3 * 1024 * 1024);
-  this->m_meshUploader.Init(device, &this->m_megaBuffer, this->m_bindlessSet,
-                            this->m_defaultSampler);
+  m_megaBuffer.Init(device, 1024 * 1024, 3 * 1024 * 1024);
+  m_meshUploader.Init(device, &m_megaBuffer, m_bindlessSet,
+                            m_defaultSampler);
 }
 
 /**
@@ -110,21 +110,21 @@ void DeferredRenderer::Resize(uint32_t nWidth, uint32_t nHeight,
     return;
   }
 
-  this->m_device->WaitIdle();
-  this->m_graph.Invalidate();
+  m_device->WaitIdle();
+  m_graph.Invalidate();
 
-  this->m_gbuffPass.Resize(nWidth, nHeight);
-  this->m_lightingPass.SetDimensions(nWidth, nHeight);
-  this->m_skyboxPass.SetDimensions(nWidth, nHeight);
-  this->m_tonemapPass.SetDimensions(nWidth, nHeight);
-  this->m_bentNormalPass.SetDimensions(nWidth, nHeight);
+  m_gbuffPass.Resize(nWidth, nHeight);
+  m_lightingPass.SetDimensions(nWidth, nHeight);
+  m_skyboxPass.SetDimensions(nWidth, nHeight);
+  m_tonemapPass.SetDimensions(nWidth, nHeight);
+  m_bentNormalPass.SetDimensions(nWidth, nHeight);
   if (!bImGuiCall)
-    this->m_imguiPass.Resize(nWidth, nHeight);
+    m_imguiPass.Resize(nWidth, nHeight);
 
-  this->m_lightingPass.SetGBufferDescriptorSet(
-      this->m_gbuffPass.GetReadDescriptorSet());
+  m_lightingPass.SetGBufferDescriptorSet(
+      m_gbuffPass.GetReadDescriptorSet());
 
-  this->UpdateSkyboxDescriptor();
+  UpdateSkyboxDescriptor();
 }
 
 /**
@@ -132,7 +132,7 @@ void DeferredRenderer::Resize(uint32_t nWidth, uint32_t nHeight,
  */
 void DeferredRenderer::Invalidate()
 {
-  this->m_graph.Invalidate();
+  m_graph.Invalidate();
 }
 
 /**
@@ -148,55 +148,55 @@ void DeferredRenderer::Render(Ref<GraphicsContext> context,
                               const CollectedDrawData &drawData,
                               uint32_t nImgIdx)
 {
-  if (this->m_imguiPass.HasPendingResize())
+  if (m_imguiPass.HasPendingResize())
   {
-    ImVec2 sz = this->m_imguiPass.GetPendingSize();
+    ImVec2 sz = m_imguiPass.GetPendingSize();
     uint32_t nNewWidth = static_cast<uint32_t>(sz.x);
     uint32_t nNewHeight = static_cast<uint32_t>(sz.y);
-    this->Resize(nNewWidth, nNewHeight, true);
+    Resize(nNewWidth, nNewHeight, true);
     SceneManager::GetInstance()->SetDimensions(nNewWidth, nNewHeight);
-    this->m_imguiPass.ClearPendingResize();
+    m_imguiPass.ClearPendingResize();
   }
 
-  this->m_graph.Reset(nImgIdx);
+  m_graph.Reset(nImgIdx);
 
-  TextureHandle backBuffer = this->m_graph.ImportBackbuffer(
+  TextureHandle backBuffer = m_graph.ImportBackbuffer(
       swapchain->GetImage(nImgIdx), swapchain->GetImageView(nImgIdx));
 
-  if (this->m_imguiPass.SunChanged())
+  if (m_imguiPass.SunChanged())
   {
     const Vector3 forward = Vector3(0.f, 0.f, 1.f);
-    const Vector3 sunRotation = this->m_imguiPass.GetSunRotation();
+    const Vector3 sunRotation = m_imguiPass.GetSunRotation();
 
     const Quaternion q = Quaternion::FromEulerXYZ(GPUMath::ToRadians(
         Vector3(-sunRotation.x, sunRotation.y, sunRotation.z)));
     const Vector3 sunDir = Vector3::Normalize(q * forward);
 
-    this->m_skyAtmosphere.SetSunDirection(sunDir);
-    this->m_skyAtmosphere.SetViewProjection(drawData.view, drawData.proj);
-    this->m_skyAtmosphere.Update(context, nImgIdx);
-    this->m_shadowPass.SetSunDirection(sunDir);
+    m_skyAtmosphere.SetSunDirection(sunDir);
+    m_skyAtmosphere.SetViewProjection(drawData.view, drawData.proj);
+    m_skyAtmosphere.Update(context, nImgIdx);
+    m_shadowPass.SetSunDirection(sunDir);
 
-    this->m_iblGen.Generate(context, nImgIdx);
-    this->m_bIBLGenerated = true;
+    m_iblGen.Generate(context, nImgIdx);
+    m_bIBLGenerated = true;
 
-    this->m_sunDirection = sunDir;
-    this->m_bSunBelowHorizon = sunDir.y < 0.f;
+    m_sunDirection = sunDir;
+    m_bSunBelowHorizon = sunDir.y < 0.f;
 
-    this->m_imguiPass.NotifySunUpdated();
+    m_imguiPass.NotifySunUpdated();
   }
 
-  this->UploadSceneData(drawData, nImgIdx);
+  UploadSceneData(drawData, nImgIdx);
 
-  this->m_cullingPass.SetViewProj(drawData.viewProj);
+  m_cullingPass.SetViewProj(drawData.viewProj);
 
-  this->UpdateSceneDescriptors(nImgIdx);
+  UpdateSceneDescriptors(nImgIdx);
 
   /* Import G-Buffer resources */
-  this->m_gbuffPass.ImportResources(this->m_graph);
+  m_gbuffPass.ImportResources(m_graph);
 
-  const Vector<MegaBuffer::Block> &blocks = this->m_megaBuffer.GetBlocks();
-  const uint32_t nBlockCount = this->m_megaBuffer.GetBlockCount();
+  const Vector<MegaBuffer::Block> &blocks = m_megaBuffer.GetBlocks();
+  const uint32_t nBlockCount = m_megaBuffer.GetBlockCount();
 
   Vector<uint32_t> batchesPerBlock(nBlockCount, 0);
   for (const DrawBatch &batch : drawData.batches)
@@ -214,82 +214,82 @@ void DeferredRenderer::Render(Ref<GraphicsContext> context,
   }
   nMaxBatchesPerBlock = std::max(nMaxBatchesPerBlock, 1u);
 
-  this->m_cullingPass.SetTotalBlocks(nBlockCount);
-  this->m_cullingPass.SetBatchesPerBlock(nMaxBatchesPerBlock);
+  m_cullingPass.SetTotalBlocks(nBlockCount);
+  m_cullingPass.SetBatchesPerBlock(nMaxBatchesPerBlock);
 
-  this->m_graph.AddNode(
+  m_graph.AddNode(
       "Culling",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_cullingPass.SetupNode(builder);
+        m_cullingPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_cullingPass.Execute(context, graphCtx, nImgIdx);
+        m_cullingPass.Execute(context, graphCtx, nImgIdx);
       });
 
-  this->m_gbuffPass.SetSceneData(
-      this->m_sceneSets[nImgIdx], this->m_sceneSetLayout, this->m_bindlessSet,
-      this->m_bindlessLayout, blocks, nBlockCount,
-      this->m_cullingPass.GetCountBuffer(),
-      this->m_cullingPass.GetIndirectBuffer(),
-      this->m_cullingPass.GetIndirectBuffer()->GetPerFrameSize() * nImgIdx,
+  m_gbuffPass.SetSceneData(
+      m_sceneSets[nImgIdx], m_sceneSetLayout, m_bindlessSet,
+      m_bindlessLayout, blocks, nBlockCount,
+      m_cullingPass.GetCountBuffer(),
+      m_cullingPass.GetIndirectBuffer(),
+      m_cullingPass.GetIndirectBuffer()->GetPerFrameSize() * nImgIdx,
       drawData.nTotalBatches, nMaxBatchesPerBlock,
-      this->m_cullingPass.GetWVPBuffer()->GetAlignment(),
-      this->m_cullingPass.GetMaterialBuffer()->GetAlignment());
+      m_cullingPass.GetWVPBuffer()->GetAlignment(),
+      m_cullingPass.GetMaterialBuffer()->GetAlignment());
 
   /* 1. G-Buffer pass (Indirect) */
-  this->m_graph.AddNode(
+  m_graph.AddNode(
       "GBuffer",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_gbuffPass.SetupNode(builder);
+        m_gbuffPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_gbuffPass.Execute(context, graphCtx);
+        m_gbuffPass.Execute(context, graphCtx);
       });
 
   /* 1.5. Bent normal pass */
-  this->m_bentNormalPass.SetInput(this->m_gbuffPass.GetOutput().normal,
-                                  this->m_gbuffPass.GetOutput().depth);
-  this->m_bentNormalPass.SetOutput(this->m_gbuffPass.GetOutput().bentNormal);
-  this->m_bentNormalPass.SetCameraData(drawData.view, drawData.proj);
-  this->m_graph.AddNode(
+  m_bentNormalPass.SetInput(m_gbuffPass.GetOutput().normal,
+                                  m_gbuffPass.GetOutput().depth);
+  m_bentNormalPass.SetOutput(m_gbuffPass.GetOutput().bentNormal);
+  m_bentNormalPass.SetCameraData(drawData.view, drawData.proj);
+  m_graph.AddNode(
       "BentNormalPass",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_bentNormalPass.SetupNode(builder);
+        m_bentNormalPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_bentNormalPass.Execute(context, graphCtx, nImgIdx);
+        m_bentNormalPass.Execute(context, graphCtx, nImgIdx);
       });
 
   /* 2. Shadow pass (Cascade shadow map) */
-  this->m_shadowPass.SetSceneData(this->m_sceneSets[nImgIdx],
-                                  this->m_sceneSetLayout, blocks, nBlockCount);
-  this->m_shadowPass.SetCameraData(drawData.view, drawData.proj, 3.f, 1000.f);
+  m_shadowPass.SetSceneData(m_sceneSets[nImgIdx],
+                                  m_sceneSetLayout, blocks, nBlockCount);
+  m_shadowPass.SetCameraData(drawData.view, drawData.proj, 3.f, 1000.f);
 
-  this->m_graph.AddNode(
+  m_graph.AddNode(
       "ShadowPass",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_shadowPass.SetupNode(builder);
+        m_shadowPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_shadowPass.Execute(context, graphCtx, nImgIdx);
+        m_shadowPass.Execute(context, graphCtx, nImgIdx);
       });
 
   /* 3. Lighting pass (HDR) */
   /* Sun intensity degradation below horizon */
   float sunIntensityMultiplier = 1.f;
-  if (this->m_bSunBelowHorizon)
+  if (m_bSunBelowHorizon)
   {
-    const float sunDirY = this->m_sunDirection.y +
+    const float sunDirY = m_sunDirection.y +
                           .000001f; // Avoid division by zero (shouldn't happen)
-    ASSERT_DESC(this->m_sunDirection.y != 0.f,
+    ASSERT_DESC(m_sunDirection.y != 0.f,
                 "m_sunDirection.y was 0. Automatically corrected the value");
 
     const float kSunFadeEnd = std::sin(glm::radians(10.f));
@@ -300,93 +300,93 @@ void DeferredRenderer::Render(Ref<GraphicsContext> context,
   const float kSunIntensity =
       5.f * sunIntensityMultiplier; // TODO: Move this to a sun component
 
-  this->m_lightingPass.SetDebugView(this->m_imguiPass.GetCurrentDebugViewType(),
-                                    this->m_imguiPass.GetCurrentDebugView());
+  m_lightingPass.SetDebugView(m_imguiPass.GetCurrentDebugViewType(),
+                                    m_imguiPass.GetCurrentDebugView());
 
-  this->m_lightingPass.SetInput(this->m_gbuffPass.GetOutput());
-  this->m_lightingPass.SetCameraData(drawData.cameraPosition,
+  m_lightingPass.SetInput(m_gbuffPass.GetOutput());
+  m_lightingPass.SetCameraData(drawData.cameraPosition,
                                      drawData.invViewProj);
-  this->m_lightingPass.SetSunData(this->m_sunDirection, kSunIntensity);
-  this->m_lightingPass.SetShadowData(this->m_shadowPass.GetShadowTexture(),
-                                     this->m_shadowPass.GetShadowArrayView(),
-                                     this->m_shadowPass.GetShadowSampler(),
-                                     this->m_shadowPass.GetCascadeBuffer());
+  m_lightingPass.SetSunData(m_sunDirection, kSunIntensity);
+  m_lightingPass.SetShadowData(m_shadowPass.GetShadowTexture(),
+                                     m_shadowPass.GetShadowArrayView(),
+                                     m_shadowPass.GetShadowSampler(),
+                                     m_shadowPass.GetCascadeBuffer());
 
-  this->m_lightingPass.SetLightData(
-      this->m_iblGen.GetIrradianceView(), this->m_iblGen.GetPrefilterView(),
-      this->m_iblGen.GetBRDFView(), this->m_sqVBO, this->m_sqIBO,
-      this->m_cubeSampler, this->m_defaultSampler, 6);
+  m_lightingPass.SetLightData(
+      m_iblGen.GetIrradianceView(), m_iblGen.GetPrefilterView(),
+      m_iblGen.GetBRDFView(), m_sqVBO, m_sqIBO,
+      m_cubeSampler, m_defaultSampler, 6);
 
-  this->m_lightingPass.SetGBufferDescriptorSet(
-      this->m_gbuffPass.GetReadDescriptorSet());
+  m_lightingPass.SetGBufferDescriptorSet(
+      m_gbuffPass.GetReadDescriptorSet());
 
-  this->m_graph.AddNode(
+  m_graph.AddNode(
       "Lighting",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_lightingPass.SetupNode(builder);
+        m_lightingPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_lightingPass.Execute(context, graphCtx, nImgIdx);
+        m_lightingPass.Execute(context, graphCtx, nImgIdx);
       });
 
   /* 4. Skybox pass */
-  if (this->m_lightingPass.GetOutput().hdrOutput.IsValid())
+  if (m_lightingPass.GetOutput().hdrOutput.IsValid())
   {
-    this->m_skyboxPass.SetInput({this->m_gbuffPass.GetOutput().depth,
-                                 this->m_lightingPass.GetOutput().hdrOutput});
+    m_skyboxPass.SetInput({m_gbuffPass.GetOutput().depth,
+                                 m_lightingPass.GetOutput().hdrOutput});
 
-    this->m_skyboxPass.SetSkyboxData(this->m_skyboxSet, this->m_skyboxSetLayout,
-                                     this->m_sqVBO, this->m_sqIBO, 6);
+    m_skyboxPass.SetSkyboxData(m_skyboxSet, m_skyboxSetLayout,
+                                     m_sqVBO, m_sqIBO, 6);
 
-    this->m_skyboxPass.UpdateCamera(drawData.view, drawData.proj,
+    m_skyboxPass.UpdateCamera(drawData.view, drawData.proj,
                                     drawData.cameraPosition);
 
-    this->m_graph.AddNode(
+    m_graph.AddNode(
         "Skybox",
         [&](RenderGraphBuilder &builder)
         {
-          this->m_skyboxPass.SetupNode(builder);
+          m_skyboxPass.SetupNode(builder);
         },
         [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
         {
-          this->m_skyboxPass.Execute(context, graphCtx);
+          m_skyboxPass.Execute(context, graphCtx);
         });
   }
 
   /* 5. Tonemap pass */
-  this->m_tonemapPass.SetInput(this->m_lightingPass.GetOutput().hdrOutput,
-                               this->m_lightingPass.GetOutput().bloomThreshold);
+  m_tonemapPass.SetInput(m_lightingPass.GetOutput().hdrOutput,
+                               m_lightingPass.GetOutput().bloomThreshold);
 
-  this->m_graph.AddNode(
+  m_graph.AddNode(
       "Tonemap",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_tonemapPass.SetupNode(builder);
+        m_tonemapPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_tonemapPass.Execute(context, graphCtx, nImgIdx);
+        m_tonemapPass.Execute(context, graphCtx, nImgIdx);
       });
 
   /* 6. ImGui Pass */
-  this->m_imguiPass.SetInput(this->m_tonemapPass.GetOutput(),
-                             this->m_graph.GetPool(), nImgIdx);
-  this->m_imguiPass.SetOutput(backBuffer);
-  this->m_graph.AddNode(
+  m_imguiPass.SetInput(m_tonemapPass.GetOutput(),
+                             m_graph.GetPool(), nImgIdx);
+  m_imguiPass.SetOutput(backBuffer);
+  m_graph.AddNode(
       "ImGui",
       [&](RenderGraphBuilder &builder)
       {
-        this->m_imguiPass.SetupNode(builder);
+        m_imguiPass.SetupNode(builder);
       },
       [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
       {
-        this->m_imguiPass.Execute(context, graphCtx, nImgIdx);
+        m_imguiPass.Execute(context, graphCtx, nImgIdx);
       });
 
-  this->m_graph.Compile();
-  this->m_graph.Execute(context);
+  m_graph.Compile();
+  m_graph.Execute(context);
 }
 
 /**
@@ -399,12 +399,12 @@ void DeferredRenderer::UploadSceneData(const CollectedDrawData &data,
                                        uint32_t nFrameIdx)
 {
   /* Reset ring buffers */
-  this->m_cullingPass.GetInstanceBuffer()->Reset(nFrameIdx);
-  this->m_cullingPass.GetMaterialBuffer()->Reset(nFrameIdx);
-  this->m_cullingPass.GetBatchBuffer()->Reset(nFrameIdx);
-  this->m_cullingPass.GetWVPBuffer()->Reset(nFrameIdx);
+  m_cullingPass.GetInstanceBuffer()->Reset(nFrameIdx);
+  m_cullingPass.GetMaterialBuffer()->Reset(nFrameIdx);
+  m_cullingPass.GetBatchBuffer()->Reset(nFrameIdx);
+  m_cullingPass.GetWVPBuffer()->Reset(nFrameIdx);
 
-  this->m_cullingPass.SetTotalBatches(data.nTotalBatches);
+  m_cullingPass.SetTotalBatches(data.nTotalBatches);
 
   if (data.batches.empty())
     return;
@@ -413,7 +413,7 @@ void DeferredRenderer::UploadSceneData(const CollectedDrawData &data,
   uint32_t nOffset = 0;
 
   /* Object instance data */
-  void *ptr = this->m_cullingPass.GetInstanceBuffer()->Allocate(
+  void *ptr = m_cullingPass.GetInstanceBuffer()->Allocate(
       static_cast<uint32_t>(data.instances.size() * sizeof(ObjectInstanceData)),
       nOffset);
 
@@ -421,7 +421,7 @@ void DeferredRenderer::UploadSceneData(const CollectedDrawData &data,
          data.instances.size() * sizeof(ObjectInstanceData));
 
   /* Material instance data */
-  ptr = this->m_cullingPass.GetMaterialBuffer()->Allocate(
+  ptr = m_cullingPass.GetMaterialBuffer()->Allocate(
       static_cast<uint32_t>(data.materials.size() *
                             sizeof(MaterialInstanceData)),
       nOffset);
@@ -430,18 +430,18 @@ void DeferredRenderer::UploadSceneData(const CollectedDrawData &data,
          data.materials.size() * sizeof(MaterialInstanceData));
 
   /* Draw batches */
-  ptr = this->m_cullingPass.GetBatchBuffer()->Allocate(
+  ptr = m_cullingPass.GetBatchBuffer()->Allocate(
       static_cast<uint32_t>(data.batches.size() * sizeof(DrawBatch)), nOffset);
 
   memcpy(ptr, data.batches.data(), data.batches.size() * sizeof(DrawBatch));
 
   /* WVP */
-  ptr = this->m_cullingPass.GetWVPBuffer()->Allocate(
+  ptr = m_cullingPass.GetWVPBuffer()->Allocate(
       static_cast<uint32_t>(data.wvps.size() * sizeof(WVP)), nOffset);
 
   memcpy(ptr, data.wvps.data(), data.wvps.size() * sizeof(WVP));
 
-  this->m_cullingPass.SetTotalBatches(data.nTotalBatches);
+  m_cullingPass.SetTotalBatches(data.nTotalBatches);
 }
 
 /**
@@ -455,16 +455,16 @@ void DeferredRenderer::CreateSkyboxDescriptors()
 
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = bindings;
-  this->m_skyboxSetLayout =
-      this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_skyboxSetLayout =
+      m_device->CreateDescriptorSetLayout(layoutInfo);
 
   DescriptorPoolCreateInfo poolInfo = {};
   poolInfo.nMaxSets = 1;
   poolInfo.poolSizes = {{EDescriptorType::COMBINED_IMAGE_SAMPLER, 2}};
-  this->m_skyboxPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_skyboxPool = m_device->CreateDescriptorPool(poolInfo);
 
-  this->m_skyboxSet = this->m_device->CreateDescriptorSet(
-      this->m_skyboxPool, this->m_skyboxSetLayout);
+  m_skyboxSet = m_device->CreateDescriptorSet(
+      m_skyboxPool, m_skyboxSetLayout);
 }
 
 /**
@@ -474,19 +474,19 @@ void DeferredRenderer::UpdateSkyboxDescriptor()
 {
   /* Skybox texture */
   DescriptorImageInfo skyboxInfo = {};
-  skyboxInfo.imageView = this->m_skyAtmosphere.GetSkyboxView();
-  skyboxInfo.sampler = this->m_cubeSampler;
-  skyboxInfo.texture = this->m_skyAtmosphere.GetSkyboxTexture();
+  skyboxInfo.imageView = m_skyAtmosphere.GetSkyboxView();
+  skyboxInfo.sampler = m_cubeSampler;
+  skyboxInfo.texture = m_skyAtmosphere.GetSkyboxTexture();
 
   /* Depth texture (from GBuffer) */
   DescriptorImageInfo depthInfo = {};
-  depthInfo.imageView = this->m_gbuffPass.GetDepthView();
-  depthInfo.sampler = this->m_defaultSampler;
-  depthInfo.texture = this->m_gbuffPass.GetDepthView()->GetImage();
+  depthInfo.imageView = m_gbuffPass.GetDepthView();
+  depthInfo.sampler = m_defaultSampler;
+  depthInfo.texture = m_gbuffPass.GetDepthView()->GetImage();
 
-  this->m_skyboxSet->WriteTexture(0, 0, skyboxInfo);
-  this->m_skyboxSet->WriteTexture(1, 0, depthInfo);
-  this->m_skyboxSet->UpdateWrites();
+  m_skyboxSet->WriteTexture(0, 0, skyboxInfo);
+  m_skyboxSet->WriteTexture(1, 0, depthInfo);
+  m_skyboxSet->UpdateWrites();
 }
 
 /**
@@ -499,18 +499,18 @@ void DeferredRenderer::CreateBindlessResources()
   poolInfo.nMaxSets = 1;
   poolInfo.poolSizes = {{EDescriptorType::COMBINED_IMAGE_SAMPLER, 4096}};
   poolInfo.bUpdateAfterBind = true;
-  this->m_bindlessPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_bindlessPool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Bindless descriptor set layout */
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = {{0, EDescriptorType::COMBINED_IMAGE_SAMPLER, 4096,
                           EShaderStage::FRAGMENT, true}};
-  this->m_bindlessLayout =
-      this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_bindlessLayout =
+      m_device->CreateDescriptorSetLayout(layoutInfo);
 
   /* Bindless descriptor set */
-  this->m_bindlessSet = this->m_device->CreateDescriptorSet(
-      this->m_bindlessPool, this->m_bindlessLayout);
+  m_bindlessSet = m_device->CreateDescriptorSet(
+      m_bindlessPool, m_bindlessLayout);
 
   /* Default sampler */
   SamplerCreateInfo samplerInfo = {};
@@ -522,7 +522,7 @@ void DeferredRenderer::CreateBindlessResources()
   samplerInfo.addressModeW = EAddressMode::REPEAT;
   samplerInfo.bAnisotropyEnable = true;
   samplerInfo.maxAnisotropy = 16.f;
-  this->m_defaultSampler = this->m_device->CreateSampler(samplerInfo);
+  m_defaultSampler = m_device->CreateSampler(samplerInfo);
 }
 
 /**
@@ -536,11 +536,11 @@ void DeferredRenderer::UploadMesh(const MeshData &meshData)
     return;
 
   const String &name = meshData.name;
-  if (this->m_uploadedMeshes.count(name) > 0)
+  if (m_uploadedMeshes.count(name) > 0)
     return;
 
-  UploadedMesh uploaded = this->m_meshUploader.Upload(meshData);
-  this->m_uploadedMeshes[name] = uploaded;
+  UploadedMesh uploaded = m_meshUploader.Upload(meshData);
+  m_uploadedMeshes[name] = uploaded;
 }
 
 /**
@@ -550,16 +550,16 @@ void DeferredRenderer::UploadMesh(const MeshData &meshData)
  */
 void DeferredRenderer::UnloadMesh(const String &name)
 {
-  if (this->m_uploadedMeshes.count(name) > 0)
+  if (m_uploadedMeshes.count(name) > 0)
   {
-    const UploadedMesh &uploadedMesh = this->m_uploadedMeshes.at(name);
+    const UploadedMesh &uploadedMesh = m_uploadedMeshes.at(name);
 
     for (auto &[idx, subMesh] : uploadedMesh.subMeshes)
     {
-      this->m_megaBuffer.Free(subMesh.geometry);
+      m_megaBuffer.Free(subMesh.geometry);
     }
 
-    this->m_uploadedMeshes.erase(name);
+    m_uploadedMeshes.erase(name);
   }
 }
 
@@ -586,23 +586,23 @@ void DeferredRenderer::CreateSceneDescriptors()
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = bindings;
 
-  this->m_sceneSetLayout =
-      this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_sceneSetLayout =
+      m_device->CreateDescriptorSetLayout(layoutInfo);
 
   /* Create Descriptor pool */
   DescriptorPoolCreateInfo poolInfo = {};
-  poolInfo.nMaxSets = this->m_nFramesInFlight;
+  poolInfo.nMaxSets = m_nFramesInFlight;
   poolInfo.poolSizes = {
-      {EDescriptorType::STORAGE_BUFFER, 3 * this->m_nFramesInFlight}};
+      {EDescriptorType::STORAGE_BUFFER, 3 * m_nFramesInFlight}};
 
-  this->m_scenePool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_scenePool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Allocate sets */
-  this->m_sceneSets.resize(this->m_nFramesInFlight);
-  for (uint32_t i = 0; i < this->m_nFramesInFlight; i++)
+  m_sceneSets.resize(m_nFramesInFlight);
+  for (uint32_t i = 0; i < m_nFramesInFlight; i++)
   {
-    this->m_sceneSets[i] = this->m_device->CreateDescriptorSet(
-        this->m_scenePool, this->m_sceneSetLayout);
+    m_sceneSets[i] = m_device->CreateDescriptorSet(
+        m_scenePool, m_sceneSetLayout);
   }
 }
 
@@ -613,30 +613,30 @@ void DeferredRenderer::CreateSceneDescriptors()
  */
 void DeferredRenderer::UpdateSceneDescriptors(uint32_t nImgIdx)
 {
-  Ref<DescriptorSet> currentSceneSet = this->m_sceneSets[nImgIdx];
+  Ref<DescriptorSet> currentSceneSet = m_sceneSets[nImgIdx];
 
   /* Binding 0: Instance data (from CullingPass) */
   DescriptorBufferInfo instanceInfo = {};
-  instanceInfo.buffer = this->m_cullingPass.GetInstanceBuffer()->GetBuffer();
+  instanceInfo.buffer = m_cullingPass.GetInstanceBuffer()->GetBuffer();
   instanceInfo.nOffset =
-      this->m_cullingPass.GetInstanceBuffer()->GetPerFrameSize() * nImgIdx;
+      m_cullingPass.GetInstanceBuffer()->GetPerFrameSize() * nImgIdx;
   instanceInfo.nRange =
-      this->m_cullingPass.GetInstanceBuffer()->GetPerFrameSize();
+      m_cullingPass.GetInstanceBuffer()->GetPerFrameSize();
 
   /* Binding 1: Material data (from CullingPass) */
   DescriptorBufferInfo materialInfo = {};
-  materialInfo.buffer = this->m_cullingPass.GetMaterialBuffer()->GetBuffer();
+  materialInfo.buffer = m_cullingPass.GetMaterialBuffer()->GetBuffer();
   materialInfo.nOffset =
-      this->m_cullingPass.GetMaterialBuffer()->GetPerFrameSize() * nImgIdx;
+      m_cullingPass.GetMaterialBuffer()->GetPerFrameSize() * nImgIdx;
   materialInfo.nRange =
-      this->m_cullingPass.GetMaterialBuffer()->GetPerFrameSize();
+      m_cullingPass.GetMaterialBuffer()->GetPerFrameSize();
 
   /* Binding 5: WVP Data (from CullingPass) */
   DescriptorBufferInfo wvpInfo = {};
-  wvpInfo.buffer = this->m_cullingPass.GetWVPBuffer()->GetBuffer();
+  wvpInfo.buffer = m_cullingPass.GetWVPBuffer()->GetBuffer();
   wvpInfo.nOffset =
-      this->m_cullingPass.GetWVPBuffer()->GetPerFrameSize() * nImgIdx;
-  wvpInfo.nRange = this->m_cullingPass.GetWVPBuffer()->GetPerFrameSize();
+      m_cullingPass.GetWVPBuffer()->GetPerFrameSize() * nImgIdx;
+  wvpInfo.nRange = m_cullingPass.GetWVPBuffer()->GetPerFrameSize();
 
   currentSceneSet->WriteBuffer(0, 0, instanceInfo);
   currentSceneSet->WriteBuffer(1, 0, materialInfo);
@@ -667,7 +667,7 @@ void DeferredRenderer::LoadSkybox()
   // stagingInfo.type = EBufferType::STAGING_BUFFER;
   // stagingInfo.usage = EBufferUsage::TRANSFER_SRC;
   //
-  // Ref<GPUBuffer> stagingBuff = this->m_device->CreateBuffer(stagingInfo);
+  // Ref<GPUBuffer> stagingBuff = m_device->CreateBuffer(stagingInfo);
 
   ///* Create texture */
   // TextureCreateInfo textureInfo = { };
@@ -684,12 +684,12 @@ void DeferredRenderer::LoadSkybox()
   // textureInfo.initialLayout = ETextureLayout::UNDEFINED;
   // textureInfo.flags = ETextureFlags::CUBE_COMPATIBLE;
 
-  // this->m_skybox = this->m_device->CreateTexture(textureInfo);
+  // m_skybox = m_device->CreateTexture(textureInfo);
 
   ///* Create skybox image view */
   // ImageViewCreateInfo viewInfo = { };
   // viewInfo.viewType = EImageViewType::TYPE_CUBE;
-  // viewInfo.image = this->m_skybox;
+  // viewInfo.image = m_skybox;
   // viewInfo.format = GPUFormat::RGBA32_FLOAT;
   // viewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
   // viewInfo.subresourceRange.nBaseArrayLayer = 0;
@@ -697,7 +697,7 @@ void DeferredRenderer::LoadSkybox()
   // viewInfo.subresourceRange.nBaseMipLevel = 0;
   // viewInfo.subresourceRange.nLevelCount = 1;
 
-  // this->m_skyboxView = this->m_device->CreateImageView(viewInfo);
+  // m_skyboxView = m_device->CreateImageView(viewInfo);
 
   /* Create cube sampler */
   SamplerCreateInfo samplerInfo = {};
@@ -714,7 +714,7 @@ void DeferredRenderer::LoadSkybox()
   samplerInfo.minLod = 0.f;
   samplerInfo.maxLod = 1.f;
 
-  this->m_cubeSampler = this->m_device->CreateSampler(samplerInfo);
+  m_cubeSampler = m_device->CreateSampler(samplerInfo);
 }
 
 /**
@@ -736,7 +736,7 @@ void DeferredRenderer::CreateScreenquadBuffer()
   vboInfo.type = EBufferType::VERTEX_BUFFER;
   vboInfo.usage = EBufferUsage::VERTEX_BUFFER | EBufferUsage::TRANSFER_DST;
 
-  this->m_sqVBO = this->m_device->CreateBuffer(vboInfo);
+  m_sqVBO = m_device->CreateBuffer(vboInfo);
 
   BufferCreateInfo iboInfo = {};
   iboInfo.nSize = sqIndices.size() * sizeof(uint16_t);
@@ -745,5 +745,5 @@ void DeferredRenderer::CreateScreenquadBuffer()
   iboInfo.type = EBufferType::INDEX_BUFFER;
   iboInfo.usage = EBufferUsage::INDEX_BUFFER | EBufferUsage::TRANSFER_DST;
 
-  this->m_sqIBO = this->m_device->CreateBuffer(iboInfo);
+  m_sqIBO = m_device->CreateBuffer(iboInfo);
 }

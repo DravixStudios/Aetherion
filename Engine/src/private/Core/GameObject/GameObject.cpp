@@ -3,22 +3,22 @@
 
 GameObject::GameObject(String name)
 {
-  this->m_name = name;
+  m_name = name;
 
-  this->transform = {};
-  this->transform.location = {0.f, 0.f, 0.f};
-  this->transform.rotation = {0.f, 0.f, 0.f};
-  this->transform.scale = {1.f, 1.f, 1.f};
+  transform = {};
+  transform.location = {0.f, 0.f, 0.f};
+  transform.rotation = {0.f, 0.f, 0.f};
+  transform.scale = {1.f, 1.f, 1.f};
 }
 
 String GameObject::GetName()
 {
-  return this->m_name;
+  return m_name;
 }
 
 void GameObject::Start()
 {
-  for (std::pair<String, Component *> component : this->m_components)
+  for (std::pair<String, Component *> component : m_components)
   {
     component.second->Start();
   }
@@ -26,7 +26,7 @@ void GameObject::Start()
 
 void GameObject::Update()
 {
-  for (std::pair<String, Component *> component : this->m_components)
+  for (std::pair<String, Component *> component : m_components)
   {
     component.second->Update();
   }
@@ -34,17 +34,17 @@ void GameObject::Update()
 
 Map<String, Component *> GameObject::GetComponents()
 {
-  return this->m_components;
+  return m_components;
 }
 
 void GameObject::AddComponent(String name, Component *component)
 {
-  this->m_components[name] = component;
+  m_components[name] = component;
 }
 
 void GameObject::SetupFromAsset(const GameObjectAsset &asset)
 {
-  this->transform = asset.transform;
+  transform = asset.transform;
 
   /* Handle mesh component */
   if (asset.HasComponent(EAssetComponent::MESH))
@@ -52,6 +52,6 @@ void GameObject::SetupFromAsset(const GameObjectAsset &asset)
     Mesh *pMeshComponent = new Mesh("MeshComponent");
     pMeshComponent->LoadAsset(asset.meshHandle);
 
-    this->AddComponent("MeshComponent", pMeshComponent);
+    AddComponent("MeshComponent", pMeshComponent);
   }
 }

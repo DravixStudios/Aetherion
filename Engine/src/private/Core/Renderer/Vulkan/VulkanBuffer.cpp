@@ -128,16 +128,16 @@ VulkanBuffer::VulkanBuffer(Ref<VulkanDevice> device)
 
 VulkanBuffer::~VulkanBuffer()
 {
-  const VkDevice vkDevice = this->m_device->GetVkDevice();
+  const VkDevice vkDevice = m_device->GetVkDevice();
 
-  if (this->m_memory)
+  if (m_memory)
   {
-    vkFreeMemory(vkDevice, this->m_memory, nullptr);
+    vkFreeMemory(vkDevice, m_memory, nullptr);
   }
 
-  if (this->m_buffer)
+  if (m_buffer)
   {
-    vkDestroyBuffer(vkDevice, this->m_buffer, nullptr);
+    vkDestroyBuffer(vkDevice, m_buffer, nullptr);
   }
 }
 
@@ -149,27 +149,27 @@ VulkanBuffer::~VulkanBuffer()
 void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
                           const String &debugName)
 {
-  const VkDevice vkDevice = this->m_device->GetVkDevice();
-  this->m_bufferType = createInfo.type;
-  this->m_bufferUsage = createInfo.usage;
+  const VkDevice vkDevice = m_device->GetVkDevice();
+  m_bufferType = createInfo.type;
+  m_bufferUsage = createInfo.usage;
 
-  this->m_size = static_cast<VkDeviceSize>(createInfo.nSize);
+  m_size = static_cast<VkDeviceSize>(createInfo.nSize);
 
   /* Buffer creation */
   VkBufferCreateInfo bufferInfo = {};
   bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-  bufferInfo.size = this->m_size;
+  bufferInfo.size = m_size;
   bufferInfo.sharingMode =
       VulkanHelpers::ConvertSharingMode(createInfo.sharingMode);
   bufferInfo.usage = ConvertBufferUsage(createInfo.usage);
   bufferInfo.flags = ConvertBufferFlags(createInfo.flags);
 
-  VK_CHECK(vkCreateBuffer(vkDevice, &bufferInfo, nullptr, &this->m_buffer),
+  VK_CHECK(vkCreateBuffer(vkDevice, &bufferInfo, nullptr, &m_buffer),
            "Failed creating a buffer");
 
   /* Query buffer memory requirements */
   VkMemoryRequirements memReqs = {};
-  vkGetBufferMemoryRequirements(vkDevice, this->m_buffer, &memReqs);
+  vkGetBufferMemoryRequirements(vkDevice, m_buffer, &memReqs);
 
   /*
       Select memory properties
@@ -204,11 +204,11 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
   allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
   allocInfo.allocationSize = memReqs.size;
   allocInfo.memoryTypeIndex =
-      this->m_device->FindMemoryType(memReqs.memoryTypeBits, memProps);
+      m_device->FindMemoryType(memReqs.memoryTypeBits, memProps);
 
-  VK_CHECK(vkAllocateMemory(vkDevice, &allocInfo, nullptr, &this->m_memory),
+  VK_CHECK(vkAllocateMemory(vkDevice, &allocInfo, nullptr, &m_memory),
            "Failed allocating buffer memory");
-  VK_CHECK(vkBindBufferMemory(vkDevice, this->m_buffer, this->m_memory, 0),
+  VK_CHECK(vkBindBufferMemory(vkDevice, m_buffer, m_memory, 0),
            "Failed binding buffer memory");
 
   /*
@@ -226,11 +226,11 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
   {
     if (createInfo.type == EBufferType::STAGING_BUFFER)
     {
-      vkMapMemory(vkDevice, this->m_memory, 0, this->m_size, 0, &pMap);
+      vkMapMemory(vkDevice, m_memory, 0, m_size, 0, &pMap);
 
       memcpy(pMap, createInfo.pcData, createInfo.nSize);
 
-      vkUnmapMemory(vkDevice, this->m_memory);
+      vkUnmapMemory(vkDevice, m_memory);
     }
     else
     {
@@ -245,11 +245,11 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
       stagingInfo.type = EBufferType::STAGING_BUFFER;
       stagingInfo.usage = EBufferUsage::TRANSFER_SRC;
 
-      Ref<GPUBuffer> stagingBuffer = this->m_device->CreateBuffer(stagingInfo);
+      Ref<GPUBuffer> stagingBuffer = m_device->CreateBuffer(stagingInfo);
 
       VkBufferMemoryBarrier barrier = {};
       barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
-      barrier.buffer = this->m_buffer;
+      barrier.buffer = m_buffer;
       barrier.srcAccessMask = 0;
       barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
       barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
@@ -258,7 +258,7 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
       barrier.size = VK_WHOLE_SIZE;
 
       Ref<CommandBuffer> cmdBuff =
-          this->m_device->BeginSingleTimeCommandBuffer();
+          m_device->BeginSingleTimeCommandBuffer();
 
       /* Barrier before the transfer */
       vkCmdPipelineBarrier(
@@ -274,7 +274,7 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
 
       vkCmdCopyBuffer(cmdBuff.As<VulkanCommandBuffer>()->GetVkCommandBuffer(),
                       stagingBuffer.As<VulkanBuffer>()->GetVkBuffer(),
-                      this->m_buffer, 1, &copyRegion);
+                      m_buffer, 1, &copyRegion);
 
       /* Barrier after the transfer */
       VkAccessFlags dstAccess;
@@ -290,16 +290,16 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo,
           VK_PIPELINE_STAGE_TRANSFER_BIT, dstStage, 0, 0, nullptr, 1, &barrier,
           0, nullptr);
 
-      this->m_device->EndSingleTimeCommandBuffer(cmdBuff);
+      m_device->EndSingleTimeCommandBuffer(cmdBuff);
     }
   }
 
   pMap = nullptr;
 
   /*VK_SET_NAME(
-      this->m_device->GetVkDevice(),
+      m_device->GetVkDevice(),
       VK_OBJECT_TYPE_BUFFER,
-      reinterpret_cast<uint64_t>(this->m_buffer),
+      reinterpret_cast<uint64_t>(m_buffer),
       debugName
   );*/
 }
@@ -313,7 +313,7 @@ void *VulkanBuffer::Map()
 {
   void *pMap = nullptr;
 
-  vkMapMemory(this->m_device->GetVkDevice(), this->m_memory, 0, this->m_size, 0,
+  vkMapMemory(m_device->GetVkDevice(), m_memory, 0, m_size, 0,
               &pMap);
 
   return pMap;
@@ -330,14 +330,14 @@ void VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize,
 {
   const VkBuffer vkBuff = srcBuff.As<VulkanBuffer>()->GetVkBuffer();
 
-  Ref<CommandBuffer> cmdBuff = this->m_device->BeginSingleTimeCommandBuffer();
+  Ref<CommandBuffer> cmdBuff = m_device->BeginSingleTimeCommandBuffer();
 
   VkBufferCopy copy = {};
   copy.srcOffset = 0;
   copy.dstOffset = nOffset;
   copy.size = nSize;
 
-  VkBufferUsageFlags bufferUsage = ConvertBufferUsage(this->m_bufferUsage);
+  VkBufferUsageFlags bufferUsage = ConvertBufferUsage(m_bufferUsage);
 
   VkAccessFlags srcAccess;
   VkPipelineStageFlags srcStage;
@@ -346,7 +346,7 @@ void VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize,
 
   VkBufferMemoryBarrier barrier = {};
   barrier.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
-  barrier.buffer = this->m_buffer;
+  barrier.buffer = m_buffer;
   barrier.srcAccessMask = srcAccess;
   barrier.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
   barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
@@ -359,7 +359,7 @@ void VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize,
                        1, &barrier, 0, nullptr);
 
   vkCmdCopyBuffer(cmdBuff.As<VulkanCommandBuffer>()->GetVkCommandBuffer(),
-                  vkBuff, this->m_buffer, 1, &copy);
+                  vkBuff, m_buffer, 1, &copy);
 
   barrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
   barrier.dstAccessMask = srcAccess;
@@ -368,7 +368,7 @@ void VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize,
                        VK_PIPELINE_STAGE_TRANSFER_BIT, srcStage, 0, 0, nullptr,
                        1, &barrier, 0, nullptr);
 
-  this->m_device->EndSingleTimeCommandBuffer(cmdBuff);
+  m_device->EndSingleTimeCommandBuffer(cmdBuff);
 }
 
 /**
@@ -376,5 +376,5 @@ void VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize,
  */
 void VulkanBuffer::Unmap()
 {
-  vkUnmapMemory(this->m_device->GetVkDevice(), this->m_memory);
+  vkUnmapMemory(m_device->GetVkDevice(), m_memory);
 }

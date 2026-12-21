@@ -14,14 +14,14 @@ TextureUploader::TextureUploader(Ref<Device> device) : m_device(device)
  */
 void TextureUploader::Init(uint32_t nMaxConcurrentUploads)
 {
-  this->m_nMaxConcurrentUploads = nMaxConcurrentUploads;
+  m_nMaxConcurrentUploads = nMaxConcurrentUploads;
 
   /* Use hardware concurrency or specified limit */
   const uint32_t nNumThreads =
       std::min(static_cast<uint32_t>(std::thread::hardware_concurrency()),
-               this->m_nMaxConcurrentUploads);
+               m_nMaxConcurrentUploads);
 
-  this->m_threadPool = ThreadPool::CreateShared(nNumThreads);
+  m_threadPool = ThreadPool::CreateShared(nNumThreads);
 
   Logger::Info("TextureUploader::Init: Initialized with {} worker threads",
                nNumThreads);
@@ -42,7 +42,7 @@ TextureUploader::QueueUpload(const TextureCreateInfo &createInfo,
 {
   /* Submit upload task to thread pool */
   auto future =
-      this->m_threadPool->Submit(&TextureUploader::UploadTextureTask, this,
+      m_threadPool->Submit(&TextureUploader::UploadTextureTask, this,
                                  createInfo, std::move(pixelData), debugName);
 
   return std::move(future);
@@ -76,7 +76,7 @@ TextureUploader::UploadTextureTask(const TextureCreateInfo &createInfo,
     poolInfo.flags = ECommandPoolFlags::RESET_COMMAND_BUFFER;
 
     threadContext.commandPool =
-        this->m_device->CreateCommandPool(poolInfo, EQueueType::GRAPHICS);
+        m_device->CreateCommandPool(poolInfo, EQueueType::GRAPHICS);
     threadContext.uploadContext = CreateRef<UploadContext>();
     threadContext.uploadContext->commandBuffer =
         threadContext.commandPool->AllocateCommandBuffer();
@@ -94,7 +94,7 @@ TextureUploader::UploadTextureTask(const TextureCreateInfo &createInfo,
     bufferInfo.type = EBufferType::STAGING_BUFFER;
     bufferInfo.usage = EBufferUsage::TRANSFER_SRC;
 
-    Ref<GPUBuffer> stagingBuffer = this->m_device->CreateBuffer(bufferInfo);
+    Ref<GPUBuffer> stagingBuffer = m_device->CreateBuffer(bufferInfo);
 
     /* Copy pixel data to staging buffer */
     void *pData = stagingBuffer->Map();
@@ -109,7 +109,7 @@ TextureUploader::UploadTextureTask(const TextureCreateInfo &createInfo,
     textureInfo.buffer = stagingBuffer;
     textureInfo.uploadContext = threadContext.uploadContext;
 
-    const GPUTexture::Ptr texture = this->m_device->CreateTexture(textureInfo);
+    const GPUTexture::Ptr texture = m_device->CreateTexture(textureInfo);
 
     threadContext.uploadContext->commandBuffer->End();
 
@@ -117,7 +117,7 @@ TextureUploader::UploadTextureTask(const TextureCreateInfo &createInfo,
     FenceCreateInfo fenceInfo = {};
     fenceInfo.flags = EFenceFlags::SIGNALED;
 
-    Ref<Fence> fence = this->m_device->CreateFence(fenceInfo);
+    Ref<Fence> fence = m_device->CreateFence(fenceInfo);
     fence->Reset();
 
     /* Submit to graphics queue */
@@ -127,9 +127,9 @@ TextureUploader::UploadTextureTask(const TextureCreateInfo &createInfo,
     SubmitInfo submitInfo = {};
     submitInfo.commandBuffers = commandBuffers;
 
-    this->m_device->Submit(submitInfo, fence);
+    m_device->Submit(submitInfo, fence);
 
-    this->m_device->WaitForFence(fence);
+    m_device->WaitForFence(fence);
 
     stagingBuffer = Ref<GPUBuffer>();
 

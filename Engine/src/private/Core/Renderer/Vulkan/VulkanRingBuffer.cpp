@@ -28,8 +28,8 @@ VulkanRingBuffer::VulkanRingBuffer(Ref<VulkanDevice> device)
 
 VulkanRingBuffer::~VulkanRingBuffer()
 {
-  this->m_buffer->Unmap();
-  this->pMap = nullptr;
+  m_buffer->Unmap();
+  pMap = nullptr;
 }
 
 /**
@@ -40,15 +40,15 @@ VulkanRingBuffer::~VulkanRingBuffer()
 void VulkanRingBuffer::Create(const RingBufferCreateInfo &createInfo,
                               bool persistentlyMapped)
 {
-  this->m_usage = createInfo.usage;
-  this->m_nFramesInFlight = createInfo.nFramesInFlight;
+  m_usage = createInfo.usage;
+  m_nFramesInFlight = createInfo.nFramesInFlight;
 
   const VkPhysicalDeviceProperties devProps =
-      this->m_device->GetPhysicalDeviceProperties();
+      m_device->GetPhysicalDeviceProperties();
   uint32_t nMinAlignment = createInfo.nAlignment;
 
   /* Different alignment depending on the buffer type */
-  switch (this->m_usage)
+  switch (m_usage)
   {
   case EBufferUsage::UNIFORM_BUFFER:
     nMinAlignment = std::max(static_cast<VkDeviceSize>(createInfo.nAlignment),
@@ -68,13 +68,13 @@ void VulkanRingBuffer::Create(const RingBufferCreateInfo &createInfo,
   }
 
   /* Calculate the alignment and per frame size */
-  this->m_nAlignment = std::max(createInfo.nAlignment, nMinAlignment);
-  this->m_nPerFrameSize = this->Align(
-      createInfo.nBufferSize / createInfo.nFramesInFlight, this->m_nAlignment);
+  m_nAlignment = std::max(createInfo.nAlignment, nMinAlignment);
+  m_nPerFrameSize = Align(
+      createInfo.nBufferSize / createInfo.nFramesInFlight, m_nAlignment);
 
-  this->m_nBufferSize = this->m_nPerFrameSize * this->m_nFramesInFlight;
+  m_nBufferSize = m_nPerFrameSize * m_nFramesInFlight;
 
-  const uint32_t nFixedSize = this->m_nBufferSize;
+  const uint32_t nFixedSize = m_nBufferSize;
 
   /* Buffer creation */
   BufferCreateInfo bufferInfo = {};
@@ -83,14 +83,14 @@ void VulkanRingBuffer::Create(const RingBufferCreateInfo &createInfo,
   bufferInfo.sharingMode = ESharingMode::EXCLUSIVE;
   bufferInfo.type = ConvertUsageToType(createInfo.usage);
 
-  this->m_buffer = this->m_device->CreateBuffer(bufferInfo);
+  m_buffer = m_device->CreateBuffer(bufferInfo);
 
   /* Map the memory persistently */
   if (persistentlyMapped)
-    this->pMap = this->m_buffer->Map();
+    pMap = m_buffer->Map();
 
   String bufferTypeName = "UNKNOWN";
-  switch (this->m_usage)
+  switch (m_usage)
   {
   case EBufferUsage::UNIFORM_BUFFER:
     bufferTypeName = "CONSTANT";
@@ -109,9 +109,9 @@ void VulkanRingBuffer::Create(const RingBufferCreateInfo &createInfo,
   Logger::Debug("VulkanRingBuffeer::Init: {0} Ring buffer initialized",
                 bufferTypeName);
   Logger::Debug("  - Total size: {0} KB", nFixedSize / 1024);
-  Logger::Debug("  - Per-frame size: {0} KB", this->m_nPerFrameSize / 1024);
-  Logger::Debug("  - Alignment: {0} bytes", this->m_nAlignment);
-  Logger::Debug("  - Frames in flight: {0}", this->m_nFramesInFlight);
+  Logger::Debug("  - Per-frame size: {0} KB", m_nPerFrameSize / 1024);
+  Logger::Debug("  - Alignment: {0} bytes", m_nAlignment);
+  Logger::Debug("  - Frames in flight: {0}", m_nFramesInFlight);
 }
 
 /* Allocates a chunk of memory from the ring buffer with proper alignments */
@@ -119,23 +119,23 @@ void *VulkanRingBuffer::Allocate(uint32_t nDataSize, uint32_t &outOffset)
 {
   /* Convert our data size to a size aligned with VulkanRingBuffer::m_nAlignment
    */
-  const uint32_t nAlignedSize = this->Align(nDataSize, this->m_nAlignment);
+  const uint32_t nAlignedSize = Align(nDataSize, m_nAlignment);
 
   /* Calculate actual block limit */
   const uint32_t nFrameBaseOffset =
-      (this->m_nOffset / this->m_nPerFrameSize) * this->m_nPerFrameSize;
-  const uint32_t nFrameEnd = nFrameBaseOffset + this->m_nPerFrameSize;
+      (m_nOffset / m_nPerFrameSize) * m_nPerFrameSize;
+  const uint32_t nFrameEnd = nFrameBaseOffset + m_nPerFrameSize;
 
-  if (this->m_nOffset + nAlignedSize > nFrameEnd)
+  if (m_nOffset + nAlignedSize > nFrameEnd)
   {
     spdlog::warn("VulkanRingBuffer::Allocate: Overflow inside frame region, "
                  "wrapping to frame base");
-    this->m_nOffset = nFrameBaseOffset;
+    m_nOffset = nFrameBaseOffset;
   }
 
-  outOffset = this->m_nOffset;
-  void *pPtr = static_cast<uint8_t *>(this->pMap) + this->m_nOffset;
-  this->m_nOffset += nAlignedSize;
+  outOffset = m_nOffset;
+  void *pPtr = static_cast<uint8_t *>(pMap) + m_nOffset;
+  m_nOffset += nAlignedSize;
 
   return pPtr;
 }
@@ -147,6 +147,6 @@ uint32_t VulkanRingBuffer::Align(uint32_t nValue, uint32_t nAlignment)
 
 void VulkanRingBuffer::Reset(uint32_t nImageIndex)
 {
-  this->m_nOffset =
-      this->Align(this->m_nPerFrameSize * nImageIndex, this->m_nAlignment);
+  m_nOffset =
+      Align(m_nPerFrameSize * nImageIndex, m_nAlignment);
 }

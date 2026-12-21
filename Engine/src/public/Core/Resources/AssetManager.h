@@ -31,8 +31,8 @@ struct AssetVersion
 
   bool operator==(const AssetVersion &other) const
   {
-    return (this->major == other.major) && (this->minor == other.minor) &&
-           (this->patch == other.patch);
+    return (major == other.major) && (minor == other.minor) &&
+           (patch == other.patch);
   }
 
   bool operator!=(const AssetVersion &other) const
@@ -42,11 +42,11 @@ struct AssetVersion
 
   bool operator<(const AssetVersion &other) const
   {
-    if (this->major != other.major)
-      return this->major < other.major;
-    if (this->minor != other.minor)
-      return this->minor < other.minor;
-    return this->patch < other.patch;
+    if (major != other.major)
+      return major < other.major;
+    if (minor != other.minor)
+      return minor < other.minor;
+    return patch < other.patch;
   }
 
   bool operator>(const AssetVersion &other) const
@@ -66,9 +66,9 @@ struct AssetVersion
 
   uint64_t Serialize() const
   {
-    return (static_cast<uint64_t>(this->major) << 32) |
-           (static_cast<uint64_t>(this->minor) << 16) |
-           static_cast<uint64_t>(this->patch);
+    return (static_cast<uint64_t>(major) << 32) |
+           (static_cast<uint64_t>(minor) << 16) |
+           static_cast<uint64_t>(patch);
   }
 
   static constexpr AssetVersion Deserialize(uint64_t nValue)

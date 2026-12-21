@@ -18,7 +18,7 @@ public:
 
   VkSampler GetVkSampler() const
   {
-    return this->m_sampler;
+    return m_sampler;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device)

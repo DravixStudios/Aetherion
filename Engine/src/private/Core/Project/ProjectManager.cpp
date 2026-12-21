@@ -55,8 +55,8 @@ ProjectManager::ProjectManager() : m_assetMgr(nullptr)
  */
 bool ProjectManager::OpenProject(const String &projectPath)
 {
-  if (!this->m_assetMgr)
-    this->m_assetMgr = AssetManager::GetInstance();
+  if (!m_assetMgr)
+    m_assetMgr = AssetManager::GetInstance();
 
   /* Separate filename and directory */
   Directory projectDir = {};
@@ -159,11 +159,11 @@ bool ProjectManager::OpenProject(const String &projectPath)
   }
 
   /* Initialize project tree */
-  this->m_tree = ProjectTree::Create(assetsDir);
+  m_tree = ProjectTree::Create(assetsDir);
 
   /* Store project required directories */
-  this->m_assetsDir = assetsDir;
-  this->m_projectDir = projectDir;
+  m_assetsDir = assetsDir;
+  m_projectDir = projectDir;
 
   /*
       Search for all .aeth files
@@ -184,7 +184,7 @@ bool ProjectManager::OpenProject(const String &projectPath)
     {
       const fs::path relPath = fs::relative(entry.path(), assetsPath);
 
-      Ref<ProjectTree::TreeNode> parentNode = this->m_tree.root;
+      Ref<ProjectTree::TreeNode> parentNode = m_tree.root;
       fs::path buildPath = assetsPath;
 
       for (const auto &part : relPath)
@@ -192,7 +192,7 @@ bool ProjectManager::OpenProject(const String &projectPath)
         buildPath /= part;
 
         Ref<ProjectTree::TreeNode> existing =
-            this->m_tree.FindNodeByRelativePath(this->m_tree.root, buildPath);
+            m_tree.FindNodeByRelativePath(m_tree.root, buildPath);
 
         if (existing)
         {
@@ -208,7 +208,7 @@ bool ProjectManager::OpenProject(const String &projectPath)
           continue;
 
         Ref<ProjectTree::TreeNode> newNode =
-            this->m_tree.CreateNode(dir, parentNode);
+            m_tree.CreateNode(dir, parentNode);
         parentNode = newNode;
       }
 
@@ -257,13 +257,13 @@ bool ProjectManager::OpenProject(const String &projectPath)
     const String assetPath = SplitPath(entry.path().string(), "Assets");
     const String fullPath = entry.path().string();
 
-    this->m_assetMgr->RegisterAsset(fullPath, type);
+    m_assetMgr->RegisterAsset(fullPath, type);
 
     /* Find asset node */
     const fs::path relPath =
         fs::relative(entry.path().parent_path(), assetsPath);
 
-    Ref<ProjectTree::TreeNode> node = this->m_tree.root;
+    Ref<ProjectTree::TreeNode> node = m_tree.root;
     fs::path buildPath = assetsPath;
 
     for (const auto &part : relPath)
@@ -271,7 +271,7 @@ bool ProjectManager::OpenProject(const String &projectPath)
       buildPath /= part;
 
       Ref<ProjectTree::TreeNode> existing =
-          this->m_tree.FindNodeByRelativePath(this->m_tree.root, buildPath);
+          m_tree.FindNodeByRelativePath(m_tree.root, buildPath);
 
       if (existing)
       {
@@ -280,15 +280,15 @@ bool ProjectManager::OpenProject(const String &projectPath)
     }
 
     /* Register asset and add it to the node */
-    const AssetHandle asset = this->m_assetMgr->RegisterAsset(fullPath, type);
-    this->m_tree.AddAsset(node, asset);
+    const AssetHandle asset = m_assetMgr->RegisterAsset(fullPath, type);
+    m_tree.AddAsset(node, asset);
   }
 
   /* Call OnProjectOpenedCallback */
-  if (this->m_onProjectOpened)
+  if (m_onProjectOpened)
   {
     const String projectName = fs::path(projectPath).filename().string();
-    this->m_onProjectOpened(projectAsset);
+    m_onProjectOpened(projectAsset);
   }
 
   return true;

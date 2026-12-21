@@ -68,7 +68,7 @@ public:
 
   Ref<CommandBuffer> GetCommandBuffer() const override
   {
-    return this->m_commandBuffer.As<CommandBuffer>();
+    return m_commandBuffer.As<CommandBuffer>();
   }
 
   void GlobalBarrier() override;

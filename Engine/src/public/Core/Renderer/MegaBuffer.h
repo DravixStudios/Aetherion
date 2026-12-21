@@ -43,11 +43,11 @@ public:
 
   const Vector<Block> &GetBlocks() const
   {
-    return this->m_blocks;
+    return m_blocks;
   }
   uint32_t GetBlockCount() const
   {
-    return static_cast<uint32_t>(this->m_blocks.size());
+    return static_cast<uint32_t>(m_blocks.size());
   }
 
 private:

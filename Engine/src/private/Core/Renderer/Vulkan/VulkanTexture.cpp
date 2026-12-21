@@ -8,7 +8,7 @@ VulkanTexture::VulkanTexture(Ref<VulkanDevice> device)
 
 VulkanTexture::~VulkanTexture()
 {
-  this->Reset();
+  Reset();
 }
 
 /**
@@ -19,8 +19,8 @@ VulkanTexture::~VulkanTexture()
 void VulkanTexture::Create(const TextureCreateInfo &createInfo,
                            const String &debugName)
 {
-  this->m_samples = createInfo.samples;
-  const VkDevice vkDevice = this->m_device->GetVkDevice();
+  m_samples = createInfo.samples;
+  const VkDevice vkDevice = m_device->GetVkDevice();
 
   /* Create image */
   VkExtent3D extent = {};
@@ -30,40 +30,40 @@ void VulkanTexture::Create(const TextureCreateInfo &createInfo,
 
   VkImageCreateInfo imageInfo = {};
   imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-  imageInfo.flags = this->ConvertTextureFlags(createInfo.flags);
-  imageInfo.imageType = this->ConvertTextureDimensions(createInfo.imageType);
+  imageInfo.flags = ConvertTextureFlags(createInfo.flags);
+  imageInfo.imageType = ConvertTextureDimensions(createInfo.imageType);
   imageInfo.format = VulkanHelpers::ConvertFormat(createInfo.format);
   imageInfo.extent = extent;
   imageInfo.mipLevels = createInfo.nMipLevels;
   imageInfo.arrayLayers = createInfo.nArrayLayers;
-  imageInfo.samples = this->ConvertSampleCount(createInfo.samples);
-  imageInfo.tiling = this->ConvertTextureTiling(createInfo.tiling);
-  imageInfo.usage = this->ConvertTextureUsage(createInfo.usage);
-  imageInfo.sharingMode = this->ConvertSharingMode(createInfo.sharingMode);
+  imageInfo.samples = ConvertSampleCount(createInfo.samples);
+  imageInfo.tiling = ConvertTextureTiling(createInfo.tiling);
+  imageInfo.usage = ConvertTextureUsage(createInfo.usage);
+  imageInfo.sharingMode = ConvertSharingMode(createInfo.sharingMode);
   imageInfo.queueFamilyIndexCount = createInfo.nQueueFamilyIndexCount;
   imageInfo.pQueueFamilyIndices = createInfo.pQueueFamilyIndices;
   imageInfo.initialLayout =
-      this->ConvertTextureLayout(createInfo.initialLayout);
+      ConvertTextureLayout(createInfo.initialLayout);
 
-  VK_CHECK(vkCreateImage(vkDevice, &imageInfo, nullptr, &this->m_image),
+  VK_CHECK(vkCreateImage(vkDevice, &imageInfo, nullptr, &m_image),
            "Failed creating a image");
 
   /* Allocate image memory */
   Ref<VulkanBuffer> buffer = createInfo.buffer.As<VulkanBuffer>();
 
   VkMemoryRequirements memReqs = {};
-  vkGetImageMemoryRequirements(vkDevice, this->m_image, &memReqs);
+  vkGetImageMemoryRequirements(vkDevice, m_image, &memReqs);
 
   VkMemoryAllocateInfo allocInfo = {};
   allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
   allocInfo.allocationSize = memReqs.size;
-  allocInfo.memoryTypeIndex = this->m_device->FindMemoryType(
+  allocInfo.memoryTypeIndex = m_device->FindMemoryType(
       memReqs.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
 
-  VK_CHECK(vkAllocateMemory(vkDevice, &allocInfo, nullptr, &this->m_memory),
+  VK_CHECK(vkAllocateMemory(vkDevice, &allocInfo, nullptr, &m_memory),
            "Failed allocating image memory");
 
-  VK_CHECK(vkBindImageMemory(vkDevice, this->m_image, this->m_memory, 0),
+  VK_CHECK(vkBindImageMemory(vkDevice, m_image, m_memory, 0),
            "Failed binding image memory");
 
   /* Copy buffer to image */
@@ -74,7 +74,7 @@ void VulkanTexture::Create(const TextureCreateInfo &createInfo,
 
     Ref<CommandBuffer> commandBuff =
         bHasContext ? createInfo.uploadContext->commandBuffer
-                    : this->m_device->BeginSingleTimeCommandBuffer();
+                    : m_device->BeginSingleTimeCommandBuffer();
 
     Ref<VulkanCommandBuffer> vkCommandBuff =
         commandBuff.As<VulkanCommandBuffer>();
@@ -85,7 +85,7 @@ void VulkanTexture::Create(const TextureCreateInfo &createInfo,
     barrier.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
     barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
     barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.image = this->m_image;
+    barrier.image = m_image;
     barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
     barrier.subresourceRange.baseMipLevel = 0;
     barrier.subresourceRange.levelCount = createInfo.nMipLevels;
@@ -121,7 +121,7 @@ void VulkanTexture::Create(const TextureCreateInfo &createInfo,
 
     vkCmdCopyBufferToImage(
         vkCommandBuff->GetVkCommandBuffer(), buffer->GetVkBuffer(),
-        this->m_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+        m_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
         static_cast<uint32_t>(regions.size()), regions.data());
 
     barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
@@ -136,11 +136,11 @@ void VulkanTexture::Create(const TextureCreateInfo &createInfo,
 
     if (!bHasContext)
     {
-      this->m_device->EndSingleTimeCommandBuffer(commandBuff);
+      m_device->EndSingleTimeCommandBuffer(commandBuff);
     }
 
     VK_SET_NAME(vkDevice, VK_OBJECT_TYPE_IMAGE,
-                reinterpret_cast<uint64_t>(this->m_image), debugName);
+                reinterpret_cast<uint64_t>(m_image), debugName);
   }
 }
 
@@ -153,33 +153,33 @@ void VulkanTexture::Create(const TextureCreateInfo &createInfo,
  */
 void VulkanTexture::Create(const VkImage &image)
 {
-  this->m_image = image;
-  this->m_bOwnsImage = false;
-  this->m_memory = VK_NULL_HANDLE;
+  m_image = image;
+  m_bOwnsImage = false;
+  m_memory = VK_NULL_HANDLE;
 }
 
 void VulkanTexture::Reset()
 {
-  if (!this->m_device)
+  if (!m_device)
   {
     return;
   }
 
-  const VkDevice vkDevice = this->m_device->GetVkDevice();
+  const VkDevice vkDevice = m_device->GetVkDevice();
 
-  if (this->m_memory != VK_NULL_HANDLE)
+  if (m_memory != VK_NULL_HANDLE)
   {
-    vkFreeMemory(vkDevice, this->m_memory, nullptr);
-    this->m_memory = VK_NULL_HANDLE;
+    vkFreeMemory(vkDevice, m_memory, nullptr);
+    m_memory = VK_NULL_HANDLE;
   }
 
-  if (this->m_image != VK_NULL_HANDLE && this->m_bOwnsImage)
+  if (m_image != VK_NULL_HANDLE && m_bOwnsImage)
   {
-    vkDestroyImage(vkDevice, this->m_image, nullptr);
-    this->m_image = VK_NULL_HANDLE;
+    vkDestroyImage(vkDevice, m_image, nullptr);
+    m_image = VK_NULL_HANDLE;
   }
 
-  this->m_nSize = 0;
+  m_nSize = 0;
 }
 
 /**

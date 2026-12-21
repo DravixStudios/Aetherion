@@ -73,7 +73,7 @@ struct DragPayload
  */
 void ImGuiPass::Init(Ref<Device> device)
 {
-  this->m_device = device;
+  m_device = device;
 }
 
 /**
@@ -84,9 +84,9 @@ void ImGuiPass::Init(Ref<Device> device)
  */
 void ImGuiPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
-  this->m_sceneImGuiSets.resize(nFramesInFlight, Ref<DescriptorSet>());
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
+  m_sceneImGuiSets.resize(nFramesInFlight, Ref<DescriptorSet>());
 }
 
 /**
@@ -96,13 +96,13 @@ void ImGuiPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
  */
 void ImGuiPass::SetupNode(RenderGraphBuilder &builder)
 {
-  builder.ReadTexture(this->m_input);
-  builder.UseColorOutput(this->m_output, EImageLayout::PRESENT_SRC);
-  builder.SetDimensions(this->m_nWidth, this->m_nHeight);
+  builder.ReadTexture(m_input);
+  builder.UseColorOutput(m_output, EImageLayout::PRESENT_SRC);
+  builder.SetDimensions(m_nWidth, m_nHeight);
 
   ImGuiIO &io = ImGui::GetIO();
-  io.DisplaySize = ImVec2(static_cast<float>(this->m_nWidth),
-                          static_cast<float>(this->m_nHeight));
+  io.DisplaySize = ImVec2(static_cast<float>(m_nWidth),
+                          static_cast<float>(m_nHeight));
   io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
   io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;
 }
@@ -117,7 +117,7 @@ void ImGuiPass::SetupNode(RenderGraphBuilder &builder)
 void ImGuiPass::Execute(Ref<GraphicsContext> context,
                         RenderGraphContext &graphCtx, uint32_t nImgIdx)
 {
-  this->m_imgui->NewFrame();
+  m_imgui->NewFrame();
   ImGuizmo::BeginFrame();
 
   const ImGuiViewport *pViewport = ImGui::GetMainViewport();
@@ -138,19 +138,19 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context,
 
   ImGui::Begin("Viewport");
   const ImVec2 actualSize = ImGui::GetContentRegionAvail();
-  if (actualSize.x != this->m_viewportSize.x ||
-      actualSize.y != this->m_viewportSize.y)
+  if (actualSize.x != m_viewportSize.x ||
+      actualSize.y != m_viewportSize.y)
   {
-    this->m_viewportSize = actualSize;
-    this->m_bPendingResize = true;
-    this->m_pendingSize = actualSize;
+    m_viewportSize = actualSize;
+    m_bPendingResize = true;
+    m_pendingSize = actualSize;
   }
 
-  this->m_imgui->Image(this->m_sceneImGuiSets[nImgIdx], actualSize);
+  m_imgui->Image(m_sceneImGuiSets[nImgIdx], actualSize);
 
   const ImVec2 viewportPos = ImGui::GetWindowPos();
-  ImGuizmo::SetRect(viewportPos.x, viewportPos.y, this->m_viewportSize.x,
-                    this->m_viewportSize.y);
+  ImGuizmo::SetRect(viewportPos.x, viewportPos.y, m_viewportSize.x,
+                    m_viewportSize.y);
 
   if (ImGui::BeginDragDropTarget())
   {
@@ -164,9 +164,9 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context,
 
       const EDragType dragType = pDragPayload->type;
 
-      if (this->m_dropCallback)
+      if (m_dropCallback)
       {
-        this->m_dropCallback(pDragPayload->handle);
+        m_dropCallback(pDragPayload->handle);
       }
 
       switch (dragType)
@@ -203,7 +203,7 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context,
 
       if (rootNode)
       {
-        this->DrawHierarchyNode(hierarchy, rootNode);
+        DrawHierarchyNode(hierarchy, rootNode);
       }
     }
   }
@@ -214,20 +214,20 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context,
 
   ImGui::End();
 
-  this->ShowAssetBrowser();
+  ShowAssetBrowser();
 
   ImGui::Begin("Sun Debug");
-  if (ImGui::DragFloat("Sun Rotation X", &this->m_sunRotation.x, .1f))
+  if (ImGui::DragFloat("Sun Rotation X", &m_sunRotation.x, .1f))
   {
-    this->m_bSunChanged = true;
+    m_bSunChanged = true;
   }
-  if (ImGui::DragFloat("Sun Rotation Y", &this->m_sunRotation.y, .1f))
+  if (ImGui::DragFloat("Sun Rotation Y", &m_sunRotation.y, .1f))
   {
-    this->m_bSunChanged = true;
+    m_bSunChanged = true;
   }
-  if (ImGui::DragFloat("Sun Rotation Z", &this->m_sunRotation.z, .1f))
+  if (ImGui::DragFloat("Sun Rotation Z", &m_sunRotation.z, .1f))
   {
-    this->m_bSunChanged = true;
+    m_bSunChanged = true;
   }
   ImGui::End();
 
@@ -307,9 +307,9 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context,
 
       if (ImGui::MenuItem("Save scene..."))
       {
-        if (this->m_sceneSaveCallback)
+        if (m_sceneSaveCallback)
         {
-          this->m_sceneSaveCallback();
+          m_sceneSaveCallback();
         }
       }
 
@@ -410,7 +410,7 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context,
     ImGui::EndMainMenuBar();
   }
 
-  this->m_imgui->Render(context);
+  m_imgui->Render(context);
 }
 
 /**
@@ -496,7 +496,7 @@ void ImGuiPass::ShowAssetBrowser()
     ImGui::PushID(id);
     const String name = fs::path(child->dir.name).filename().string();
 
-    if (this->m_imgui->ImageButton(s_icons.folderSet, name,
+    if (m_imgui->ImageButton(s_icons.folderSet, name,
                                    ImVec2{kCellSize - 20, kCellSize - 20}))
     {
       s_browserState.history.push_back(node);
@@ -524,7 +524,7 @@ void ImGuiPass::ShowAssetBrowser()
 
       ImGui::PushID(i);
 
-      if (this->m_imgui->ImageButton(s_icons.meshSet, label,
+      if (m_imgui->ImageButton(s_icons.meshSet, label,
                                      ImVec2{kCellSize - 20, kCellSize - 20}))
       {
         Logger::Debug("Clicked asset: {}", label);
@@ -555,7 +555,7 @@ void ImGuiPass::ShowAssetBrowser()
 
       ImGui::PushID(i);
 
-      if (this->m_imgui->ImageButton(s_icons.textureSet, label,
+      if (m_imgui->ImageButton(s_icons.textureSet, label,
                                      ImVec2{kCellSize - 20, kCellSize - 20}))
       {
         Logger::Debug("Clicked asset: {}", label);
@@ -586,7 +586,7 @@ void ImGuiPass::ShowAssetBrowser()
 
       ImGui::PushID(i);
 
-      if (this->m_imgui->ImageButton(s_icons.materialSet, label,
+      if (m_imgui->ImageButton(s_icons.materialSet, label,
                                      ImVec2{kCellSize - 20, kCellSize - 20}))
       {
         Logger::Debug("Clicked asset: {}", label);
@@ -666,11 +666,11 @@ void ImGuiPass::DrawHierarchyNode(Hierarchy &hierarchy,
 
 void ImGuiPass::Resize(uint32_t nWidth, uint32_t nHeight)
 {
-  this->SetDimensions(nWidth, nHeight);
+  SetDimensions(nWidth, nHeight);
 
   ImGuiIO &io = ImGui::GetIO();
-  io.DisplaySize = ImVec2(static_cast<float>(this->m_nWidth),
-                          static_cast<float>(this->m_nHeight));
+  io.DisplaySize = ImVec2(static_cast<float>(m_nWidth),
+                          static_cast<float>(m_nHeight));
 }
 
 /**
@@ -682,26 +682,26 @@ void ImGuiPass::Resize(uint32_t nWidth, uint32_t nHeight)
 void ImGuiPass::SetInput(TextureHandle input,
                          TransientResourcePool &transientPool, uint32_t nImgIdx)
 {
-  this->m_input = input;
+  m_input = input;
 
-  if (!this->m_pool)
+  if (!m_pool)
   {
-    this->CreateResources();
-    this->SetupTheme();
+    CreateResources();
+    SetupTheme();
   }
 
   /* Get image view from transient resource pool */
   Ref<ImageView> sceneView = transientPool.GetImageView(input);
 
   /* Clear last descriptor if exists */
-  if (this->m_sceneImGuiSets[nImgIdx])
+  if (m_sceneImGuiSets[nImgIdx])
   {
-    this->m_imgui->RemoveTexture(this->m_sceneImGuiSets[nImgIdx]);
-    this->m_sceneImGuiSets[nImgIdx] = Ref<DescriptorSet>();
+    m_imgui->RemoveTexture(m_sceneImGuiSets[nImgIdx]);
+    m_sceneImGuiSets[nImgIdx] = Ref<DescriptorSet>();
   }
 
-  this->m_sceneImGuiSets[nImgIdx] = this->m_imgui->AddTexture(
-      this->m_sampler, sceneView, EImageLayout::SHADER_READ_ONLY);
+  m_sceneImGuiSets[nImgIdx] = m_imgui->AddTexture(
+      m_sampler, sceneView, EImageLayout::SHADER_READ_ONLY);
 }
 
 /**
@@ -711,7 +711,7 @@ void ImGuiPass::SetInput(TextureHandle input,
  */
 void ImGuiPass::SetOutput(TextureHandle output)
 {
-  this->m_output = output;
+  m_output = output;
 }
 
 /**
@@ -721,7 +721,7 @@ void ImGuiPass::SetOutput(TextureHandle output)
  */
 void ImGuiPass::SetWindow(GLFWwindow *pWindow)
 {
-  this->m_pWindow = pWindow;
+  m_pWindow = pWindow;
 }
 
 /**
@@ -738,7 +738,7 @@ void ImGuiPass::CreateResources()
   poolInfo.nMaxSets = static_cast<uint32_t>(IMGUI_DESCRIPTOR_POOL_SIZE);
   poolInfo.poolSizes = Vector{poolSize};
 
-  this->m_pool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_pool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Create sampler */
   SamplerCreateInfo samplerInfo = {};
@@ -749,7 +749,7 @@ void ImGuiPass::CreateResources()
   samplerInfo.magFilter = EFilter::NEAREST;
   samplerInfo.mipmapMode = EMipmapMode::MIPMAP_MODE_NEAREST;
 
-  this->m_sampler = this->m_device->CreateSampler(samplerInfo);
+  m_sampler = m_device->CreateSampler(samplerInfo);
 
   /*
       Create compatible render pass
@@ -774,16 +774,16 @@ void ImGuiPass::CreateResources()
   rpInfo.subpasses = Vector{subpass};
   rpInfo.dependencies = GetDefaultSubpassDependencies(false);
 
-  this->m_renderPass = this->m_device->CreateRenderPass(rpInfo);
+  m_renderPass = m_device->CreateRenderPass(rpInfo);
 
   /* Create ImGui */
   ImGuiImplCreateInfo imguiInfo = {};
-  imguiInfo.descriptorPool = this->m_pool;
-  imguiInfo.nFramesInFlight = this->m_nFramesInFlight;
-  imguiInfo.pWindow = this->m_pWindow;
-  imguiInfo.renderPass = this->m_renderPass;
+  imguiInfo.descriptorPool = m_pool;
+  imguiInfo.nFramesInFlight = m_nFramesInFlight;
+  imguiInfo.pWindow = m_pWindow;
+  imguiInfo.renderPass = m_renderPass;
 
-  this->m_imgui = this->m_device->CreateImGui(imguiInfo);
+  m_imgui = m_device->CreateImGui(imguiInfo);
 
   /* Load icons */
 
@@ -813,7 +813,7 @@ void ImGuiPass::CreateResources()
     buffInfo.usage = EBufferUsage::TRANSFER_SRC;
     buffInfo.sharingMode = ESharingMode::EXCLUSIVE;
 
-    Ref<GPUBuffer> staging = this->m_device->CreateBuffer(buffInfo);
+    Ref<GPUBuffer> staging = m_device->CreateBuffer(buffInfo);
 
     /* Create texture */
     TextureCreateInfo textureInfo = {};
@@ -831,7 +831,7 @@ void ImGuiPass::CreateResources()
     textureInfo.tiling = ETextureTiling::OPTIMAL;
     textureInfo.usage = ETextureUsage::SAMPLED | ETextureUsage::TRANSFER_DST;
 
-    Ref<GPUTexture> texture = this->m_device->CreateTexture(textureInfo);
+    Ref<GPUTexture> texture = m_device->CreateTexture(textureInfo);
 
     /* Create image view */
     ImageViewCreateInfo viewInfo = {};
@@ -843,11 +843,11 @@ void ImGuiPass::CreateResources()
     viewInfo.subresourceRange.nLayerCount = 1;
     viewInfo.subresourceRange.nLevelCount = 1;
 
-    Ref<ImageView> imageView = this->m_device->CreateImageView(viewInfo);
+    Ref<ImageView> imageView = m_device->CreateImageView(viewInfo);
 
     /* Add texture to ImGuiImpl */
-    Ref<DescriptorSet> set = this->m_imgui->AddTexture(
-        this->m_sampler, imageView, EImageLayout::SHADER_READ_ONLY);
+    Ref<DescriptorSet> set = m_imgui->AddTexture(
+        m_sampler, imageView, EImageLayout::SHADER_READ_ONLY);
 
     /* Output */
     outTexture = texture;

@@ -29,39 +29,39 @@ public:
 
   uint32_t GetImageCount() const override
   {
-    return this->m_nImageCount;
+    return m_nImageCount;
   };
 
   Ref<GPUTexture> GetImage(uint32_t nIndex) const override
   {
-    return this->m_images[nIndex];
+    return m_images[nIndex];
   }
   Ref<ImageView> GetImageView(uint32_t nIndex) const
   {
-    return this->m_imageViews[nIndex];
+    return m_imageViews[nIndex];
   }
 
   Ref<GPUTexture> GetDepthImage() const override
   {
-    return this->m_depthImage;
+    return m_depthImage;
   }
   Ref<ImageView> GetDepthImageView() const override
   {
-    return this->m_depthImageView;
+    return m_depthImageView;
   }
   GPUFormat GetDepthFormat() const override
   {
-    return this->m_depthFormat;
+    return m_depthFormat;
   }
 
   Extent2D GetExtent() const override
   {
-    return Extent2D{this->m_extent.width, this->m_extent.height};
+    return Extent2D{m_extent.width, m_extent.height};
   }
 
   bool NeedsRebuild() const override
   {
-    return this->m_bNeedsRebuild;
+    return m_bNeedsRebuild;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device, VkSurfaceKHR surface)

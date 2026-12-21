@@ -31,13 +31,13 @@ ETextureSamples ConvertSamples(ESampleCount sampleCount)
  */
 void LightingPass::Init(Ref<Device> device)
 {
-  this->m_device = device;
+  m_device = device;
 }
 
 void LightingPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
 }
 
 /**
@@ -45,24 +45,24 @@ void LightingPass::Init(Ref<Device> device, uint32_t nFramesInFlight)
  */
 void LightingPass::SetupNode(RenderGraphBuilder &builder)
 {
-  builder.ReadTexture(this->m_input.albedo);
-  builder.ReadTexture(this->m_input.normal);
-  builder.ReadTexture(this->m_input.orm);
-  builder.ReadTexture(this->m_input.emissive);
-  builder.ReadTexture(this->m_input.depth);
+  builder.ReadTexture(m_input.albedo);
+  builder.ReadTexture(m_input.normal);
+  builder.ReadTexture(m_input.orm);
+  builder.ReadTexture(m_input.emissive);
+  builder.ReadTexture(m_input.depth);
 
-  builder.SetDimensions(this->m_nWidth, this->m_nHeight);
+  builder.SetDimensions(m_nWidth, m_nHeight);
 
   TextureDesc texDesc = {};
   texDesc.format = GPUFormat::RGBA16_FLOAT;
-  texDesc.nWidth = this->m_nWidth;
-  texDesc.nHeight = this->m_nHeight;
+  texDesc.nWidth = m_nWidth;
+  texDesc.nHeight = m_nHeight;
   texDesc.usage = ETextureUsage::COLOR_ATTACHMENT | ETextureUsage::SAMPLED;
-  texDesc.samples = ConvertSamples(this->m_sampleCount);
+  texDesc.samples = ConvertSamples(m_sampleCount);
 
-  this->m_output.hdrOutput =
+  m_output.hdrOutput =
       builder.CreateColorOutput(texDesc, EImageLayout::SHADER_READ_ONLY);
-  this->m_output.bloomThreshold =
+  m_output.bloomThreshold =
       builder.CreateColorOutput(texDesc, EImageLayout::SHADER_READ_ONLY);
 }
 
@@ -75,40 +75,40 @@ void LightingPass::SetupNode(RenderGraphBuilder &builder)
 void LightingPass::Execute(Ref<GraphicsContext> context,
                            RenderGraphContext &graphCtx, uint32_t nFrameIndex)
 {
-  context->BindPipeline(this->m_pipeline);
+  context->BindPipeline(m_pipeline);
 
   const Viewport vp{0.f,
                     0.f,
-                    static_cast<float>(this->m_nWidth),
-                    static_cast<float>(this->m_nHeight),
+                    static_cast<float>(m_nWidth),
+                    static_cast<float>(m_nHeight),
                     0.f,
                     1.f};
   context->SetViewport(vp);
-  context->SetScissor({{0, 0}, {this->m_nWidth, this->m_nHeight}});
+  context->SetScissor({{0, 0}, {m_nWidth, m_nHeight}});
 
   /* Push constants */
   LightingPushConstants pushData = {};
   pushData.invViewProjection = GPUMath::Transpose(m_invViewProjection);
-  pushData.cameraPosition = Vector4(this->m_cameraPosition, 1.f);
-  pushData.sunDirection = this->m_sunDirection;
-  pushData.sunIntensity = this->m_sunIntensity;
-  pushData.debugView = (static_cast<uint16_t>(this->m_debugViewType) << 16) |
-                       (this->m_debugView & 0xFFFF);
-  pushData.sampleCount = static_cast<uint32_t>(this->m_sampleCount);
+  pushData.cameraPosition = Vector4(m_cameraPosition, 1.f);
+  pushData.sunDirection = m_sunDirection;
+  pushData.sunIntensity = m_sunIntensity;
+  pushData.debugView = (static_cast<uint16_t>(m_debugViewType) << 16) |
+                       (m_debugView & 0xFFFF);
+  pushData.sampleCount = static_cast<uint32_t>(m_sampleCount);
 
-  context->PushConstants(this->m_pipelineLayout, EShaderStage::FRAGMENT, 0,
+  context->PushConstants(m_pipelineLayout, EShaderStage::FRAGMENT, 0,
                          sizeof(LightingPushConstants), &pushData);
 
   /* Bind descriptor sets */
-  context->BindDescriptorSets(0, {this->m_gbufferSet, this->m_lightSet});
+  context->BindDescriptorSets(0, {m_gbufferSet, m_lightSet});
   context->BindDescriptorSets(
-      2, {this->m_shadowSet},
-      {this->m_cascadeBuff->GetPerFrameSize() * nFrameIndex});
+      2, {m_shadowSet},
+      {m_cascadeBuff->GetPerFrameSize() * nFrameIndex});
 
-  context->BindVertexBuffers({this->m_vertexBuffer});
+  context->BindVertexBuffers({m_vertexBuffer});
 
-  context->BindIndexBuffer(this->m_indexBuffer);
-  context->DrawIndexed(this->m_nIndexCount);
+  context->BindIndexBuffer(m_indexBuffer);
+  context->DrawIndexed(m_nIndexCount);
 }
 
 /**
@@ -118,11 +118,11 @@ void LightingPass::Execute(Ref<GraphicsContext> context,
  */
 void LightingPass::SetInput(const GBufferPass::Output &gbOutput)
 {
-  this->m_input.albedo = gbOutput.albedo;
-  this->m_input.normal = gbOutput.normal;
-  this->m_input.orm = gbOutput.orm;
-  this->m_input.emissive = gbOutput.emissive;
-  this->m_input.depth = gbOutput.depth;
+  m_input.albedo = gbOutput.albedo;
+  m_input.normal = gbOutput.normal;
+  m_input.orm = gbOutput.orm;
+  m_input.emissive = gbOutput.emissive;
+  m_input.depth = gbOutput.depth;
 }
 
 /**
@@ -137,18 +137,18 @@ void LightingPass::SetLightData(
     Ref<GPUBuffer> vertexBuffer, Ref<GPUBuffer> indexBuffer,
     Ref<Sampler> cubeSampler, Ref<Sampler> linearSampler, uint32_t nIndexCount)
 {
-  this->m_irradiance = irradiance;
-  this->m_prefilter = prefilter;
-  this->m_brdf = brdf;
-  this->m_vertexBuffer = vertexBuffer;
-  this->m_indexBuffer = indexBuffer;
-  this->m_cubeSampler = cubeSampler;
-  this->m_linearSampler = linearSampler;
-  this->m_nIndexCount = nIndexCount;
+  m_irradiance = irradiance;
+  m_prefilter = prefilter;
+  m_brdf = brdf;
+  m_vertexBuffer = vertexBuffer;
+  m_indexBuffer = indexBuffer;
+  m_cubeSampler = cubeSampler;
+  m_linearSampler = linearSampler;
+  m_nIndexCount = nIndexCount;
 
-  if (this->m_device && !this->m_lightSet)
+  if (m_device && !m_lightSet)
   {
-    this->CreateDescriptorSet();
+    CreateDescriptorSet();
   }
 }
 
@@ -157,14 +157,14 @@ void LightingPass::SetLightData(
  */
 void LightingPass::SetGBufferDescriptorSet(Ref<DescriptorSet> set)
 {
-  this->m_gbufferSet = set;
+  m_gbufferSet = set;
 }
 
 void LightingPass::SetCameraData(const Vector3 &position,
                                  const GPUMath::Mat4 &invViewProjection)
 {
-  this->m_cameraPosition = position;
-  this->m_invViewProjection = invViewProjection;
+  m_cameraPosition = position;
+  m_invViewProjection = invViewProjection;
 }
 
 /**
@@ -180,10 +180,10 @@ void LightingPass::SetShadowData(Ref<GPUTexture> shadowArray,
                                  Ref<Sampler> shadowSampler,
                                  Ref<GPURingBuffer> cascadeBuff)
 {
-  this->m_shadowArray = shadowArray;
-  this->m_shadowArrayView = shadowArrayView;
-  this->m_shadowSampler = shadowSampler;
-  this->m_cascadeBuff = cascadeBuff;
+  m_shadowArray = shadowArray;
+  m_shadowArrayView = shadowArrayView;
+  m_shadowSampler = shadowSampler;
+  m_cascadeBuff = cascadeBuff;
 }
 
 /**
@@ -194,8 +194,8 @@ void LightingPass::SetShadowData(Ref<GPUTexture> shadowArray,
  */
 void LightingPass::SetSunData(const Vector3 &sunDirection, float sunIntensity)
 {
-  this->m_sunDirection = sunDirection;
-  this->m_sunIntensity = sunIntensity;
+  m_sunDirection = sunDirection;
+  m_sunIntensity = sunIntensity;
 }
 
 /**
@@ -213,8 +213,8 @@ void LightingPass::CreateDescriptorSet()
   layoutCreateInfo.bindings = bindings;
   layoutCreateInfo.bUpdateAfterBind = false;
 
-  this->m_lightSetLayout =
-      this->m_device->CreateDescriptorSetLayout(layoutCreateInfo);
+  m_lightSetLayout =
+      m_device->CreateDescriptorSetLayout(layoutCreateInfo);
 
   /*
       Create descriptor pool
@@ -225,41 +225,41 @@ void LightingPass::CreateDescriptorSet()
   poolInfo.nMaxSets = 1;
   poolInfo.poolSizes = {{EDescriptorType::COMBINED_IMAGE_SAMPLER, 3}};
 
-  this->m_lightPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_lightPool = m_device->CreateDescriptorPool(poolInfo);
 
-  this->m_lightSet = this->m_device->CreateDescriptorSet(
-      this->m_lightPool, this->m_lightSetLayout);
+  m_lightSet = m_device->CreateDescriptorSet(
+      m_lightPool, m_lightSetLayout);
 
   /* Write descriptors */
 
   /* Irradiance map */
   DescriptorImageInfo irradianceInfo = {};
-  irradianceInfo.imageView = this->m_irradiance;
-  irradianceInfo.sampler = this->m_cubeSampler;
-  irradianceInfo.texture = this->m_irradiance->GetImage();
+  irradianceInfo.imageView = m_irradiance;
+  irradianceInfo.sampler = m_cubeSampler;
+  irradianceInfo.texture = m_irradiance->GetImage();
 
   /* Prefilter map */
   DescriptorImageInfo prefilterInfo = {};
-  prefilterInfo.imageView = this->m_prefilter;
-  prefilterInfo.sampler = this->m_cubeSampler;
-  prefilterInfo.texture = this->m_prefilter->GetImage();
+  prefilterInfo.imageView = m_prefilter;
+  prefilterInfo.sampler = m_cubeSampler;
+  prefilterInfo.texture = m_prefilter->GetImage();
 
   /* BRDF LUT */
   DescriptorImageInfo brdfInfo = {};
-  brdfInfo.imageView = this->m_brdf;
-  brdfInfo.sampler = this->m_linearSampler;
-  brdfInfo.texture = this->m_brdf->GetImage();
+  brdfInfo.imageView = m_brdf;
+  brdfInfo.sampler = m_linearSampler;
+  brdfInfo.texture = m_brdf->GetImage();
 
   /* IBL Maps (Irradiance + Prefilter) */
   Vector<DescriptorImageInfo> iblInfos = {irradianceInfo, prefilterInfo};
-  this->m_lightSet->WriteTextures(0, 0, iblInfos);
+  m_lightSet->WriteTextures(0, 0, iblInfos);
 
-  this->m_lightSet->WriteTexture(1, 0, brdfInfo);
+  m_lightSet->WriteTexture(1, 0, brdfInfo);
 
-  this->m_lightSet->UpdateWrites();
+  m_lightSet->UpdateWrites();
 
-  this->CreateShadowDescriptors();
-  this->CreatePipeline();
+  CreateShadowDescriptors();
+  CreatePipeline();
 }
 
 /**
@@ -282,8 +282,8 @@ void LightingPass::CreateShadowDescriptors()
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = bindings;
 
-  this->m_shadowSetLayout =
-      this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_shadowSetLayout =
+      m_device->CreateDescriptorSetLayout(layoutInfo);
 
   /* Create descriptor pool */
   Vector<DescriptorPoolSize> poolSizes(2);
@@ -297,26 +297,26 @@ void LightingPass::CreateShadowDescriptors()
   poolInfo.nMaxSets = 1;
   poolInfo.poolSizes = poolSizes;
 
-  this->m_shadowPool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_shadowPool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Create descriptor set */
-  this->m_shadowSet = this->m_device->CreateDescriptorSet(
-      this->m_shadowPool, this->m_shadowSetLayout);
+  m_shadowSet = m_device->CreateDescriptorSet(
+      m_shadowPool, m_shadowSetLayout);
 
   /* Update descriptor sets */
   DescriptorImageInfo imageInfo = {};
-  imageInfo.texture = this->m_shadowArray;
-  imageInfo.imageView = this->m_shadowArrayView;
-  imageInfo.sampler = this->m_shadowSampler;
+  imageInfo.texture = m_shadowArray;
+  imageInfo.imageView = m_shadowArrayView;
+  imageInfo.sampler = m_shadowSampler;
 
   DescriptorBufferInfo bufferInfo = {};
-  bufferInfo.buffer = this->m_cascadeBuff->GetBuffer();
+  bufferInfo.buffer = m_cascadeBuff->GetBuffer();
   bufferInfo.nOffset = 0;
-  bufferInfo.nRange = this->m_cascadeBuff->GetPerFrameSize();
+  bufferInfo.nRange = m_cascadeBuff->GetPerFrameSize();
 
-  this->m_shadowSet->WriteTexture(0, 0, imageInfo);
-  this->m_shadowSet->WriteBuffer(1, 0, bufferInfo);
-  this->m_shadowSet->UpdateWrites();
+  m_shadowSet->WriteTexture(0, 0, imageInfo);
+  m_shadowSet->WriteBuffer(1, 0, bufferInfo);
+  m_shadowSet->UpdateWrites();
 }
 
 void LightingPass::CreatePipeline()
@@ -326,11 +326,11 @@ void LightingPass::CreatePipeline()
   pushRange.stage = EShaderStage::FRAGMENT;
 
   PipelineLayoutCreateInfo plInfo = {};
-  plInfo.setLayouts = {this->m_gbufferSet->GetLayout(), this->m_lightSetLayout,
-                       this->m_shadowSetLayout};
+  plInfo.setLayouts = {m_gbufferSet->GetLayout(), m_lightSetLayout,
+                       m_shadowSetLayout};
   plInfo.pushConstantRanges = {pushRange};
 
-  this->m_pipelineLayout = this->m_device->CreatePipelineLayout(plInfo);
+  m_pipelineLayout = m_device->CreatePipelineLayout(plInfo);
 
   /* Compile shaders (GLSL) */
   Ref<Shader> vertexShader = Shader::CreateShared();
@@ -355,7 +355,7 @@ void LightingPass::CreatePipeline()
 
   /* Multisampling */
   pipelineInfo.multisampleState.nSampleCount =
-      static_cast<uint32_t>(this->m_sampleCount);
+      static_cast<uint32_t>(m_sampleCount);
 
   /* Rasterization */
   pipelineInfo.rasterizationState.cullMode = ECullMode::BACK;
@@ -386,7 +386,7 @@ void LightingPass::CreatePipeline()
   /* Attachment 0: HDR Output - RGBA16_FLOAT */
   AttachmentDescription colorAttachment = {};
   colorAttachment.format = GPUFormat::RGBA16_FLOAT;
-  colorAttachment.sampleCount = this->m_sampleCount;
+  colorAttachment.sampleCount = m_sampleCount;
   colorAttachment.initialLayout = EImageLayout::UNDEFINED;
   colorAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   colorAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -397,7 +397,7 @@ void LightingPass::CreatePipeline()
   /* Attachment 1: Bloom threshold image - RGBA16_FLOAT */
   AttachmentDescription bloomAttachment = {};
   bloomAttachment.format = GPUFormat::RGBA16_FLOAT;
-  bloomAttachment.sampleCount = this->m_sampleCount;
+  bloomAttachment.sampleCount = m_sampleCount;
   bloomAttachment.initialLayout = EImageLayout::UNDEFINED;
   bloomAttachment.finalLayout = EImageLayout::SHADER_READ_ONLY;
   bloomAttachment.loadOp = EAttachmentLoadOp::CLEAR;
@@ -412,14 +412,14 @@ void LightingPass::CreatePipeline()
                               {1, EImageLayout::COLOR_ATTACHMENT}};
   rpInfo.subpasses = {subpass};
 
-  Ref<RenderPass> renderPass = this->m_device->CreateRenderPass(rpInfo);
+  Ref<RenderPass> renderPass = m_device->CreateRenderPass(rpInfo);
 
   /* Set color formats for Dynamic rendering */
   pipelineInfo.colorFormats = {GPUFormat::RGBA16_FLOAT};
 
   pipelineInfo.renderPass = renderPass;
-  pipelineInfo.pipelineLayout = this->m_pipelineLayout;
+  pipelineInfo.pipelineLayout = m_pipelineLayout;
   pipelineInfo.nSubpass = 0;
 
-  this->m_pipeline = this->m_device->CreateGraphicsPipeline(pipelineInfo);
+  m_pipeline = m_device->CreateGraphicsPipeline(pipelineInfo);
 }

@@ -4,17 +4,17 @@
 
 Scene::Scene(const String &name) : m_name(name)
 {
-  this->m_currentCamera = new EditorCamera("EditorCamera");
+  m_currentCamera = new EditorCamera("EditorCamera");
 
   /* Setup scene hierarchy */
-  this->m_hierarchy = Hierarchy::Create(name);
+  m_hierarchy = Hierarchy::Create(name);
 }
 
 void Scene::AddObject(GameObject *object)
 {
   const String objName = object->GetName();
 
-  if (this->m_gameObjects.contains(objName))
+  if (m_gameObjects.contains(objName))
   {
     spdlog::error(
         "Scene::AddGameObject: GameObject with name {0} already exists",
@@ -22,13 +22,13 @@ void Scene::AddObject(GameObject *object)
     return;
   }
 
-  this->m_gameObjects[objName] = object;
-  this->m_hierarchy.CreateNode(objName, this->m_hierarchy.root, object);
+  m_gameObjects[objName] = object;
+  m_hierarchy.CreateNode(objName, m_hierarchy.root, object);
 }
 
 Map<String, GameObject *> Scene::GetObjects()
 {
-  return this->m_gameObjects;
+  return m_gameObjects;
 }
 
 void Scene::DeleteObject(GameObject *pObj)
@@ -38,9 +38,9 @@ void Scene::DeleteObject(GameObject *pObj)
 
   const String objName = pObj->GetName();
 
-  if (this->m_gameObjects.contains(objName))
+  if (m_gameObjects.contains(objName))
   {
-    this->m_gameObjects.erase(objName);
+    m_gameObjects.erase(objName);
   }
 
   delete pObj;
@@ -48,10 +48,10 @@ void Scene::DeleteObject(GameObject *pObj)
 
 void Scene::Start()
 {
-  Ref<Hierarchy::HierarchyNode> rootNode = this->m_hierarchy.root;
-  this->StartHierarchy(rootNode);
+  Ref<Hierarchy::HierarchyNode> rootNode = m_hierarchy.root;
+  StartHierarchy(rootNode);
 
-  this->m_currentCamera->Start();
+  m_currentCamera->Start();
 }
 
 void Scene::StartHierarchy(Ref<Hierarchy::HierarchyNode> node)
@@ -66,16 +66,16 @@ void Scene::StartHierarchy(Ref<Hierarchy::HierarchyNode> node)
 
   for (Ref<Hierarchy::HierarchyNode> children : node->children)
   {
-    this->StartHierarchy(children);
+    StartHierarchy(children);
   }
 }
 
 void Scene::Update()
 {
-  Ref<Hierarchy::HierarchyNode> rootNode = this->m_hierarchy.root;
-  this->UpdateHierarchy(rootNode);
+  Ref<Hierarchy::HierarchyNode> rootNode = m_hierarchy.root;
+  UpdateHierarchy(rootNode);
 
-  this->m_currentCamera->Update();
+  m_currentCamera->Update();
 }
 
 void Scene::UpdateHierarchy(Ref<Hierarchy::HierarchyNode> node)
@@ -90,7 +90,7 @@ void Scene::UpdateHierarchy(Ref<Hierarchy::HierarchyNode> node)
 
   for (Ref<Hierarchy::HierarchyNode> children : node->children)
   {
-    this->UpdateHierarchy(children);
+    UpdateHierarchy(children);
   }
 }
 
@@ -102,14 +102,14 @@ void Scene::UpdateHierarchy(Ref<Hierarchy::HierarchyNode> node)
 const SceneAsset Scene::SerializeScene()
 {
   /* Get GameObject count */
-  const uint32_t nObjectCount = this->m_gameObjects.size();
+  const uint32_t nObjectCount = m_gameObjects.size();
   std::vector<GameObjectAsset> assets(nObjectCount);
 
   SceneAsset sceneAsset = {};
 
   /* Serialize GameObjects */
   uint32_t objectIt = 0;
-  for (auto &[name, pObj] : this->m_gameObjects)
+  for (auto &[name, pObj] : m_gameObjects)
   {
 
     /* Create a GameObjectAsset */
@@ -143,7 +143,7 @@ const SceneAsset Scene::SerializeScene()
     return SceneAsset{};
   }
 
-  sceneAsset.header.displayName = this->GetName();
+  sceneAsset.header.displayName = GetName();
   sceneAsset.header.nObjectCount = nObjectCount;
   sceneAsset.objects = std::move(assets);
 
@@ -165,6 +165,6 @@ void Scene::SetupFromAsset(const SceneAsset &sceneAsset)
 
     GameObject *pObj = new GameObject(String(objAsset.header.displayName));
     pObj->SetupFromAsset(objAsset);
-    this->AddObject(pObj);
+    AddObject(pObj);
   }
 }

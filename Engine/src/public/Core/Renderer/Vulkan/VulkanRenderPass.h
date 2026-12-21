@@ -18,7 +18,7 @@ public:
 
   VkRenderPass GetVkRenderPass() const
   {
-    return this->m_renderPass;
+    return m_renderPass;
   }
 
   bool HasStencil(VkFormat format);

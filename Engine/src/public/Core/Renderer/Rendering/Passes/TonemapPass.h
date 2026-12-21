@@ -43,7 +43,7 @@ public:
    */
   TextureHandle GetOutput() const
   {
-    return this->m_output;
+    return m_output;
   }
 
   /**

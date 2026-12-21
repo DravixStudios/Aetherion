@@ -47,12 +47,12 @@ public:
 
   virtual void Create(const DescriptorSetLayoutCreateInfo &createInfo)
   {
-    this->m_createInfo = createInfo;
+    m_createInfo = createInfo;
   }
 
   const DescriptorSetLayoutCreateInfo &GetCreateInfo() const
   {
-    return this->m_createInfo;
+    return m_createInfo;
   }
 
 protected:

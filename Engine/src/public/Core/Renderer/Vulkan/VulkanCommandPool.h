@@ -30,7 +30,7 @@ public:
 
   VkCommandPool GetVkCommandPool() const
   {
-    return this->m_pool;
+    return m_pool;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device)

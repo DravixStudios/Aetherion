@@ -7,11 +7,11 @@ VulkanSampler::VulkanSampler(Ref<VulkanDevice> device)
 
 VulkanSampler::~VulkanSampler()
 {
-  const VkDevice vkDevice = this->m_device->GetVkDevice();
+  const VkDevice vkDevice = m_device->GetVkDevice();
 
-  if (this->m_sampler != VK_NULL_HANDLE)
+  if (m_sampler != VK_NULL_HANDLE)
   {
-    vkDestroySampler(vkDevice, this->m_sampler, nullptr);
+    vkDestroySampler(vkDevice, m_sampler, nullptr);
   }
 }
 
@@ -24,14 +24,14 @@ void VulkanSampler::Create(const SamplerCreateInfo &createInfo)
 {
   VkSamplerCreateInfo samplerInfo = {};
   samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-  samplerInfo.flags = this->ConvertFlags(createInfo.flags);
-  samplerInfo.magFilter = this->ConvertFilter(createInfo.magFilter);
-  samplerInfo.minFilter = this->ConvertFilter(createInfo.minFilter);
-  samplerInfo.mipmapMode = this->ConvertMipmapMode(createInfo.mipmapMode);
+  samplerInfo.flags = ConvertFlags(createInfo.flags);
+  samplerInfo.magFilter = ConvertFilter(createInfo.magFilter);
+  samplerInfo.minFilter = ConvertFilter(createInfo.minFilter);
+  samplerInfo.mipmapMode = ConvertMipmapMode(createInfo.mipmapMode);
 
-  samplerInfo.addressModeU = this->ConvertAddressMode(createInfo.addressModeU);
-  samplerInfo.addressModeV = this->ConvertAddressMode(createInfo.addressModeV);
-  samplerInfo.addressModeW = this->ConvertAddressMode(createInfo.addressModeW);
+  samplerInfo.addressModeU = ConvertAddressMode(createInfo.addressModeU);
+  samplerInfo.addressModeV = ConvertAddressMode(createInfo.addressModeV);
+  samplerInfo.addressModeW = ConvertAddressMode(createInfo.addressModeW);
 
   samplerInfo.mipLodBias = createInfo.mipLodBias;
   samplerInfo.anisotropyEnable =
@@ -44,12 +44,12 @@ void VulkanSampler::Create(const SamplerCreateInfo &createInfo)
   samplerInfo.minLod = createInfo.minLod;
   samplerInfo.maxLod = createInfo.maxLod;
 
-  samplerInfo.borderColor = this->ConvertBorderColor(createInfo.borderColor);
+  samplerInfo.borderColor = ConvertBorderColor(createInfo.borderColor);
   samplerInfo.unnormalizedCoordinates =
       createInfo.bUnnormalizedCoordinates ? VK_TRUE : VK_FALSE;
 
-  VK_CHECK(vkCreateSampler(this->m_device->GetVkDevice(), &samplerInfo, nullptr,
-                           &this->m_sampler),
+  VK_CHECK(vkCreateSampler(m_device->GetVkDevice(), &samplerInfo, nullptr,
+                           &m_sampler),
            "Failed creating sampler");
 }
 

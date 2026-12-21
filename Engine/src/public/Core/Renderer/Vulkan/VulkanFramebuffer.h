@@ -19,7 +19,7 @@ public:
 
   VkFramebuffer GetVkFramebuffer() const
   {
-    return this->m_framebuffer;
+    return m_framebuffer;
   }
 
   static Ptr CreateShared(VkDevice device)

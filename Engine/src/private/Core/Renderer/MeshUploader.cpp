@@ -13,11 +13,11 @@ void MeshUploader::Init(Ref<Device> device, MegaBuffer *megaBuffer,
                         Ref<DescriptorSet> bindlessSet,
                         Ref<Sampler> defaultSampler)
 {
-  this->m_device = device;
-  this->m_megaBuffer = megaBuffer;
-  this->m_bindlessSet = bindlessSet;
-  this->m_defaultSampler = defaultSampler;
-  this->m_resourceMgr = ResourceManager::GetInstance();
+  m_device = device;
+  m_megaBuffer = megaBuffer;
+  m_bindlessSet = bindlessSet;
+  m_defaultSampler = defaultSampler;
+  m_resourceMgr = ResourceManager::GetInstance();
 }
 
 UploadedMesh MeshUploader::Upload(const MeshData &meshData)
@@ -28,10 +28,10 @@ UploadedMesh MeshUploader::Upload(const MeshData &meshData)
   {
     /* Material */
     UploadedSubMeshMaterial material = {};
-    material.nAlbedoIndex = this->QueueTextureUpload(subData.albedo);
-    material.nORMIndex = this->QueueTextureUpload(subData.orm);
-    material.nEmissiveIndex = this->QueueTextureUpload(subData.emissive);
-    material.nNormalIndex = this->QueueTextureUpload(subData.normal);
+    material.nAlbedoIndex = QueueTextureUpload(subData.albedo);
+    material.nORMIndex = QueueTextureUpload(subData.orm);
+    material.nEmissiveIndex = QueueTextureUpload(subData.emissive);
+    material.nNormalIndex = QueueTextureUpload(subData.normal);
 
     material.albedoColor =
         Vector4(subData.albedoColor.x, subData.albedoColor.y,
@@ -49,7 +49,7 @@ UploadedMesh MeshUploader::Upload(const MeshData &meshData)
     /* SubMesh */
     UploadedSubMesh uploaded = {};
     uploaded.geometry =
-        this->m_megaBuffer->Upload(subData.vertices, subData.indices);
+        m_megaBuffer->Upload(subData.vertices, subData.indices);
     uploaded.material = material;
     uploaded.nBlockIdx = uploaded.geometry.nBlockIndex;
 
@@ -78,9 +78,9 @@ uint32_t MeshUploader::QueueTextureUpload(const TextureData &textureData)
       XXH64(textureData.data.data(), textureData.data.size(), 0);
   const String hashString = HashToString(hash);
 
-  if (this->m_resourceMgr->IsTextureRegistered(hashString))
+  if (m_resourceMgr->IsTextureRegistered(hashString))
   {
-    return this->m_resourceMgr->GetTextureIndex(hashString);
+    return m_resourceMgr->GetTextureIndex(hashString);
   }
 
   /* Retrieve texture width and height */
@@ -111,7 +111,7 @@ uint32_t MeshUploader::QueueTextureUpload(const TextureData &textureData)
   }
 
   /* Get texture uploader */
-  Ref<TextureUploader> textureUploader = this->m_device->GetTextureUploader();
+  Ref<TextureUploader> textureUploader = m_device->GetTextureUploader();
 
   /* Texture create info */
   TextureCreateInfo textureInfo = {};
@@ -139,20 +139,20 @@ uint32_t MeshUploader::QueueTextureUpload(const TextureData &textureData)
   auto future = textureUploader->QueueUpload(textureInfo, std::move(pixelData),
                                              hashString);
 
-  const uint32_t nTextureIndex = this->m_nNextTextureIndex++;
+  const uint32_t nTextureIndex = m_nNextTextureIndex++;
 
   PendingTextureUpload pendingUpload = {};
   pendingUpload.future = std::move(future);
   pendingUpload.hash = hashString;
   pendingUpload.nTextureIndex = nTextureIndex;
 
-  this->m_pendingTextureUploads.push_back(std::move(pendingUpload));
+  m_pendingTextureUploads.push_back(std::move(pendingUpload));
 
-  this->m_resourceMgr->RegisterTexture(hashString, nTextureIndex);
+  m_resourceMgr->RegisterTexture(hashString, nTextureIndex);
 
-  if (this->m_pendingTextureUploads.size() >= 4)
+  if (m_pendingTextureUploads.size() >= 4)
   {
-    this->FinalizeUploads();
+    FinalizeUploads();
   }
 
   return nTextureIndex;
@@ -163,7 +163,7 @@ uint32_t MeshUploader::QueueTextureUpload(const TextureData &textureData)
  */
 void MeshUploader::FinalizeUploads()
 {
-  for (PendingTextureUpload &pendingTexture : this->m_pendingTextureUploads)
+  for (PendingTextureUpload &pendingTexture : m_pendingTextureUploads)
   {
     if (pendingTexture.future.valid())
     {
@@ -175,22 +175,22 @@ void MeshUploader::FinalizeUploads()
       viewInfo.format = GPUFormat::RGBA8_UNORM;
       viewInfo.viewType = EImageViewType::TYPE_2D;
 
-      Ref<ImageView> view = this->m_device->CreateImageView(viewInfo);
+      Ref<ImageView> view = m_device->CreateImageView(viewInfo);
 
       /* Update descriptor set */
       DescriptorImageInfo imageInfo = {};
       imageInfo.texture = texture;
       imageInfo.imageView = view;
-      imageInfo.sampler = this->m_defaultSampler;
+      imageInfo.sampler = m_defaultSampler;
 
-      this->m_bindlessSet->WriteTexture(0, pendingTexture.nTextureIndex,
+      m_bindlessSet->WriteTexture(0, pendingTexture.nTextureIndex,
                                         imageInfo);
 
-      this->m_textures.push_back(texture);
-      this->m_imageViews.push_back(view);
+      m_textures.push_back(texture);
+      m_imageViews.push_back(view);
     }
   }
 
-  this->m_pendingTextureUploads.clear();
-  this->m_bindlessSet->UpdateWrites();
+  m_pendingTextureUploads.clear();
+  m_bindlessSet->UpdateWrites();
 }

@@ -20,17 +20,17 @@ struct AssetHandle
 
   bool operator>(const AssetHandle &other) const
   {
-    return this->uuid > other.uuid;
+    return uuid > other.uuid;
   }
 
   bool operator<(const AssetHandle &other) const
   {
-    return this->uuid < other.uuid;
+    return uuid < other.uuid;
   }
 
   bool operator==(const AssetHandle &other) const
   {
-    return this->uuid == other.uuid;
+    return uuid == other.uuid;
   }
 
   static AssetHandle FromPath(const String &path, EAssetType type)
@@ -43,6 +43,6 @@ struct AssetHandle
 
   bool IsValid() const
   {
-    return this->uuid != 0 && this->type != EAssetType::UNDEFINED;
+    return uuid != 0 && type != EAssetType::UNDEFINED;
   }
 };

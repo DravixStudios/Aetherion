@@ -19,21 +19,21 @@ VulkanRenderer::VulkanRenderer()
 
 VulkanRenderer::~VulkanRenderer()
 {
-  if (this->m_instance != VK_NULL_HANDLE)
+  if (m_instance != VK_NULL_HANDLE)
   {
-    vkDestroyInstance(this->m_instance, nullptr);
-    this->m_instance = VK_NULL_HANDLE;
+    vkDestroyInstance(m_instance, nullptr);
+    m_instance = VK_NULL_HANDLE;
   }
 }
 
 void VulkanRenderer::Create(GLFWwindow *pWindow)
 {
 #if IS_DEBUG_BUILD
-  this->m_bEnableValidationLayers = true;
+  m_bEnableValidationLayers = true;
 #endif // IS_DEBUG_BUILD
-  this->m_pWindow = pWindow;
+  m_pWindow = pWindow;
 
-  if (this->m_bEnableValidationLayers && !this->CheckValidationLayersSupport())
+  if (m_bEnableValidationLayers && !CheckValidationLayersSupport())
   {
     Logger::Error(
         "VulkanRenderer::Create: Validation layers enabled but not supported");
@@ -49,7 +49,7 @@ void VulkanRenderer::Create(GLFWwindow *pWindow)
   appInfo.pEngineName = "Aetherion Engine";
   appInfo.apiVersion = VK_API_VERSION_1_3;
 
-  Vector<const char *> extensions = this->GetRequiredExtensions();
+  Vector<const char *> extensions = GetRequiredExtensions();
 
 #if CURRENT_PLATFORM(PLATFORM_APPLE)
   extensions.push_back(VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME);
@@ -74,13 +74,13 @@ void VulkanRenderer::Create(GLFWwindow *pWindow)
   instanceInfo.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
 #endif // __APPLE__
 
-  if (this->m_bEnableValidationLayers)
+  if (m_bEnableValidationLayers)
   {
     VkDebugUtilsMessengerCreateInfoEXT messengerInfo = {};
     messengerInfo.sType =
         VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
 
-    this->PopulateDebugMessengerCreateInfo(messengerInfo);
+    PopulateDebugMessengerCreateInfo(messengerInfo);
 
     instanceInfo.enabledLayerCount = validationLayers.size();
     instanceInfo.ppEnabledLayerNames = validationLayers.data();
@@ -93,36 +93,36 @@ void VulkanRenderer::Create(GLFWwindow *pWindow)
     instanceInfo.pNext = nullptr;
   }
 
-  VK_CHECK(vkCreateInstance(&instanceInfo, nullptr, &this->m_instance),
+  VK_CHECK(vkCreateInstance(&instanceInfo, nullptr, &m_instance),
            "Failed creating Vulkan instance");
 
   /* Initialize debug utils */
 #if IS_DEBUG_BUILD
-  impl::init_debug_utils(this->m_instance);
+  impl::init_debug_utils(m_instance);
 #endif // IS_DEBUG_BUILD
 
   /* Setup debug messenger */
-  if (this->m_bEnableValidationLayers)
+  if (m_bEnableValidationLayers)
   {
     VkDebugUtilsMessengerCreateInfoEXT messengerInfo = {};
     messengerInfo.sType =
         VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
 
-    this->PopulateDebugMessengerCreateInfo(messengerInfo);
+    PopulateDebugMessengerCreateInfo(messengerInfo);
 
-    VK_CHECK(this->CreateDebugUtilsMessengerEXT(this->m_instance,
+    VK_CHECK(CreateDebugUtilsMessengerEXT(m_instance,
                                                 &messengerInfo, nullptr,
-                                                &this->m_debugMessenger),
+                                                &m_debugMessenger),
              "Failed to setup Vulkan debug messenger");
   }
 
   /* Create window surface */
-  VK_CHECK(glfwCreateWindowSurface(this->m_instance, this->m_pWindow, nullptr,
-                                   &this->m_surface),
+  VK_CHECK(glfwCreateWindowSurface(m_instance, m_pWindow, nullptr,
+                                   &m_surface),
            "Couldn't create window surface");
 
-  this->PickPhysicalDevice();
-  this->CheckDescirptorIndexingSupport();
+  PickPhysicalDevice();
+  CheckDescirptorIndexingSupport();
 }
 
 /**
@@ -137,14 +137,14 @@ Ref<Device> VulkanRenderer::CreateDevice()
   deviceInfo.bEnableSamplerAnisotropy = true;
   deviceInfo.bEnableDepthClamp = false;
   deviceInfo.bEnableGeometryShader = false;
-  if (this->m_bEnableValidationLayers)
+  if (m_bEnableValidationLayers)
   {
     deviceInfo.validationLayers = validationLayers;
   }
   deviceInfo.requiredExtensions = deviceExtensions;
 
   Ref<VulkanDevice> device = VulkanDevice::CreateShared(
-      this->m_physicalDevice, this->m_instance, this->m_surface);
+      m_physicalDevice, m_instance, m_surface);
   device->Create(deviceInfo);
 
   return device.As<Device>();
@@ -156,10 +156,10 @@ Ref<Device> VulkanRenderer::CreateDevice()
 void VulkanRenderer::PickPhysicalDevice()
 {
   uint32_t nPhysicalDeviceCount = 0;
-  vkEnumeratePhysicalDevices(this->m_instance, &nPhysicalDeviceCount, nullptr);
+  vkEnumeratePhysicalDevices(m_instance, &nPhysicalDeviceCount, nullptr);
 
   Vector<VkPhysicalDevice> physicalDevices(nPhysicalDeviceCount);
-  vkEnumeratePhysicalDevices(this->m_instance, &nPhysicalDeviceCount,
+  vkEnumeratePhysicalDevices(m_instance, &nPhysicalDeviceCount,
                              physicalDevices.data());
 
   Logger::Debug(
@@ -168,14 +168,14 @@ void VulkanRenderer::PickPhysicalDevice()
 
   for (const VkPhysicalDevice &physicalDevice : physicalDevices)
   {
-    if (this->IsDeviceSuitable(physicalDevice))
+    if (IsDeviceSuitable(physicalDevice))
     {
-      this->m_physicalDevice = physicalDevice;
+      m_physicalDevice = physicalDevice;
       break;
     }
   }
 
-  if (this->m_physicalDevice == VK_NULL_HANDLE)
+  if (m_physicalDevice == VK_NULL_HANDLE)
   {
     Logger::Error(
         "VulkanRenderer::PickPhysicalDevice: No suitable device found");
@@ -184,7 +184,7 @@ void VulkanRenderer::PickPhysicalDevice()
   }
 
   VkPhysicalDeviceProperties deviceProperties;
-  vkGetPhysicalDeviceProperties(this->m_physicalDevice, &deviceProperties);
+  vkGetPhysicalDeviceProperties(m_physicalDevice, &deviceProperties);
 
   /* Check if physical device supports Vulkan 1.2 */
   const uint32_t nApiMajor = VK_VERSION_MAJOR(deviceProperties.apiVersion);
@@ -208,16 +208,16 @@ void VulkanRenderer::PickPhysicalDevice()
  */
 bool VulkanRenderer::IsDeviceSuitable(const VkPhysicalDevice &physicalDevice)
 {
-  QueueFamilyIndices indices = this->FindQueueFamilies(physicalDevice);
+  QueueFamilyIndices indices = FindQueueFamilies(physicalDevice);
 
   const bool bExtensionsSupported =
-      this->CheckDeviceExtensionSupport(physicalDevice);
+      CheckDeviceExtensionSupport(physicalDevice);
 
   bool bSwapChainAdequate = false;
   if (bExtensionsSupported)
   {
     SwapChainSupportDetails swapChainSupport =
-        this->QuerySwapChainSupport(physicalDevice);
+        QuerySwapChainSupport(physicalDevice);
     bSwapChainAdequate = !swapChainSupport.formats.empty() &&
                          !swapChainSupport.presentModes.empty();
   }
@@ -253,7 +253,7 @@ VulkanRenderer::FindQueueFamilies(const VkPhysicalDevice &physicalDevice)
     }
 
     VkBool32 bPresentSupport = false;
-    vkGetPhysicalDeviceSurfaceSupportKHR(physicalDevice, i, this->m_surface,
+    vkGetPhysicalDeviceSurfaceSupportKHR(physicalDevice, i, m_surface,
                                          &bPresentSupport);
 
     if (bPresentSupport)
@@ -277,11 +277,11 @@ VulkanRenderer::FindQueueFamilies(const VkPhysicalDevice &physicalDevice)
 void VulkanRenderer::CheckDescirptorIndexingSupport()
 {
   uint32_t nExtensionCount;
-  vkEnumerateDeviceExtensionProperties(this->m_physicalDevice, nullptr,
+  vkEnumerateDeviceExtensionProperties(m_physicalDevice, nullptr,
                                        &nExtensionCount, nullptr);
 
   Vector<VkExtensionProperties> availableExtensions(nExtensionCount);
-  vkEnumerateDeviceExtensionProperties(this->m_physicalDevice, nullptr,
+  vkEnumerateDeviceExtensionProperties(m_physicalDevice, nullptr,
                                        &nExtensionCount,
                                        availableExtensions.data());
 
@@ -313,7 +313,7 @@ void VulkanRenderer::CheckDescirptorIndexingSupport()
   features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
   features2.pNext = &indexingFeatures;
 
-  vkGetPhysicalDeviceFeatures2(this->m_physicalDevice, &features2);
+  vkGetPhysicalDeviceFeatures2(m_physicalDevice, &features2);
 
   Logger::Debug("=== Descriptor indexing features ===");
   Logger::Debug("Descriptor binding partially bound: {0}",
@@ -373,28 +373,28 @@ VulkanRenderer::QuerySwapChainSupport(const VkPhysicalDevice &physicalDevice)
 {
   SwapChainSupportDetails details;
 
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, this->m_surface,
+  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(physicalDevice, m_surface,
                                             &details.capabilities);
 
   uint32_t nFormatCount = 0;
-  vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, this->m_surface,
+  vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, m_surface,
                                        &nFormatCount, nullptr);
 
   if (nFormatCount != 0)
   {
     details.formats.resize(nFormatCount);
-    vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, this->m_surface,
+    vkGetPhysicalDeviceSurfaceFormatsKHR(physicalDevice, m_surface,
                                          &nFormatCount, details.formats.data());
   }
 
   uint32_t nPresentModeCount = 0;
-  vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, this->m_surface,
+  vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, m_surface,
                                             &nPresentModeCount, nullptr);
 
   if (nPresentModeCount != 0)
   {
     details.presentModes.resize(nPresentModeCount);
-    vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, this->m_surface,
+    vkGetPhysicalDeviceSurfacePresentModesKHR(physicalDevice, m_surface,
                                               &nPresentModeCount,
                                               details.presentModes.data());
   }
@@ -449,7 +449,7 @@ Vector<const char *> VulkanRenderer::GetRequiredExtensions()
   Vector<const char *> extensions(glfwExtensions,
                                   glfwExtensions + nGlfwExtensions);
 
-  if (this->m_bEnableValidationLayers)
+  if (m_bEnableValidationLayers)
   {
     extensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
   }

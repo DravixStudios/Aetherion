@@ -30,7 +30,7 @@ struct SubMeshData
   EMaterialFlags materialFlags;
   bool HasMaterialFlag(EMaterialFlags flag)
   {
-    if ((this->materialFlags & flag) != static_cast<EMaterialFlags>(0))
+    if ((materialFlags & flag) != static_cast<EMaterialFlags>(0))
     {
       return true;
     }

@@ -3,6 +3,7 @@
 #include <cmath>
 
 #include <Math/Vector3.h>
+#include <Math/Vector4.h>
 
 #if CURRENT_ARCH(ARCH_X64)
 #include <Math/GPU/Mat4/Mat4_SSE.h>

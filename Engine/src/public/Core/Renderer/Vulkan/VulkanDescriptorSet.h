@@ -41,12 +41,12 @@ public:
 
   VkDescriptorSet GetVkSet() const
   {
-    return this->m_descriptorSet;
+    return m_descriptorSet;
   }
 
   Ref<DescriptorSetLayout> GetLayout() const override
   {
-    return this->m_layout;
+    return m_layout;
   }
 
   static Ptr CreateShared(VkDevice device)

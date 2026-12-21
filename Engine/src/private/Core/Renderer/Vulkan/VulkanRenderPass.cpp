@@ -7,9 +7,9 @@ VulkanRenderPass::VulkanRenderPass(VkDevice device)
 
 VulkanRenderPass::~VulkanRenderPass()
 {
-  if (this->m_renderPass != VK_NULL_HANDLE)
+  if (m_renderPass != VK_NULL_HANDLE)
   {
-    vkDestroyRenderPass(this->m_device, this->m_renderPass, nullptr);
+    vkDestroyRenderPass(m_device, m_renderPass, nullptr);
   }
 }
 
@@ -90,7 +90,7 @@ void VulkanRenderPass::Create(const RenderPassCreateInfo &createInfo)
       depthRefs[i].layout = VulkanHelpers::ConvertImageLayout(
           subpass.depthStencilAttachment.layout);
       depthRefs[i].aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
-      if (this->HasStencil(
+      if (HasStencil(
               attachments[subpass.depthStencilAttachment.nAttachment].format))
       {
         depthRefs[i].aspectMask |= VK_IMAGE_ASPECT_STENCIL_BIT;
@@ -109,7 +109,7 @@ void VulkanRenderPass::Create(const RenderPassCreateInfo &createInfo)
       depthResolveRefs[i].layout = VulkanHelpers::ConvertImageLayout(
           subpass.depthResolveAttachment.layout);
       depthResolveRefs[i].aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
-      if (this->HasStencil(
+      if (HasStencil(
               attachments[subpass.depthResolveAttachment.nAttachment].format))
       {
         depthResolveRefs[i].aspectMask |= VK_IMAGE_ASPECT_STENCIL_BIT;
@@ -174,8 +174,8 @@ void VulkanRenderPass::Create(const RenderPassCreateInfo &createInfo)
   rpInfo.subpassCount = subpasses.size();
   rpInfo.pSubpasses = subpasses.data();
 
-  VK_CHECK(vkCreateRenderPass2(this->m_device, &rpInfo, nullptr,
-                               &this->m_renderPass),
+  VK_CHECK(vkCreateRenderPass2(m_device, &rpInfo, nullptr,
+                               &m_renderPass),
            "Failed creating render pass");
 }
 

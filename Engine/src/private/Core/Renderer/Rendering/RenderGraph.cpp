@@ -7,9 +7,9 @@
  */
 void RenderGraph::Setup(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_pool.Init(device);
-  this->m_nFramesInFlight = nFramesInFlight;
+  m_device = device;
+  m_pool.Init(device);
+  m_nFramesInFlight = nFramesInFlight;
 }
 
 /**
@@ -23,7 +23,7 @@ void RenderGraph::Setup(Ref<Device> device, uint32_t nFramesInFlight)
 TextureHandle RenderGraph::ImportBackbuffer(Ref<GPUTexture> image,
                                             Ref<ImageView> view)
 {
-  return this->m_pool.ImportTexture(image, view);
+  return m_pool.ImportTexture(image, view);
 }
 
 /**
@@ -37,7 +37,7 @@ TextureHandle RenderGraph::ImportBackbuffer(Ref<GPUTexture> image,
 TextureHandle RenderGraph::ImportTexture(Ref<GPUTexture> image,
                                          Ref<ImageView> view)
 {
-  return this->m_pool.ImportTexture(image, view);
+  return m_pool.ImportTexture(image, view);
 }
 
 /**
@@ -45,11 +45,11 @@ TextureHandle RenderGraph::ImportTexture(Ref<GPUTexture> image,
  */
 void RenderGraph::Compile()
 {
-  if (!this->m_bCompiled)
+  if (!m_bCompiled)
   {
-    this->CreateRenderPasses();
-    this->CreateFramebuffers();
-    this->m_bCompiled = true;
+    CreateRenderPasses();
+    CreateFramebuffers();
+    m_bCompiled = true;
   }
 }
 
@@ -60,7 +60,7 @@ void RenderGraph::CreateRenderPasses()
 {
   Map<TextureHandle, EImageLayout> lastLayouts;
 
-  for (GraphNode &node : this->m_nodes)
+  for (GraphNode &node : m_nodes)
   {
     if (node.bIsComputeOnly)
     {
@@ -88,7 +88,7 @@ void RenderGraph::CreateRenderPasses()
     for (uint32_t i = 0; i < node.colorOutputs.size(); ++i)
     {
       const TextureHandle &color = node.colorOutputs[i];
-      Ref<ImageView> view = this->m_pool.GetImageView(color);
+      Ref<ImageView> view = m_pool.GetImageView(color);
       ASSERT_DESC(color.IsValid(), "Invalid texture handle");
       ASSERT_DESC(view != nullptr, "Image view was null");
 
@@ -124,7 +124,7 @@ void RenderGraph::CreateRenderPasses()
     /* Depth attachment */
     if (node.bHasDepth)
     {
-      Ref<ImageView> depthView = this->m_pool.GetImageView(node.depthOutput);
+      Ref<ImageView> depthView = m_pool.GetImageView(node.depthOutput);
 
       EImageLayout initialLayout = EImageLayout::UNDEFINED;
       if (node.depthLoadOp == EAttachmentLoadOp::LOAD)
@@ -173,9 +173,9 @@ void RenderGraph::CreateRenderPasses()
     rpInfo.subpasses.push_back(subpass);
     rpInfo.dependencies = GetDefaultSubpassDependencies(node.bHasDepth);
 
-    node.renderPass = this->m_device->CreateRenderPass(rpInfo);
+    node.renderPass = m_device->CreateRenderPass(rpInfo);
 
-    this->m_cachedRenderPasses[String(node.name)] = node.renderPass;
+    m_cachedRenderPasses[String(node.name)] = node.renderPass;
   }
 }
 
@@ -184,7 +184,7 @@ void RenderGraph::CreateRenderPasses()
  */
 void RenderGraph::CreateFramebuffers()
 {
-  for (GraphNode &node : this->m_nodes)
+  for (GraphNode &node : m_nodes)
   {
     if (node.bIsComputeOnly)
     {
@@ -196,26 +196,26 @@ void RenderGraph::CreateFramebuffers()
 
     for (TextureHandle &color : node.colorOutputs)
     {
-      fbInfo.attachments.push_back(this->m_pool.GetImageView(color));
+      fbInfo.attachments.push_back(m_pool.GetImageView(color));
     }
 
     if (node.bHasDepth)
     {
-      fbInfo.attachments.push_back(this->m_pool.GetImageView(node.depthOutput));
+      fbInfo.attachments.push_back(m_pool.GetImageView(node.depthOutput));
     }
 
     fbInfo.nWidth = node.nWidth;
     fbInfo.nHeight = node.nHeight;
 
-    node.framebuffer = this->m_device->CreateFramebuffer(fbInfo);
+    node.framebuffer = m_device->CreateFramebuffer(fbInfo);
 
     String nodeName(node.name);
-    if (this->m_cachedFramebuffers[nodeName].size() < this->m_nFramesInFlight)
+    if (m_cachedFramebuffers[nodeName].size() < m_nFramesInFlight)
     {
-      this->m_cachedFramebuffers[nodeName].resize(this->m_nFramesInFlight);
+      m_cachedFramebuffers[nodeName].resize(m_nFramesInFlight);
     }
 
-    this->m_cachedFramebuffers[nodeName][this->m_nFrameIndex] =
+    m_cachedFramebuffers[nodeName][m_nFrameIndex] =
         node.framebuffer;
   }
 }
@@ -228,9 +228,9 @@ void RenderGraph::CreateFramebuffers()
 void RenderGraph::Execute(Ref<GraphicsContext> context)
 {
   RenderGraphContext graphCtx;
-  graphCtx.m_pool = &this->m_pool;
+  graphCtx.m_pool = &m_pool;
 
-  for (GraphNode &node : this->m_nodes)
+  for (GraphNode &node : m_nodes)
   {
     if (node.bIsComputeOnly)
     {
@@ -266,7 +266,7 @@ void RenderGraph::Execute(Ref<GraphicsContext> context)
     context->EndRenderPass();
   }
 
-  this->m_pool.EndFrame();
+  m_pool.EndFrame();
 }
 
 /**
@@ -274,10 +274,10 @@ void RenderGraph::Execute(Ref<GraphicsContext> context)
  */
 void RenderGraph::Reset(uint32_t nFrameIndex)
 {
-  this->m_nodes.clear();
-  this->m_pool.BeginFrame();
-  this->m_nFrameIndex = nFrameIndex;
-  this->m_bCompiled = false;
+  m_nodes.clear();
+  m_pool.BeginFrame();
+  m_nFrameIndex = nFrameIndex;
+  m_bCompiled = false;
 }
 
 /**
@@ -285,9 +285,9 @@ void RenderGraph::Reset(uint32_t nFrameIndex)
  */
 void RenderGraph::Invalidate()
 {
-  this->m_nodes.clear();
-  this->m_cachedFramebuffers.clear();
-  this->m_cachedRenderPasses.clear();
-  this->m_pool.Invalidate();
-  this->m_bCompiled = false;
+  m_nodes.clear();
+  m_cachedFramebuffers.clear();
+  m_cachedRenderPasses.clear();
+  m_pool.Invalidate();
+  m_bCompiled = false;
 }

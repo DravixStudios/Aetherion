@@ -3,16 +3,16 @@
 
 Vector3::Vector3(float x, float y, float z)
 {
-  this->x = x;
-  this->y = y;
-  this->z = z;
+  x = x;
+  y = y;
+  z = z;
 }
 
 Vector3::Vector3(float s)
 {
-  this->x = s;
-  this->y = s;
-  this->z = s;
+  x = s;
+  y = s;
+  z = s;
 }
 
 Vector3::Vector3(const Vector4 &v)

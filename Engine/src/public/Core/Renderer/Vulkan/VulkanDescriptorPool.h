@@ -18,7 +18,7 @@ public:
 
   VkDescriptorPool GetVkPool() const
   {
-    return this->m_pool;
+    return m_pool;
   }
 
   /* Factory for creating a shared_ptr of VulkanDescriptorPool */

@@ -16,70 +16,70 @@ public:
 
   Ref<GPUTexture> GetAlbedo() const
   {
-    return this->m_albedo;
+    return m_albedo;
   }
   Ref<GPUTexture> GetNormal() const
   {
-    return this->m_normal;
+    return m_normal;
   }
   Ref<GPUTexture> GetORM() const
   {
-    return this->m_orm;
+    return m_orm;
   }
   Ref<GPUTexture> GetEmissive() const
   {
-    return this->m_emissive;
+    return m_emissive;
   }
   Ref<GPUTexture> GetBentNormal() const
   {
-    return this->m_bentNormal;
+    return m_bentNormal;
   }
   Ref<GPUTexture> GetDepth() const
   {
-    return this->m_depth;
+    return m_depth;
   }
 
   Ref<ImageView> GetAlbedoView() const
   {
-    return this->m_albedoView;
+    return m_albedoView;
   }
   Ref<ImageView> GetNormalView() const
   {
-    return this->m_normalView;
+    return m_normalView;
   }
   Ref<ImageView> GetORMView() const
   {
-    return this->m_ormView;
+    return m_ormView;
   }
   Ref<ImageView> GetEmissiveView() const
   {
-    return this->m_emissiveView;
+    return m_emissiveView;
   }
   Ref<ImageView> GetBentNormalView() const
   {
-    return this->m_bentNormalView;
+    return m_bentNormalView;
   }
   Ref<ImageView> GetDepthView() const
   {
-    return this->m_depthView;
+    return m_depthView;
   }
 
   Ref<DescriptorSet> GetReadDescriptorSet() const
   {
-    return this->m_readSet;
+    return m_readSet;
   }
   Ref<DescriptorSetLayout> GetReadLayout() const
   {
-    return this->m_readLayout;
+    return m_readLayout;
   }
 
   uint32_t GetWidth() const
   {
-    return this->m_nWidth;
+    return m_nWidth;
   }
   uint32_t GetHeight() const
   {
-    return this->m_nHeight;
+    return m_nHeight;
   }
 
   void SetSamples(ESampleCount samples)
@@ -88,11 +88,11 @@ public:
   }
   ESampleCount GetSamples() const
   {
-    return this->m_samples;
+    return m_samples;
   }
   bool IsMultiSampled() const
   {
-    return this->m_isMultiSampled;
+    return m_isMultiSampled;
   }
 
 private:

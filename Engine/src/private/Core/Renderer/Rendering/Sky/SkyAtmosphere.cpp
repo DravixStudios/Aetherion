@@ -8,12 +8,12 @@
  */
 void SkyAtmosphere::Init(Ref<Device> device, uint32_t nFramesInFlight)
 {
-  this->m_device = device;
-  this->m_nFramesInFlight = nFramesInFlight;
+  m_device = device;
+  m_nFramesInFlight = nFramesInFlight;
 
-  this->CreateResources();
-  this->CreateDescriptors();
-  this->CreatePipeline();
+  CreateResources();
+  CreateDescriptors();
+  CreatePipeline();
 }
 
 /**
@@ -24,16 +24,16 @@ void SkyAtmosphere::Init(Ref<Device> device, uint32_t nFramesInFlight)
  */
 void SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx)
 {
-  this->m_sunDataBuff->Reset(nFrameIdx);
-  this->m_camDataBuff->Reset(nFrameIdx);
+  m_sunDataBuff->Reset(nFrameIdx);
+  m_camDataBuff->Reset(nFrameIdx);
 
   SunData sunData = {};
-  sunData.sunDir = this->m_sunDir;
+  sunData.sunDir = m_sunDir;
   sunData.sunHeight = sunData.sunDir.y;
 
   uint32_t nSunDataOffset = 0;
   void *pSunData =
-      this->m_sunDataBuff->Allocate(sizeof(sunData), nSunDataOffset);
+      m_sunDataBuff->Allocate(sizeof(sunData), nSunDataOffset);
   memcpy(pSunData, &sunData, sizeof(SunData));
 
   Viewport viewport = {};
@@ -77,12 +77,12 @@ void SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx)
 
     uint32_t nCamDataOffset = 0;
     void *pCamData =
-        this->m_camDataBuff->Allocate(sizeof(camData), nCamDataOffset);
+        m_camDataBuff->Allocate(sizeof(camData), nCamDataOffset);
     memcpy(pCamData, &camData, sizeof(CameraData));
 
     RenderPassBeginInfo beginInfo = {};
-    beginInfo.renderPass = this->m_renderPass;
-    beginInfo.framebuffer = this->m_framebuffers[nFace];
+    beginInfo.renderPass = m_renderPass;
+    beginInfo.framebuffer = m_framebuffers[nFace];
     beginInfo.renderArea.extent = {SKYBOX_FACE_SIZE, SKYBOX_FACE_SIZE};
     beginInfo.clearValues = Vector{clearValue};
 
@@ -90,18 +90,18 @@ void SkyAtmosphere::Update(Ref<GraphicsContext> context, uint32_t nFrameIdx)
 
     context->SetViewport(viewport);
     context->SetScissor(scissor);
-    context->BindPipeline(this->m_pipeline);
-    context->BindDescriptorSets(0, Vector{this->m_camSet, this->m_sunSet},
+    context->BindPipeline(m_pipeline);
+    context->BindDescriptorSets(0, Vector{m_camSet, m_sunSet},
                                 Vector{nCamDataOffset, nSunDataOffset});
 
-    context->BindVertexBuffers(Vector{this->m_cubeVBO});
-    context->BindIndexBuffer(this->m_cubeIBO);
+    context->BindVertexBuffers(Vector{m_cubeVBO});
+    context->BindIndexBuffer(m_cubeIBO);
 
-    context->DrawIndexed(this->m_nIndexCount);
+    context->DrawIndexed(m_nIndexCount);
 
     context->EndRenderPass();
   }
-  context->ImageBarrier(this->m_skybox, EImageLayout::COLOR_ATTACHMENT,
+  context->ImageBarrier(m_skybox, EImageLayout::COLOR_ATTACHMENT,
                         EImageLayout::SHADER_READ_ONLY, 6, 0, 0);
 }
 
@@ -151,7 +151,7 @@ void SkyAtmosphere::CreateResources()
       20, 21, 22, 22, 23, 20  // Top
   };
 
-  this->m_nIndexCount = indices.size();
+  m_nIndexCount = indices.size();
 
   BufferCreateInfo vboInfo = {};
   vboInfo.nSize = vertices.size() * sizeof(glm::vec3);
@@ -167,8 +167,8 @@ void SkyAtmosphere::CreateResources()
   iboInfo.type = EBufferType::INDEX_BUFFER;
   iboInfo.sharingMode = ESharingMode::EXCLUSIVE;
 
-  this->m_cubeVBO = this->m_device->CreateBuffer(vboInfo);
-  this->m_cubeIBO = this->m_device->CreateBuffer(iboInfo);
+  m_cubeVBO = m_device->CreateBuffer(vboInfo);
+  m_cubeIBO = m_device->CreateBuffer(iboInfo);
 
   /* Create ring buffers */
   const uint32_t nSunDataSize = sizeof(SunData);
@@ -176,19 +176,19 @@ void SkyAtmosphere::CreateResources()
 
   RingBufferCreateInfo sunDataInfo = {};
   sunDataInfo.nAlignment = nSunDataSize;
-  sunDataInfo.nFramesInFlight = this->m_nFramesInFlight;
-  sunDataInfo.nBufferSize = nSunDataSize * this->m_nFramesInFlight;
+  sunDataInfo.nFramesInFlight = m_nFramesInFlight;
+  sunDataInfo.nBufferSize = nSunDataSize * m_nFramesInFlight;
   sunDataInfo.usage = EBufferUsage::UNIFORM_BUFFER;
 
   /* Camera ring buffer: 6 allocations per frame (one per cubemap face) */
   RingBufferCreateInfo camDataInfo = {};
   camDataInfo.nAlignment = nCamDataSize;
-  camDataInfo.nFramesInFlight = this->m_nFramesInFlight;
-  camDataInfo.nBufferSize = nCamDataSize * 6 * this->m_nFramesInFlight;
+  camDataInfo.nFramesInFlight = m_nFramesInFlight;
+  camDataInfo.nBufferSize = nCamDataSize * 6 * m_nFramesInFlight;
   camDataInfo.usage = EBufferUsage::UNIFORM_BUFFER;
 
-  this->m_sunDataBuff = this->m_device->CreateRingBuffer(sunDataInfo);
-  this->m_camDataBuff = this->m_device->CreateRingBuffer(camDataInfo);
+  m_sunDataBuff = m_device->CreateRingBuffer(sunDataInfo);
+  m_camDataBuff = m_device->CreateRingBuffer(camDataInfo);
 
   /* Create skybox texture */
   TextureCreateInfo skyboxInfo = {};
@@ -206,12 +206,12 @@ void SkyAtmosphere::CreateResources()
   skyboxInfo.usage = ETextureUsage::COLOR_ATTACHMENT | ETextureUsage::SAMPLED;
   skyboxInfo.flags = ETextureFlags::CUBE_COMPATIBLE;
 
-  this->m_skybox = this->m_device->CreateTexture(skyboxInfo);
+  m_skybox = m_device->CreateTexture(skyboxInfo);
 
   /* Create skybox image view (cube) */
   ImageViewCreateInfo viewInfo = {};
   viewInfo.format = GPUFormat::RGBA16_FLOAT;
-  viewInfo.image = this->m_skybox;
+  viewInfo.image = m_skybox;
   viewInfo.viewType = EImageViewType::TYPE_CUBE;
   viewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
   viewInfo.subresourceRange.nBaseArrayLayer = 0;
@@ -219,7 +219,7 @@ void SkyAtmosphere::CreateResources()
   viewInfo.subresourceRange.nBaseMipLevel = 0;
   viewInfo.subresourceRange.nLevelCount = 1;
 
-  this->m_skyboxView = this->m_device->CreateImageView(viewInfo);
+  m_skyboxView = m_device->CreateImageView(viewInfo);
 }
 
 /**
@@ -247,10 +247,10 @@ void SkyAtmosphere::CreateDescriptors()
   DescriptorSetLayoutCreateInfo sunLayoutInfo = {};
   sunLayoutInfo.bindings = Vector{sunBinding};
 
-  this->m_camSetLayout =
-      this->m_device->CreateDescriptorSetLayout(camLayoutInfo);
-  this->m_sunSetLayout =
-      this->m_device->CreateDescriptorSetLayout(sunLayoutInfo);
+  m_camSetLayout =
+      m_device->CreateDescriptorSetLayout(camLayoutInfo);
+  m_sunSetLayout =
+      m_device->CreateDescriptorSetLayout(sunLayoutInfo);
 
   /* Descriptor pool sizes */
   DescriptorPoolSize sunSize = {};
@@ -270,31 +270,31 @@ void SkyAtmosphere::CreateDescriptors()
   camPoolInfo.nMaxSets = 1;
   camPoolInfo.poolSizes = Vector{camSize};
 
-  this->m_sunPool = this->m_device->CreateDescriptorPool(sunPoolInfo);
-  this->m_camPool = this->m_device->CreateDescriptorPool(camPoolInfo);
+  m_sunPool = m_device->CreateDescriptorPool(sunPoolInfo);
+  m_camPool = m_device->CreateDescriptorPool(camPoolInfo);
 
   /* Allocate descriptor sets */
-  this->m_sunSet = this->m_device->CreateDescriptorSet(this->m_sunPool,
-                                                       this->m_sunSetLayout);
-  this->m_camSet = this->m_device->CreateDescriptorSet(this->m_camPool,
-                                                       this->m_camSetLayout);
+  m_sunSet = m_device->CreateDescriptorSet(m_sunPool,
+                                                       m_sunSetLayout);
+  m_camSet = m_device->CreateDescriptorSet(m_camPool,
+                                                       m_camSetLayout);
 
   /* Write descriptor sets */
   DescriptorBufferInfo sunInfo = {};
-  sunInfo.buffer = this->m_sunDataBuff->GetBuffer();
-  sunInfo.nRange = this->m_sunDataBuff->GetPerFrameSize();
+  sunInfo.buffer = m_sunDataBuff->GetBuffer();
+  sunInfo.nRange = m_sunDataBuff->GetPerFrameSize();
   sunInfo.nOffset = 0;
 
   DescriptorBufferInfo camInfo = {};
-  camInfo.buffer = this->m_camDataBuff->GetBuffer();
+  camInfo.buffer = m_camDataBuff->GetBuffer();
   camInfo.nRange = sizeof(CameraData);
   camInfo.nOffset = 0;
 
-  this->m_sunSet->WriteBuffer(0, 0, sunInfo);
-  this->m_camSet->WriteBuffer(0, 0, camInfo);
+  m_sunSet->WriteBuffer(0, 0, sunInfo);
+  m_camSet->WriteBuffer(0, 0, camInfo);
 
-  this->m_sunSet->UpdateWrites();
-  this->m_camSet->UpdateWrites();
+  m_sunSet->UpdateWrites();
+  m_camSet->UpdateWrites();
 }
 
 /**
@@ -304,9 +304,9 @@ void SkyAtmosphere::CreatePipeline()
 {
   /* Create pipeline layout */
   PipelineLayoutCreateInfo layoutInfo = {};
-  layoutInfo.setLayouts = Vector{this->m_camSetLayout, this->m_sunSetLayout};
+  layoutInfo.setLayouts = Vector{m_camSetLayout, m_sunSetLayout};
 
-  this->m_pipelineLayout = this->m_device->CreatePipelineLayout(layoutInfo);
+  m_pipelineLayout = m_device->CreatePipelineLayout(layoutInfo);
 
   VertexInputBinding binding = {};
   binding.nBinding = 0;
@@ -363,7 +363,7 @@ void SkyAtmosphere::CreatePipeline()
   rpInfo.attachments = Vector{colorAttachment};
   rpInfo.dependencies = GetDefaultSubpassDependencies();
 
-  this->m_renderPass = this->m_device->CreateRenderPass(rpInfo);
+  m_renderPass = m_device->CreateRenderPass(rpInfo);
 
   /* Create graphics pipeline */
   GraphicsPipelineCreateInfo pipelineInfo = {};
@@ -376,21 +376,21 @@ void SkyAtmosphere::CreatePipeline()
   pipelineInfo.topology = EPrimitiveTopology::TRIANGLE_LIST;
   pipelineInfo.rasterizationState = raster;
   pipelineInfo.shaders = Vector{vertexShader, pixelShader};
-  pipelineInfo.renderPass = this->m_renderPass;
-  pipelineInfo.pipelineLayout = this->m_pipelineLayout;
+  pipelineInfo.renderPass = m_renderPass;
+  pipelineInfo.pipelineLayout = m_pipelineLayout;
 
-  this->m_pipeline = this->m_device->CreateGraphicsPipeline(pipelineInfo);
+  m_pipeline = m_device->CreateGraphicsPipeline(pipelineInfo);
 
   /* Create framebuffers */
-  this->m_imageViews.resize(6);
-  this->m_framebuffers.resize(6);
+  m_imageViews.resize(6);
+  m_framebuffers.resize(6);
 
   for (uint32_t nFace = 0; nFace < 6; nFace++)
   {
     /* Create image view for the face */
     ImageViewCreateInfo viewInfo = {};
     viewInfo.format = GPUFormat::RGBA16_FLOAT;
-    viewInfo.image = this->m_skybox;
+    viewInfo.image = m_skybox;
     viewInfo.viewType = EImageViewType::TYPE_2D;
     viewInfo.subresourceRange.aspectMask = EImageAspect::COLOR;
     viewInfo.subresourceRange.nBaseArrayLayer = nFace;
@@ -398,17 +398,17 @@ void SkyAtmosphere::CreatePipeline()
     viewInfo.subresourceRange.nBaseMipLevel = 0;
     viewInfo.subresourceRange.nLevelCount = 1;
 
-    this->m_imageViews[nFace] = this->m_device->CreateImageView(viewInfo);
+    m_imageViews[nFace] = m_device->CreateImageView(viewInfo);
 
     /* Create a framebuffer for the face */
     FramebufferCreateInfo fbInfo = {};
     fbInfo.nLayers = 1;
     fbInfo.nWidth = SKYBOX_FACE_SIZE;
     fbInfo.nHeight = SKYBOX_FACE_SIZE;
-    fbInfo.renderPass = this->m_renderPass;
-    fbInfo.attachments = {this->m_imageViews[nFace]};
+    fbInfo.renderPass = m_renderPass;
+    fbInfo.attachments = {m_imageViews[nFace]};
 
-    this->m_framebuffers[nFace] = this->m_device->CreateFramebuffer(fbInfo);
+    m_framebuffers[nFace] = m_device->CreateFramebuffer(fbInfo);
   }
 }
 
@@ -419,7 +419,7 @@ void SkyAtmosphere::CreatePipeline()
  */
 void SkyAtmosphere::SetSunDirection(const Vector3 &sunDir)
 {
-  this->m_sunDir = sunDir;
+  m_sunDir = sunDir;
 }
 
 /**
@@ -431,6 +431,6 @@ void SkyAtmosphere::SetSunDirection(const Vector3 &sunDir)
 void SkyAtmosphere::SetViewProjection(const GPUMath::Mat4 &view,
                                       const GPUMath::Mat4 &proj)
 {
-  this->m_view = view;
-  this->m_proj = proj;
+  m_view = view;
+  m_proj = proj;
 }

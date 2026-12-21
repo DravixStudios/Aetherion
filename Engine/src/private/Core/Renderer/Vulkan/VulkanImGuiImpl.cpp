@@ -11,16 +11,16 @@ VulkanImGuiImpl::VulkanImGuiImpl(Ref<VulkanDevice> device) : m_device(device)
  */
 void VulkanImGuiImpl::Create(const ImGuiImplCreateInfo &createInfo)
 {
-  this->m_pWindow = createInfo.pWindow;
-  this->m_pool = createInfo.descriptorPool;
+  m_pWindow = createInfo.pWindow;
+  m_pool = createInfo.descriptorPool;
 
   ImGui_ImplVulkan_InitInfo initInfo = {};
   initInfo.ApiVersion = VK_API_VERSION_1_3;
-  initInfo.Instance = this->m_device->GetVkInstance();
-  initInfo.PhysicalDevice = this->m_device->GetVkPhysicalDevice();
-  initInfo.Device = this->m_device->GetVkDevice();
-  initInfo.Queue = this->m_device->GetGraphicsQueue();
-  initInfo.QueueFamily = this->m_device->GetGraphicsQueueFamily();
+  initInfo.Instance = m_device->GetVkInstance();
+  initInfo.PhysicalDevice = m_device->GetVkPhysicalDevice();
+  initInfo.Device = m_device->GetVkDevice();
+  initInfo.Queue = m_device->GetGraphicsQueue();
+  initInfo.QueueFamily = m_device->GetGraphicsQueueFamily();
   initInfo.MinImageCount = createInfo.nFramesInFlight;
   initInfo.ImageCount = createInfo.nFramesInFlight;
   initInfo.DescriptorPool =
@@ -34,7 +34,7 @@ void VulkanImGuiImpl::Create(const ImGuiImplCreateInfo &createInfo)
   ImGui::CreateContext();
   ImGui::StyleColorsDark();
 
-  ImGui_ImplGlfw_InitForVulkan(this->m_pWindow, true);
+  ImGui_ImplGlfw_InitForVulkan(m_pWindow, true);
   ImGui_ImplVulkan_Init(&initInfo);
 }
 
@@ -84,7 +84,7 @@ Ref<DescriptorSet> VulkanImGuiImpl::AddTexture(Ref<Sampler> sampler,
   VkDescriptorSet vkDescriptorSet = ImGui_ImplVulkan_AddTexture(
       vkSampler->GetVkSampler(), vkView->GetVkImageView(), vkLayout);
 
-  Ref<DescriptorSet> set = this->m_device->CreateDescriptorSet(vkDescriptorSet);
+  Ref<DescriptorSet> set = m_device->CreateDescriptorSet(vkDescriptorSet);
 
   return set;
 }

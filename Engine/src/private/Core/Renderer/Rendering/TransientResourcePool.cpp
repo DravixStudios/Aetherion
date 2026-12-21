@@ -22,8 +22,8 @@ static ESampleCount ConvertSamples(ETextureSamples samples)
  */
 void TransientResourcePool::Init(Ref<Device> device)
 {
-  this->m_device = device;
-  this->m_nFrame = 0;
+  m_device = device;
+  m_nFrame = 0;
 }
 
 /**
@@ -38,18 +38,18 @@ void TransientResourcePool::Init(Ref<Device> device)
 TextureHandle TransientResourcePool::AcquireTexture(const TextureDesc &desc)
 {
   /* Search for a reusable texture */
-  for (uint32_t i = 0; i < this->m_entries.size(); ++i)
+  for (uint32_t i = 0; i < m_entries.size(); ++i)
   {
-    Entry &entry = this->m_entries[i];
+    Entry &entry = m_entries[i];
     if (!entry.bImported && entry.desc.format == desc.format &&
         entry.desc.nWidth == desc.nWidth &&
         entry.desc.nHeight == desc.nHeight &&
         entry.desc.samples == desc.samples &&
         static_cast<uint32_t>(entry.desc.usage) ==
             static_cast<uint32_t>(desc.usage) &&
-        entry.nLastFrame != this->m_nFrame)
+        entry.nLastFrame != m_nFrame)
     {
-      entry.nLastFrame = this->m_nFrame;
+      entry.nLastFrame = m_nFrame;
       return {i, 0};
     }
   }
@@ -66,7 +66,7 @@ TextureHandle TransientResourcePool::AcquireTexture(const TextureDesc &desc)
   texInfo.usage = desc.usage;
   texInfo.initialLayout = ETextureLayout::UNDEFINED;
 
-  Ref<GPUTexture> texture = this->m_device->CreateTexture(texInfo);
+  Ref<GPUTexture> texture = m_device->CreateTexture(texInfo);
 
   /* Create new image view */
   ImageViewCreateInfo viewInfo = {};
@@ -85,17 +85,17 @@ TextureHandle TransientResourcePool::AcquireTexture(const TextureDesc &desc)
   viewInfo.subresourceRange.nBaseArrayLayer = 0;
   viewInfo.subresourceRange.nLayerCount = 1;
 
-  Ref<ImageView> view = this->m_device->CreateImageView(viewInfo);
+  Ref<ImageView> view = m_device->CreateImageView(viewInfo);
 
   Entry entry = {};
   entry.desc = desc;
   entry.texture = texture;
   entry.view = view;
   entry.bImported = false;
-  entry.nLastFrame = this->m_nFrame;
+  entry.nLastFrame = m_nFrame;
 
-  const uint32_t idx = static_cast<uint32_t>(this->m_entries.size());
-  this->m_entries.push_back(std::move(entry));
+  const uint32_t idx = static_cast<uint32_t>(m_entries.size());
+  m_entries.push_back(std::move(entry));
   return {idx, 0};
 }
 
@@ -114,10 +114,10 @@ TextureHandle TransientResourcePool::ImportTexture(Ref<GPUTexture> texture,
   entry.texture = texture;
   entry.view = view;
   entry.bImported = true;
-  entry.nLastFrame = this->m_nFrame;
+  entry.nLastFrame = m_nFrame;
 
-  const uint32_t idx = static_cast<uint32_t>(this->m_entries.size());
-  this->m_entries.push_back(std::move(entry));
+  const uint32_t idx = static_cast<uint32_t>(m_entries.size());
+  m_entries.push_back(std::move(entry));
   return {idx, 0};
 }
 
@@ -130,9 +130,9 @@ TextureHandle TransientResourcePool::ImportTexture(Ref<GPUTexture> texture,
  */
 Ref<GPUTexture> TransientResourcePool::GetTexture(TextureHandle handle)
 {
-  if (!handle.IsValid() || handle.nIndex >= this->m_entries.size())
+  if (!handle.IsValid() || handle.nIndex >= m_entries.size())
     return {};
-  return this->m_entries[handle.nIndex].texture;
+  return m_entries[handle.nIndex].texture;
 }
 
 /**
@@ -144,9 +144,9 @@ Ref<GPUTexture> TransientResourcePool::GetTexture(TextureHandle handle)
  */
 Ref<ImageView> TransientResourcePool::GetImageView(TextureHandle handle)
 {
-  if (!handle.IsValid() || handle.nIndex >= this->m_entries.size())
+  if (!handle.IsValid() || handle.nIndex >= m_entries.size())
     return {};
-  return this->m_entries[handle.nIndex].view;
+  return m_entries[handle.nIndex].view;
 }
 
 /**
@@ -155,13 +155,13 @@ Ref<ImageView> TransientResourcePool::GetImageView(TextureHandle handle)
 void TransientResourcePool::BeginFrame()
 {
   /* Clean last frame's imports */
-  this->m_entries.erase(std::remove_if(this->m_entries.begin(),
-                                       this->m_entries.end(),
+  m_entries.erase(std::remove_if(m_entries.begin(),
+                                       m_entries.end(),
                                        [](const Entry &entry)
                                        {
                                          return entry.bImported;
                                        }),
-                        this->m_entries.end());
+                        m_entries.end());
 }
 
 /**
@@ -169,7 +169,7 @@ void TransientResourcePool::BeginFrame()
  */
 void TransientResourcePool::EndFrame()
 {
-  ++this->m_nFrame;
+  ++m_nFrame;
 }
 
 /**
@@ -177,5 +177,5 @@ void TransientResourcePool::EndFrame()
  */
 void TransientResourcePool::Invalidate()
 {
-  this->m_entries.clear();
+  m_entries.clear();
 }

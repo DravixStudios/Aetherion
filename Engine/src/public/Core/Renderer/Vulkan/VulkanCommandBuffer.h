@@ -20,12 +20,12 @@ public:
 
   VkCommandBuffer GetVkCommandBuffer() const
   {
-    return this->m_commandBuffer;
+    return m_commandBuffer;
   }
 
   Ref<VulkanDevice> GetDevice() const
   {
-    return this->m_device;
+    return m_device;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device, VkCommandBuffer buffer)

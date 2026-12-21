@@ -17,12 +17,12 @@ VulkanGraphicsContext::VulkanGraphicsContext(
 void VulkanGraphicsContext::BindPipeline(Ref<Pipeline> pipeline)
 {
   Ref<VulkanPipeline> vkPipeline = pipeline.As<VulkanPipeline>();
-  this->m_currentPipeline = vkPipeline->GetVkPipeline();
-  this->m_currentBindPoint = vkPipeline->GetVkBindPoint();
-  this->m_currentPipelineLayout = vkPipeline->GetVkPipelineLayout();
+  m_currentPipeline = vkPipeline->GetVkPipeline();
+  m_currentBindPoint = vkPipeline->GetVkBindPoint();
+  m_currentPipelineLayout = vkPipeline->GetVkPipelineLayout();
 
-  vkCmdBindPipeline(this->m_commandBuffer->GetVkCommandBuffer(),
-                    this->m_currentBindPoint, this->m_currentPipeline);
+  vkCmdBindPipeline(m_commandBuffer->GetVkCommandBuffer(),
+                    m_currentBindPoint, m_currentPipeline);
 }
 
 /**
@@ -48,8 +48,8 @@ void VulkanGraphicsContext::BindDescriptorSets(
   }
 
   vkCmdBindDescriptorSets(
-      this->m_commandBuffer->GetVkCommandBuffer(), this->m_currentBindPoint,
-      this->m_currentPipelineLayout, nFirstSet, nSetCount,
+      m_commandBuffer->GetVkCommandBuffer(), m_currentBindPoint,
+      m_currentPipelineLayout, nFirstSet, nSetCount,
       vkDescriptorSets.data(), dynamicOffsets.size(), dynamicOffsets.data());
 }
 
@@ -88,7 +88,7 @@ void VulkanGraphicsContext::BindVertexBuffers(
                    });
   }
 
-  vkCmdBindVertexBuffers(this->m_commandBuffer->GetVkCommandBuffer(), 0,
+  vkCmdBindVertexBuffers(m_commandBuffer->GetVkCommandBuffer(), 0,
                          nBufferCount, vkBuffers.data(), vkOffsets.data());
 }
 
@@ -104,7 +104,7 @@ void VulkanGraphicsContext::BindIndexBuffer(Ref<GPUBuffer> buffer,
   const VkIndexType vkIndexType = VulkanHelpers::ConvertIndexType(indexType);
 
   const VkBuffer vkBuffer = buffer.As<VulkanBuffer>()->GetVkBuffer();
-  vkCmdBindIndexBuffer(this->m_commandBuffer->GetVkCommandBuffer(), vkBuffer, 0,
+  vkCmdBindIndexBuffer(m_commandBuffer->GetVkCommandBuffer(), vkBuffer, 0,
                        vkIndexType);
 }
 
@@ -119,7 +119,7 @@ void VulkanGraphicsContext::BindIndexBuffer(Ref<GPUBuffer> buffer,
 void VulkanGraphicsContext::Draw(uint32_t nVertexCount, uint32_t nInstanceCount,
                                  uint32_t nFirstVertex, uint32_t nFirstInstance)
 {
-  vkCmdDraw(this->m_commandBuffer->GetVkCommandBuffer(), nVertexCount,
+  vkCmdDraw(m_commandBuffer->GetVkCommandBuffer(), nVertexCount,
             nInstanceCount, nFirstVertex, nFirstInstance);
 }
 
@@ -138,7 +138,7 @@ void VulkanGraphicsContext::DrawIndexed(uint32_t nIndexCount,
                                         uint32_t nVertexOffset,
                                         uint32_t nFirstInstance)
 {
-  vkCmdDrawIndexed(this->m_commandBuffer->GetVkCommandBuffer(), nIndexCount,
+  vkCmdDrawIndexed(m_commandBuffer->GetVkCommandBuffer(), nIndexCount,
                    nInstanceCount, nFirstIndex, nVertexOffset, nFirstInstance);
 }
 
@@ -157,7 +157,7 @@ void VulkanGraphicsContext::DrawIndexedIndirect(
     Ref<GPUBuffer> buffer, uint32_t nOffset, Ref<GPUBuffer> countBuffer,
     uint32_t nCountBufferOffset, uint32_t nMaxDrawCount, uint32_t nStride)
 {
-  Ref<VulkanDevice> device = this->m_commandBuffer->GetDevice();
+  Ref<VulkanDevice> device = m_commandBuffer->GetDevice();
   const VkBuffer vkBuffer = buffer.As<VulkanBuffer>()->GetVkBuffer();
 
   /*
@@ -172,7 +172,7 @@ void VulkanGraphicsContext::DrawIndexedIndirect(
     const VkBuffer vkCountBuffer =
         countBuffer.As<VulkanBuffer>()->GetVkBuffer();
 
-    vkCmdDrawIndexedIndirectCount(this->m_commandBuffer->GetVkCommandBuffer(),
+    vkCmdDrawIndexedIndirectCount(m_commandBuffer->GetVkCommandBuffer(),
                                   vkBuffer, nOffset, vkCountBuffer,
                                   nCountBufferOffset, nMaxDrawCount, nStride);
   }
@@ -188,7 +188,7 @@ void VulkanGraphicsContext::DrawIndexedIndirect(
 
     nDrawCount = std::min(nDrawCount, nMaxDrawCount);
 
-    vkCmdDrawIndexedIndirect(this->m_commandBuffer->GetVkCommandBuffer(),
+    vkCmdDrawIndexedIndirect(m_commandBuffer->GetVkCommandBuffer(),
                              vkBuffer, nOffset, nDrawCount, nStride);
   }
 }
@@ -210,7 +210,7 @@ void VulkanGraphicsContext::PushConstants(Ref<PipelineLayout> layout,
   const VkPipelineLayout vkLayout =
       layout.As<VulkanPipelineLayout>()->GetVkLayout();
 
-  vkCmdPushConstants(this->m_commandBuffer->GetVkCommandBuffer(), vkLayout,
+  vkCmdPushConstants(m_commandBuffer->GetVkCommandBuffer(), vkLayout,
                      VulkanHelpers::ConvertShaderStage(stages), nOffsets, nSize,
                      pcData);
 }
@@ -230,7 +230,7 @@ void VulkanGraphicsContext::SetViewport(const Viewport &viewport)
   vkViewport.minDepth = viewport.minDepth;
   vkViewport.maxDepth = viewport.maxDepth;
 
-  vkCmdSetViewport(this->m_commandBuffer->GetVkCommandBuffer(), 0, 1,
+  vkCmdSetViewport(m_commandBuffer->GetVkCommandBuffer(), 0, 1,
                    &vkViewport);
 }
 
@@ -251,7 +251,7 @@ void VulkanGraphicsContext::SetScissor(const Rect2D &scissor)
 
   VkRect2D vkScissor = {offset, extent};
 
-  vkCmdSetScissor(this->m_commandBuffer->GetVkCommandBuffer(), 0, 1,
+  vkCmdSetScissor(m_commandBuffer->GetVkCommandBuffer(), 0, 1,
                   &vkScissor);
 }
 
@@ -300,7 +300,7 @@ void VulkanGraphicsContext::BeginRenderPass(
   rpInfo.clearValueCount = clearValues.size();
   rpInfo.pClearValues = clearValues.data();
 
-  vkCmdBeginRenderPass(this->m_commandBuffer->GetVkCommandBuffer(), &rpInfo,
+  vkCmdBeginRenderPass(m_commandBuffer->GetVkCommandBuffer(), &rpInfo,
                        VK_SUBPASS_CONTENTS_INLINE);
 }
 
@@ -309,7 +309,7 @@ void VulkanGraphicsContext::BeginRenderPass(
  */
 void VulkanGraphicsContext::EndRenderPass()
 {
-  vkCmdEndRenderPass(this->m_commandBuffer->GetVkCommandBuffer());
+  vkCmdEndRenderPass(m_commandBuffer->GetVkCommandBuffer());
 }
 
 /**
@@ -317,7 +317,7 @@ void VulkanGraphicsContext::EndRenderPass()
  */
 void VulkanGraphicsContext::NextSubpass()
 {
-  vkCmdNextSubpass(this->m_commandBuffer->GetVkCommandBuffer(),
+  vkCmdNextSubpass(m_commandBuffer->GetVkCommandBuffer(),
                    VK_SUBPASS_CONTENTS_INLINE);
 }
 
@@ -334,7 +334,7 @@ void VulkanGraphicsContext::FillBuffer(Ref<GPUBuffer> buffer, uint32_t nOffset,
 {
   const VkBuffer vkBuffer = buffer.As<VulkanBuffer>()->GetVkBuffer();
 
-  vkCmdFillBuffer(this->m_commandBuffer->GetVkCommandBuffer(), vkBuffer,
+  vkCmdFillBuffer(m_commandBuffer->GetVkCommandBuffer(), vkBuffer,
                   nOffset, nSize, nData);
 }
 
@@ -347,7 +347,7 @@ void VulkanGraphicsContext::FillBuffer(Ref<GPUBuffer> buffer, uint32_t nOffset,
  */
 void VulkanGraphicsContext::Dispatch(uint32_t x, uint32_t y, uint32_t z)
 {
-  vkCmdDispatch(this->m_commandBuffer->GetVkCommandBuffer(), x, y, z);
+  vkCmdDispatch(m_commandBuffer->GetVkCommandBuffer(), x, y, z);
 }
 
 /**
@@ -373,7 +373,7 @@ void VulkanGraphicsContext::BufferMemoryBarrier(Ref<GPUBuffer> buffer,
 
   barrier.size = VK_WHOLE_SIZE;
 
-  vkCmdPipelineBarrier(this->m_commandBuffer->GetVkCommandBuffer(),
+  vkCmdPipelineBarrier(m_commandBuffer->GetVkCommandBuffer(),
                        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
                        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 1,
                        &barrier, 0, nullptr);
@@ -390,7 +390,7 @@ void VulkanGraphicsContext::ImageBarrier(Ref<GPUTexture> image,
                                          EImageLayout oldLayout,
                                          EImageLayout newLayout)
 {
-  this->ImageBarrier(image, oldLayout, newLayout, 1, 0, 0);
+  ImageBarrier(image, oldLayout, newLayout, 1, 0, 0);
 }
 
 void VulkanGraphicsContext::ImageBarrier(
@@ -464,7 +464,7 @@ void VulkanGraphicsContext::ImageBarrier(
     dstStage = VK_PIPELINE_STAGE_TRANSFER_BIT;
   }
 
-  vkCmdPipelineBarrier(this->m_commandBuffer->GetVkCommandBuffer(), srcStage,
+  vkCmdPipelineBarrier(m_commandBuffer->GetVkCommandBuffer(), srcStage,
                        dstStage, 0, 0, nullptr, 0, nullptr, 1, &barrier);
 }
 
@@ -488,7 +488,7 @@ void VulkanGraphicsContext::GlobalBarrier()
 
   barrier.dstAccessMask = barrier.srcAccessMask;
 
-  vkCmdPipelineBarrier(this->m_commandBuffer->GetVkCommandBuffer(),
+  vkCmdPipelineBarrier(m_commandBuffer->GetVkCommandBuffer(),
                        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
                        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 1, &barrier, 0,
                        nullptr, 0, nullptr);

@@ -8,9 +8,9 @@ VulkanDescriptorPool::VulkanDescriptorPool(VkDevice device)
 
 VulkanDescriptorPool::~VulkanDescriptorPool()
 {
-  if (this->m_pool != VK_NULL_HANDLE)
+  if (m_pool != VK_NULL_HANDLE)
   {
-    vkDestroyDescriptorPool(this->m_device, this->m_pool, nullptr);
+    vkDestroyDescriptorPool(m_device, m_pool, nullptr);
   }
 }
 
@@ -42,11 +42,11 @@ void VulkanDescriptorPool::Create(const DescriptorPoolCreateInfo &createInfo)
   }
 
   VK_CHECK(
-      vkCreateDescriptorPool(this->m_device, &poolInfo, nullptr, &this->m_pool),
+      vkCreateDescriptorPool(m_device, &poolInfo, nullptr, &m_pool),
       "Failed creating descriptor pool");
 }
 
 void VulkanDescriptorPool::Reset()
 {
-  vkResetDescriptorPool(this->m_device, this->m_pool, 0);
+  vkResetDescriptorPool(m_device, m_pool, 0);
 }

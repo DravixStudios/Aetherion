@@ -12,73 +12,73 @@ public:
 
   Ref<GPURingBuffer> GetInstanceBuffer()
   {
-    return this->m_instanceBuffer;
+    return m_instanceBuffer;
   }
   Ref<GPURingBuffer> GetMaterialBuffer()
   {
-    return this->m_materialBuffer;
+    return m_materialBuffer;
   }
   Ref<GPURingBuffer> GetIndirectBuffer()
   {
-    return this->m_indirectBuffer;
+    return m_indirectBuffer;
   }
   Ref<GPURingBuffer> GetBatchBuffer()
   {
-    return this->m_batchBuffer;
+    return m_batchBuffer;
   }
   Ref<GPURingBuffer> GetWVPBuffer()
   {
-    return this->m_wvpBuffer;
+    return m_wvpBuffer;
   }
   Ref<GPUBuffer> GetCountBuffer()
   {
-    return this->m_countBuffer;
+    return m_countBuffer;
   }
 
   void SetTotalBatches(uint32_t nBatchCount)
   {
-    this->m_nTotalBatches = nBatchCount;
+    m_nTotalBatches = nBatchCount;
   }
   uint32_t GetTotalBatches() const
   {
-    return this->m_nTotalBatches;
+    return m_nTotalBatches;
   }
 
   void SetTotalBlocks(uint32_t nBlockCount)
   {
-    this->m_nBlockCount = nBlockCount;
+    m_nBlockCount = nBlockCount;
   }
   uint32_t GetBlockCount() const
   {
-    return this->m_nBlockCount;
+    return m_nBlockCount;
   }
 
   void SetBatchesPerBlock(uint32_t nBatchesPerBlock)
   {
-    this->m_nMaxBatchesPerBlock = nBatchesPerBlock;
+    m_nMaxBatchesPerBlock = nBatchesPerBlock;
   }
   uint32_t GetMaxBatchesPerBlock() const
   {
-    return this->m_nMaxBatchesPerBlock;
+    return m_nMaxBatchesPerBlock;
   }
 
   Ref<Pipeline> GetPipeline() const
   {
-    return this->m_computePipeline;
+    return m_computePipeline;
   }
   Ref<PipelineLayout> GetPipelineLayout() const
   {
-    return this->m_pipelineLayout;
+    return m_pipelineLayout;
   }
 
   Ref<DescriptorSetLayout> GetSetLayout() const
   {
-    return this->m_setLayout;
+    return m_setLayout;
   }
 
   void SetViewProj(const GPUMath::Mat4 &viewProj)
   {
-    this->m_viewProj = viewProj;
+    m_viewProj = viewProj;
   }
 
 private:

@@ -56,7 +56,7 @@ struct GameObjectAsset
 
   bool HasComponent(const EAssetComponent &component) const
   {
-    if ((this->components & component) != static_cast<EAssetComponent>(0))
+    if ((components & component) != static_cast<EAssetComponent>(0))
       return true;
     return false;
   }

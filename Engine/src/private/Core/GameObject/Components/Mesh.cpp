@@ -29,13 +29,13 @@ void Mesh::Update()
  */
 bool Mesh::LoadAsset(const AssetHandle &handle)
 {
-  if (this->m_meshData.bLoaded)
+  if (m_meshData.bLoaded)
   {
     Logger::Error("Mesh::LoadAsset: Mesh already loaded");
     return false;
   }
 
-  this->m_meshHandle = handle;
+  m_meshHandle = handle;
 
   AssetManager *assetMgr = AssetManager::GetInstance();
   const AssetVariant &assetVariant = assetMgr->GetAsset(handle);
@@ -110,7 +110,7 @@ bool Mesh::LoadAsset(const AssetHandle &handle)
       const MaterialAsset &materialAsset =
           std::get<MaterialAsset>(materialVariant);
 
-      material = this->ProcessMaterial(materialAsset);
+      material = ProcessMaterial(materialAsset);
     }
 
     /* Get material asset handles */
@@ -165,12 +165,12 @@ bool Mesh::LoadAsset(const AssetHandle &handle)
     subData.emissive = emissiveData;
     subData.normal = normalData;
 
-    this->m_meshData.subMeshes[i] = std::move(subData);
+    m_meshData.subMeshes[i] = std::move(subData);
   }
 
-  this->m_meshData.name = meshAsset.header.displayName;
+  m_meshData.name = meshAsset.header.displayName;
 
-  this->m_meshData.bLoaded = true;
+  m_meshData.bLoaded = true;
 
   return true;
 }
@@ -180,7 +180,7 @@ bool Mesh::LoadAsset(const AssetHandle &handle)
  */
 void Mesh::ClearTextureData()
 {
-  for (auto &[idx, sub] : this->m_meshData.subMeshes)
+  for (auto &[idx, sub] : m_meshData.subMeshes)
   {
     sub.albedo.data.clear();
     sub.albedo.data.shrink_to_fit();

@@ -7,9 +7,9 @@ VulkanImageView::VulkanImageView(VkDevice device)
 
 VulkanImageView::~VulkanImageView()
 {
-  if (this->m_imageView != VK_NULL_HANDLE)
+  if (m_imageView != VK_NULL_HANDLE)
   {
-    vkDestroyImageView(this->m_device, this->m_imageView, nullptr);
+    vkDestroyImageView(m_device, m_imageView, nullptr);
   }
 }
 
@@ -29,10 +29,10 @@ void VulkanImageView::Create(const ImageViewCreateInfo &createInfo)
   subresourceRange.layerCount = createInfo.subresourceRange.nLayerCount;
 
   VkComponentMapping components = {};
-  components.r = this->ConvertSwizzle(createInfo.components.r);
-  components.g = this->ConvertSwizzle(createInfo.components.g);
-  components.b = this->ConvertSwizzle(createInfo.components.b);
-  components.a = this->ConvertSwizzle(createInfo.components.a);
+  components.r = ConvertSwizzle(createInfo.components.r);
+  components.g = ConvertSwizzle(createInfo.components.g);
+  components.b = ConvertSwizzle(createInfo.components.b);
+  components.a = ConvertSwizzle(createInfo.components.a);
 
   VkImageViewCreateInfo viewInfo = {};
   viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
@@ -43,12 +43,12 @@ void VulkanImageView::Create(const ImageViewCreateInfo &createInfo)
   viewInfo.image = createInfo.image.As<VulkanTexture>()->GetVkImage();
 
   VK_CHECK(
-      vkCreateImageView(this->m_device, &viewInfo, nullptr, &this->m_imageView),
+      vkCreateImageView(m_device, &viewInfo, nullptr, &m_imageView),
       "Failed creating image view");
 
-  this->m_image = createInfo.image;
-  this->m_viewType = createInfo.viewType;
-  this->m_format = createInfo.format;
+  m_image = createInfo.image;
+  m_viewType = createInfo.viewType;
+  m_format = createInfo.format;
 }
 
 /**
@@ -60,26 +60,26 @@ void VulkanImageView::Create(const ImageViewCreateInfo &createInfo)
  */
 void VulkanImageView::Create(const VkImageView &imageView, GPUFormat format)
 {
-  this->m_imageView = imageView;
-  this->m_format = format;
+  m_imageView = imageView;
+  m_format = format;
 }
 
 void VulkanImageView::Reset()
 {
-  if (!this->m_device)
+  if (!m_device)
   {
     return;
   }
 
-  if (this->m_imageView != VK_NULL_HANDLE)
+  if (m_imageView != VK_NULL_HANDLE)
   {
-    vkDestroyImageView(this->m_device, this->m_imageView, nullptr);
-    this->m_imageView = VK_NULL_HANDLE;
+    vkDestroyImageView(m_device, m_imageView, nullptr);
+    m_imageView = VK_NULL_HANDLE;
   }
 
-  this->m_image->Reset();
-  this->m_viewType = EImageViewType::TYPE_2D;
-  this->m_format = GPUFormat::UNDEFINED;
+  m_image->Reset();
+  m_viewType = EImageViewType::TYPE_2D;
+  m_format = GPUFormat::UNDEFINED;
 }
 
 /**

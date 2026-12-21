@@ -55,22 +55,22 @@ public:
 
   void SetDebugView(EDebugViewType type, DebugView view)
   {
-    this->m_debugViewType = type;
-    this->m_debugView = view;
+    m_debugViewType = type;
+    m_debugView = view;
   }
 
   void SetSampleCount(ESampleCount sampleCount)
   {
-    this->m_sampleCount = sampleCount;
+    m_sampleCount = sampleCount;
   }
   bool IsMultiSampled() const
   {
-    return this->m_sampleCount != ESampleCount::SAMPLE_1;
+    return m_sampleCount != ESampleCount::SAMPLE_1;
   }
 
   Output GetOutput() const
   {
-    return this->m_output;
+    return m_output;
   }
 
 private:

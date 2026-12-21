@@ -11,7 +11,7 @@ CollectedDrawData SceneCollector::Collect(Scene *scene)
 {
   CollectedDrawData result = {};
 
-  if (!scene || !this->m_uploadedMeshes)
+  if (!scene || !m_uploadedMeshes)
     return result;
 
   /* Get the current camera's View and Projection */
@@ -30,7 +30,7 @@ CollectedDrawData SceneCollector::Collect(Scene *scene)
 
   Map<String, GameObject *> gameObjects;
   Ref<Hierarchy::HierarchyNode> rootNode = scene->GetHierarchy().root;
-  this->CollectGameObjects(rootNode, gameObjects);
+  CollectGameObjects(rootNode, gameObjects);
 
   for (auto &[name, gameObject] : gameObjects)
   {
@@ -47,9 +47,9 @@ CollectedDrawData SceneCollector::Collect(Scene *scene)
     /* Check if the mesh is on the uploaded meshes cache */
     const String &meshName = mesh->GetMeshData().name;
     Map<String, UploadedMesh>::const_iterator uploadIt =
-        this->m_uploadedMeshes->find(meshName);
+        m_uploadedMeshes->find(meshName);
 
-    if (uploadIt == this->m_uploadedMeshes->end())
+    if (uploadIt == m_uploadedMeshes->end())
       continue;
 
     const UploadedMesh &uploadedMesh = uploadIt->second;
@@ -118,5 +118,5 @@ void SceneCollector::CollectGameObjects(Ref<Hierarchy::HierarchyNode> node,
     return;
 
   for (Ref<Hierarchy::HierarchyNode> children : node->children)
-    this->CollectGameObjects(children, outObjects);
+    CollectGameObjects(children, outObjects);
 }

@@ -138,7 +138,7 @@ public:
 
   ESampleCount GetSamples() const
   {
-    return this->m_samples;
+    return m_samples;
   }
 
   ETextureType textureType = ETextureType::UNDEFINED;

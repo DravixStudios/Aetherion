@@ -34,28 +34,28 @@ public:
 
   bool HasPendingResize() const
   {
-    return this->m_bPendingResize;
+    return m_bPendingResize;
   }
   ImVec2 GetPendingSize() const
   {
-    return this->m_pendingSize;
+    return m_pendingSize;
   }
   void ClearPendingResize()
   {
-    this->m_bPendingResize = false;
+    m_bPendingResize = false;
   }
 
   Vector3 GetSunRotation() const
   {
-    return this->m_sunRotation;
+    return m_sunRotation;
   }
   bool SunChanged()
   {
-    return this->m_bSunChanged;
+    return m_bSunChanged;
   }
   void NotifySunUpdated()
   {
-    this->m_bSunChanged = false;
+    m_bSunChanged = false;
   }
 
   void SetInput(TextureHandle input, TransientResourcePool &transientPool,
@@ -65,21 +65,21 @@ public:
 
   const DebugView GetCurrentDebugView() const
   {
-    return this->m_debugView;
+    return m_debugView;
   }
   const EDebugViewType GetCurrentDebugViewType() const
   {
-    return this->m_debugViewType;
+    return m_debugViewType;
   }
 
   void SetOnSceneSaveCallback(OnSceneSaveCallback callback)
   {
-    this->m_sceneSaveCallback = callback;
+    m_sceneSaveCallback = callback;
   }
 
   void SetOnDropToViewport(OnDropToViewport callback)
   {
-    this->m_dropCallback = callback;
+    m_dropCallback = callback;
   }
 
 private:

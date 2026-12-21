@@ -27,7 +27,7 @@ public:
    */
   EMaterialFlags GetFlags() const
   {
-    return this->m_flags;
+    return m_flags;
   }
 
   /**
@@ -39,7 +39,7 @@ public:
    */
   bool HasFlag(const EMaterialFlags &flag)
   {
-    if ((this->m_flags & flag) != static_cast<EMaterialFlags>(0))
+    if ((m_flags & flag) != static_cast<EMaterialFlags>(0))
     {
       return true;
     }

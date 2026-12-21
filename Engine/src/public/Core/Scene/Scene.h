@@ -34,7 +34,7 @@ struct Hierarchy
      */
     bool IsValid() const
     {
-      return this->id != UINT32_MAX;
+      return id != UINT32_MAX;
     }
 
     /**
@@ -45,7 +45,7 @@ struct Hierarchy
      */
     bool HasChildren() const
     {
-      return !this->children.empty();
+      return !children.empty();
     }
   };
 
@@ -58,7 +58,7 @@ struct Hierarchy
 
   void SetOnNodeDeleted(OnNodeDeleted callback)
   {
-    this->nodeDeletedCb = callback;
+    nodeDeletedCb = callback;
   }
 
   /**
@@ -69,7 +69,7 @@ struct Hierarchy
    */
   uint32_t GenerateID()
   {
-    return this->nCurrentId++;
+    return nCurrentId++;
   }
 
   static Hierarchy Create(const Name &rootName)
@@ -95,11 +95,11 @@ struct Hierarchy
   {
     Ref<HierarchyNode> node = CreateRef<HierarchyNode>();
     node->name = name;
-    node->id = this->GenerateID();
+    node->id = GenerateID();
     node->parent = parent.Get();
     node->pObj = pObj;
 
-    Vector<uint32_t> &indices = this->nameIndices[name];
+    Vector<uint32_t> &indices = nameIndices[name];
     indices.push_back(node->id);
 
     if (parent)
@@ -160,14 +160,14 @@ struct Hierarchy
     /* Delete each children node */
     for (Ref<HierarchyNode> &child : children)
     {
-      this->DeleteNode(child);
+      DeleteNode(child);
     }
 
     children.clear();
 
-    if (node->pObj != nullptr && this->nodeDeletedCb)
+    if (node->pObj != nullptr && nodeDeletedCb)
     {
-      this->nodeDeletedCb(node->pObj);
+      nodeDeletedCb(node->pObj);
       node->pObj = nullptr;
     }
 
@@ -205,16 +205,16 @@ public:
 
   Camera *GetCurrentCamera()
   {
-    return this->m_currentCamera;
+    return m_currentCamera;
   }
   Hierarchy &GetHierarchy()
   {
-    return this->m_hierarchy;
+    return m_hierarchy;
   }
 
   const String GetName()
   {
-    return this->m_name;
+    return m_name;
   }
 
   const SceneAsset SerializeScene();

@@ -29,7 +29,7 @@ public:
 
   void SetSunDirection(const Vector3 &dir)
   {
-    this->m_sunDirection = dir;
+    m_sunDirection = dir;
   }
 
   void SetCameraData(const GPUMath::Mat4 &view, const GPUMath::Mat4 &proj,
@@ -44,7 +44,7 @@ public:
    */
   void SetCullingPass(CullingPass *pCullingPass)
   {
-    this->m_pCullingPass = pCullingPass;
+    m_pCullingPass = pCullingPass;
   }
 
   /**
@@ -57,25 +57,25 @@ public:
 
   Ref<GPUTexture> GetShadowTexture() const
   {
-    return this->m_shadowArray;
+    return m_shadowArray;
   }
   Ref<ImageView> GetShadowArrayView() const
   {
-    return this->m_shadowArrayView;
+    return m_shadowArrayView;
   }
   Ref<Sampler> GetShadowSampler() const
   {
-    return this->m_shadowSampler;
+    return m_shadowSampler;
   }
 
   Ref<GPURingBuffer> GetCascadeBuffer() const
   {
-    return this->m_cascadeBuff;
+    return m_cascadeBuff;
   }
 
   const std::array<CascadeData, CSM_CASCADE_COUNT> &GetCascades() const
   {
-    return this->m_cascades;
+    return m_cascades;
   }
 
 private:

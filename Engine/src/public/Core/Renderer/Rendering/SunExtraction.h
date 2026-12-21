@@ -22,7 +22,7 @@ public:
 
   Ref<GPUBuffer> GetSunResult() const
   {
-    return this->m_sunResultBuff;
+    return m_sunResultBuff;
   }
   glm::vec4 ReadSunResult();
 

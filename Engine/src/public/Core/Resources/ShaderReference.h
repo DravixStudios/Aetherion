@@ -7,6 +7,6 @@ struct ShaderReference
 
   bool operator!() const
   {
-    return this->shaderPath.Length() <= 0;
+    return shaderPath.Length() <= 0;
   }
 };

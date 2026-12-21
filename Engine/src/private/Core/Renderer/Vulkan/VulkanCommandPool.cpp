@@ -8,9 +8,9 @@ VulkanCommandPool::VulkanCommandPool(Ref<VulkanDevice> device)
 
 VulkanCommandPool::~VulkanCommandPool()
 {
-  if (this->m_pool != VK_NULL_HANDLE)
+  if (m_pool != VK_NULL_HANDLE)
   {
-    vkDestroyCommandPool(this->m_device->GetVkDevice(), this->m_pool, nullptr);
+    vkDestroyCommandPool(m_device->GetVkDevice(), m_pool, nullptr);
   }
 }
 
@@ -24,10 +24,10 @@ void VulkanCommandPool::Create(const CommandPoolCreateInfo &createInfo)
   VkCommandPoolCreateInfo poolInfo = {};
   poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
   poolInfo.queueFamilyIndex = createInfo.nQueueFamilyIndex;
-  poolInfo.flags = this->ConvertCommandPoolFlags(createInfo.flags);
+  poolInfo.flags = ConvertCommandPoolFlags(createInfo.flags);
 
-  VK_CHECK(vkCreateCommandPool(this->m_device->GetVkDevice(), &poolInfo,
-                               nullptr, &this->m_pool),
+  VK_CHECK(vkCreateCommandPool(m_device->GetVkDevice(), &poolInfo,
+                               nullptr, &m_pool),
            "Failed creating command pool");
 }
 
@@ -42,16 +42,16 @@ Ref<CommandBuffer> VulkanCommandPool::AllocateCommandBuffer()
 
   VkCommandBufferAllocateInfo allocInfo = {};
   allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-  allocInfo.commandPool = this->m_pool;
+  allocInfo.commandPool = m_pool;
   allocInfo.commandBufferCount = 1;
   allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
 
-  VK_CHECK(vkAllocateCommandBuffers(this->m_device->GetVkDevice(), &allocInfo,
+  VK_CHECK(vkAllocateCommandBuffers(m_device->GetVkDevice(), &allocInfo,
                                     &vkCommandBuff),
            "Failed allocating command buffer");
 
   Ref<VulkanCommandBuffer> commandBuff =
-      VulkanCommandBuffer::CreateShared(this->m_device, vkCommandBuff);
+      VulkanCommandBuffer::CreateShared(m_device, vkCommandBuff);
   return commandBuff.As<CommandBuffer>();
 }
 
@@ -70,11 +70,11 @@ VulkanCommandPool::AllocateCommandBuffers(uint32_t nCount)
 
   VkCommandBufferAllocateInfo allocInfo = {};
   allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-  allocInfo.commandPool = this->m_pool;
+  allocInfo.commandPool = m_pool;
   allocInfo.commandBufferCount = nCount;
   allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
 
-  VK_CHECK(vkAllocateCommandBuffers(this->m_device->GetVkDevice(), &allocInfo,
+  VK_CHECK(vkAllocateCommandBuffers(m_device->GetVkDevice(), &allocInfo,
                                     vkCommandBuffers.data()),
            "Failed allocating command buffers");
 
@@ -86,7 +86,7 @@ VulkanCommandPool::AllocateCommandBuffers(uint32_t nCount)
     VkCommandBuffer vkCommandBuffer = vkCommandBuffers[i];
 
     Ref<VulkanCommandBuffer> commandBuffer =
-        VulkanCommandBuffer::CreateShared(this->m_device, vkCommandBuffer);
+        VulkanCommandBuffer::CreateShared(m_device, vkCommandBuffer);
 
     commandBuffers[i] = commandBuffer.As<CommandBuffer>();
   }
@@ -104,7 +104,7 @@ void VulkanCommandPool::FreeCommandBuffer(Ref<CommandBuffer> commandBuffer)
   VkCommandBuffer vkCommandBuffer =
       commandBuffer.As<VulkanCommandBuffer>()->GetVkCommandBuffer();
 
-  vkFreeCommandBuffers(this->m_device->GetVkDevice(), this->m_pool, 1,
+  vkFreeCommandBuffers(m_device->GetVkDevice(), m_pool, 1,
                        &vkCommandBuffer);
 }
 
@@ -124,7 +124,7 @@ void VulkanCommandPool::FreeCommandBuffers(
     vkCommandBuffers[i] = vkCommandBuffer;
   }
 
-  vkFreeCommandBuffers(this->m_device->GetVkDevice(), this->m_pool,
+  vkFreeCommandBuffers(m_device->GetVkDevice(), m_pool,
                        nCommandBuffCount, vkCommandBuffers.data());
 }
 
@@ -142,7 +142,7 @@ void VulkanCommandPool::Reset(bool bReleaseResources)
     resetFlags |= VK_COMMAND_POOL_RESET_RELEASE_RESOURCES_BIT;
   }
 
-  VK_CHECK(vkResetCommandPool(this->m_device->GetVkDevice(), this->m_pool,
+  VK_CHECK(vkResetCommandPool(m_device->GetVkDevice(), m_pool,
                               resetFlags),
            "Failed to reset a command pool");
 }

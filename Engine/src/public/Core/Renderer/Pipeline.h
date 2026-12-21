@@ -230,11 +230,11 @@ public:
 
   EPipelineType GetType() const
   {
-    return this->m_type;
+    return m_type;
   }
   Ref<PipelineLayout> GetLayout() const
   {
-    return this->m_layout;
+    return m_layout;
   }
 
 protected:

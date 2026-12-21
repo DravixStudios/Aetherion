@@ -23,15 +23,15 @@ public:
 
   VkPipeline GetVkPipeline() const
   {
-    return this->m_pipeline;
+    return m_pipeline;
   }
   VkPipelineLayout GetVkPipelineLayout() const
   {
-    return this->m_pipelineLayout;
+    return m_pipelineLayout;
   }
   VkPipelineBindPoint GetVkBindPoint() const
   {
-    return this->m_bindPoint;
+    return m_bindPoint;
   }
 
   static Ptr CreateShared(VkDevice device)

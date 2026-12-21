@@ -18,7 +18,7 @@ public:
 
   VkSemaphore GetVkSemaphore() const
   {
-    return this->m_semaphore;
+    return m_semaphore;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device)

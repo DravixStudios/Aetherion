@@ -41,45 +41,45 @@ public:
 
   CullingPass &GetCullingPass()
   {
-    return this->m_cullingPass;
+    return m_cullingPass;
   }
   GBufferPass &GetGBufferPass()
   {
-    return this->m_gbuffPass;
+    return m_gbuffPass;
   }
   LightingPass &GetLightingPass()
   {
-    return this->m_lightingPass;
+    return m_lightingPass;
   }
   SkyboxPass &GetSkyboxPass()
   {
-    return this->m_skyboxPass;
+    return m_skyboxPass;
   }
 
   const Map<String, UploadedMesh> &GetUploadedMeshes() const
   {
-    return this->m_uploadedMeshes;
+    return m_uploadedMeshes;
   }
 
   void UploadMesh(const MeshData &meshData);
   void UnloadMesh(const String &name);
   void FinalizeMeshUploads()
   {
-    this->m_meshUploader.FinalizeUploads();
+    m_meshUploader.FinalizeUploads();
   }
   MegaBuffer &GetMegaBuffer()
   {
-    return this->m_megaBuffer;
+    return m_megaBuffer;
   }
 
   void SetOnSceneSaveCallback(ImGuiPass::OnSceneSaveCallback callback)
   {
-    this->m_imguiPass.SetOnSceneSaveCallback(callback);
+    m_imguiPass.SetOnSceneSaveCallback(callback);
   }
 
   void SetOnDropToViewportCallback(ImGuiPass::OnDropToViewport callback)
   {
-    this->m_imguiPass.SetOnDropToViewport(callback);
+    m_imguiPass.SetOnDropToViewport(callback);
   }
 
 private:

@@ -11,10 +11,10 @@
 void SunExtraction::Init(Ref<Device> device, Ref<GPUTexture> skybox,
                          Ref<ImageView> skyboxView, Ref<Sampler> cubeSampler)
 {
-  this->m_device = device;
-  this->m_skybox = skybox;
-  this->m_skyboxView = skyboxView;
-  this->m_sampler = cubeSampler;
+  m_device = device;
+  m_skybox = skybox;
+  m_skyboxView = skyboxView;
+  m_sampler = cubeSampler;
 
   /* Create sun result buffer */
   BufferCreateInfo bufferInfo = {};
@@ -23,10 +23,10 @@ void SunExtraction::Init(Ref<Device> device, Ref<GPUTexture> skybox,
   bufferInfo.type = EBufferType::STORAGE_BUFFER;
   bufferInfo.usage = EBufferUsage::STORAGE_BUFFER;
 
-  this->m_sunResultBuff = this->m_device->CreateBuffer(bufferInfo);
+  m_sunResultBuff = m_device->CreateBuffer(bufferInfo);
 
-  this->CreateDescriptors();
-  this->CreatePipeline();
+  CreateDescriptors();
+  CreatePipeline();
 }
 
 /**
@@ -35,9 +35,9 @@ void SunExtraction::Init(Ref<Device> device, Ref<GPUTexture> skybox,
  */
 void SunExtraction::Extract(Ref<GraphicsContext> context)
 {
-  context->BindPipeline(this->m_pipeline);
+  context->BindPipeline(m_pipeline);
 
-  context->BindDescriptorSets(0, {this->m_descriptorSet});
+  context->BindDescriptorSets(0, {m_descriptorSet});
   context->Dispatch(1, 1, 1);
 }
 
@@ -49,21 +49,21 @@ void SunExtraction::Extract(Ref<GraphicsContext> context)
  */
 glm::vec4 SunExtraction::ReadSunResult()
 {
-  if (!this->m_bBufferRead)
+  if (!m_bBufferRead)
   {
 
-    this->m_bBufferRead = true;
+    m_bBufferRead = true;
   }
-  void *pMap = this->m_sunResultBuff->Map();
+  void *pMap = m_sunResultBuff->Map();
   const glm::vec4 sunResult = *static_cast<glm::vec4 *>(pMap);
-  this->m_sunResultBuff->Unmap();
+  m_sunResultBuff->Unmap();
 
   if (glm::length(glm::vec3(sunResult)) > 0.001f)
   {
-    this->m_sunResult = sunResult;
+    m_sunResult = sunResult;
   }
 
-  return this->m_sunResult;
+  return m_sunResult;
 }
 
 /**
@@ -87,7 +87,7 @@ void SunExtraction::CreateDescriptors()
   DescriptorSetLayoutCreateInfo layoutInfo = {};
   layoutInfo.bindings = Vector{skyboxBinding, sunBinding};
 
-  this->m_setLayout = this->m_device->CreateDescriptorSetLayout(layoutInfo);
+  m_setLayout = m_device->CreateDescriptorSetLayout(layoutInfo);
 
   /* Create descriptor pool */
   DescriptorPoolSize samplerPoolSize = {};
@@ -102,27 +102,27 @@ void SunExtraction::CreateDescriptors()
   poolInfo.nMaxSets = 1;
   poolInfo.poolSizes = Vector{samplerPoolSize, bufferPoolSize};
 
-  this->m_pool = this->m_device->CreateDescriptorPool(poolInfo);
+  m_pool = m_device->CreateDescriptorPool(poolInfo);
 
   /* Allocate descriptor set */
-  this->m_descriptorSet =
-      this->m_device->CreateDescriptorSet(this->m_pool, this->m_setLayout);
+  m_descriptorSet =
+      m_device->CreateDescriptorSet(m_pool, m_setLayout);
 
   /* Write descriptor set */
   DescriptorImageInfo samplerInfo = {};
-  samplerInfo.texture = this->m_skybox;
-  samplerInfo.imageView = this->m_skyboxView;
-  samplerInfo.sampler = this->m_sampler;
+  samplerInfo.texture = m_skybox;
+  samplerInfo.imageView = m_skyboxView;
+  samplerInfo.sampler = m_sampler;
 
   DescriptorBufferInfo bufferInfo = {};
-  bufferInfo.buffer = this->m_sunResultBuff;
+  bufferInfo.buffer = m_sunResultBuff;
   bufferInfo.nOffset = 0;
   bufferInfo.nRange = 0;
 
-  this->m_descriptorSet->WriteTexture(0, 0, samplerInfo);
-  this->m_descriptorSet->WriteBuffer(1, 0, bufferInfo);
+  m_descriptorSet->WriteTexture(0, 0, samplerInfo);
+  m_descriptorSet->WriteBuffer(1, 0, bufferInfo);
 
-  this->m_descriptorSet->UpdateWrites();
+  m_descriptorSet->UpdateWrites();
 }
 
 /**
@@ -135,8 +135,8 @@ void SunExtraction::CreatePipeline()
 
   ComputePipelineCreateInfo pipelineInfo = {};
   pipelineInfo.shader = shader;
-  pipelineInfo.descriptorSetLayouts = Vector{this->m_setLayout};
+  pipelineInfo.descriptorSetLayouts = Vector{m_setLayout};
 
-  this->m_pipeline = this->m_device->CreateComputePipeline(pipelineInfo);
-  this->m_pipelineLayout = this->m_pipeline->GetLayout();
+  m_pipeline = m_device->CreateComputePipeline(pipelineInfo);
+  m_pipelineLayout = m_pipeline->GetLayout();
 }

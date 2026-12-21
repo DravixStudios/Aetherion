@@ -19,21 +19,21 @@ public:
 
   GPUMath::Mat4 GetView() const
   {
-    return this->m_view;
+    return m_view;
   }
   GPUMath::Mat4 GetProjection() const
   {
-    return this->m_projection;
+    return m_projection;
   }
   GPUMath::Mat4 GetViewProjection() const
   {
-    return this->m_projection * this->m_view;
+    return m_projection * m_view;
   }
 
   GPUMath::Mat4 GetInvViewProjection() const
   {
-    return GPUMath::AffineInverse(this->m_view) *
-           GPUMath::Inverse(this->m_projection);
+    return GPUMath::AffineInverse(m_view) *
+           GPUMath::Inverse(m_projection);
   }
 
 private:

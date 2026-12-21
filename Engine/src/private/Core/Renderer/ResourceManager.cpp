@@ -11,7 +11,7 @@ ResourceManager *ResourceManager::m_instance;
  */
 bool ResourceManager::IsTextureRegistered(const String &name) const
 {
-  return this->m_textureIndices.contains(name);
+  return m_textureIndices.contains(name);
 }
 
 /**
@@ -24,7 +24,7 @@ bool ResourceManager::IsTextureRegistered(const String &name) const
 void ResourceManager::RegisterTexture(const String &name,
                                       uint32_t nBindlessIndex)
 {
-  this->m_textureIndices[name] = nBindlessIndex;
+  m_textureIndices[name] = nBindlessIndex;
 }
 
 /**
@@ -37,8 +37,8 @@ void ResourceManager::RegisterTexture(const String &name,
 uint32_t ResourceManager::GetTextureIndex(const String &name) const
 {
   const Map<String, uint32_t>::const_iterator it =
-      this->m_textureIndices.find(name);
-  return (it != this->m_textureIndices.end()) ? it->second : UINT32_MAX;
+      m_textureIndices.find(name);
+  return (it != m_textureIndices.end()) ? it->second : UINT32_MAX;
 }
 
 ResourceManager *ResourceManager::GetInstance()

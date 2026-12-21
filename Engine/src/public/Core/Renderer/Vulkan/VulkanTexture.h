@@ -24,12 +24,12 @@ public:
 
   VkImage GetVkImage() const
   {
-    return this->m_image;
+    return m_image;
   }
 
   uint32_t GetSize() const
   {
-    return this->m_nSize;
+    return m_nSize;
   };
 
   void Reset() override;

@@ -22,22 +22,22 @@ public:
 
   MeshData &GetMeshData()
   {
-    return this->m_meshData;
+    return m_meshData;
   }
   const MeshData &GetMeshData() const
   {
-    return this->m_meshData;
+    return m_meshData;
   }
   bool IsLoaded() const
   {
-    return this->m_meshData.bLoaded;
+    return m_meshData.bLoaded;
   }
 
   void ClearTextureData();
 
   const AssetHandle GetAssetHandle()
   {
-    return this->m_meshHandle;
+    return m_meshHandle;
   }
 
 private:

@@ -30,8 +30,8 @@ public:
    */
   virtual void SetDimensions(uint32_t nWidth, uint32_t nHeight)
   {
-    this->m_nWidth = nWidth;
-    this->m_nHeight = nHeight;
+    m_nWidth = nWidth;
+    m_nHeight = nHeight;
   }
 
 protected:

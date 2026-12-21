@@ -7,7 +7,7 @@ SceneManager *SceneManager::m_instance;
  */
 SceneManager::SceneManager()
 {
-  this->m_currentScene = new Scene("DefaultScene");
+  m_currentScene = new Scene("DefaultScene");
 }
 
 /**
@@ -15,14 +15,14 @@ SceneManager::SceneManager()
  */
 void SceneManager::AddScene(Scene *scene)
 {
-  if (this->SceneExists(scene->m_name))
+  if (SceneExists(scene->m_name))
   {
     spdlog::error("SceneManager::AddScene: Scene with name {0} already exists",
                   scene->m_name);
     return;
   }
 
-  this->m_scenes[scene->m_name] = scene;
+  m_scenes[scene->m_name] = scene;
 }
 
 /**
@@ -34,14 +34,14 @@ void SceneManager::AddScene(Scene *scene)
  */
 Scene *SceneManager::GetScene(String name)
 {
-  if (!this->SceneExists(name))
+  if (!SceneExists(name))
   {
     spdlog::error("SceneManager::GetScene: Scene with name {0} not found",
                   name);
     return nullptr;
   }
 
-  return this->m_scenes[name];
+  return m_scenes[name];
 }
 
 /**
@@ -53,7 +53,7 @@ Scene *SceneManager::GetScene(String name)
  */
 bool SceneManager::SceneExists(String name)
 {
-  return this->m_scenes.count(name) > 0;
+  return m_scenes.count(name) > 0;
 }
 
 /**
@@ -63,7 +63,7 @@ bool SceneManager::SceneExists(String name)
  */
 Scene *SceneManager::GetCurrentScene()
 {
-  return this->m_currentScene;
+  return m_currentScene;
 }
 
 /**
@@ -73,14 +73,14 @@ Scene *SceneManager::GetCurrentScene()
  */
 void SceneManager::SetCurrentScene(const String &name)
 {
-  if (this->m_scenes.count(name) <= 0)
+  if (m_scenes.count(name) <= 0)
   {
     Logger::Error("SceneManager::SetCurrentScene: Scene {} not found", name);
     return;
   }
 
   Logger::Info("SceneManager::SetCurrentScene: Current scene is {}", name);
-  this->m_currentScene = this->m_scenes.at(name);
+  m_currentScene = m_scenes.at(name);
 }
 
 /**
@@ -88,7 +88,7 @@ void SceneManager::SetCurrentScene(const String &name)
  */
 void SceneManager::Start()
 {
-  this->m_currentScene->Start();
+  m_currentScene->Start();
 }
 
 /**
@@ -96,7 +96,7 @@ void SceneManager::Start()
  */
 void SceneManager::Update()
 {
-  this->m_currentScene->Update();
+  m_currentScene->Update();
 }
 
 SceneManager *SceneManager::GetInstance()
@@ -117,5 +117,5 @@ SceneManager *SceneManager::GetInstance()
  */
 void SceneManager::SetDimensions(uint32_t nWidth, uint32_t nHeight)
 {
-  this->m_currentScene->m_currentCamera->Resize(nWidth, nHeight);
+  m_currentScene->m_currentCamera->Resize(nWidth, nHeight);
 }

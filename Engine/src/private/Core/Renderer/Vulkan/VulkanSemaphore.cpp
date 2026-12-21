@@ -7,11 +7,11 @@ VulkanSemaphore::VulkanSemaphore(Ref<VulkanDevice> device)
 
 VulkanSemaphore::~VulkanSemaphore()
 {
-  const VkDevice vkDevice = this->m_device.As<VulkanDevice>()->GetVkDevice();
+  const VkDevice vkDevice = m_device.As<VulkanDevice>()->GetVkDevice();
 
-  if (this->m_semaphore != VK_NULL_HANDLE)
+  if (m_semaphore != VK_NULL_HANDLE)
   {
-    vkDestroySemaphore(vkDevice, this->m_semaphore, nullptr);
+    vkDestroySemaphore(vkDevice, m_semaphore, nullptr);
   }
 }
 
@@ -20,12 +20,12 @@ VulkanSemaphore::~VulkanSemaphore()
  */
 void VulkanSemaphore::Create()
 {
-  const VkDevice vkDevice = this->m_device.As<VulkanDevice>()->GetVkDevice();
+  const VkDevice vkDevice = m_device.As<VulkanDevice>()->GetVkDevice();
 
   VkSemaphoreCreateInfo semaphoreInfo = {};
   semaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
 
   VK_CHECK(
-      vkCreateSemaphore(vkDevice, &semaphoreInfo, nullptr, &this->m_semaphore),
+      vkCreateSemaphore(vkDevice, &semaphoreInfo, nullptr, &m_semaphore),
       "Failed to create semaphore");
 }

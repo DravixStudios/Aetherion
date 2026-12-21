@@ -64,14 +64,14 @@ void Core::Init()
   glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
   glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
-  this->m_pWindow = glfwCreateWindow(WIDTH, HEIGHT, "Aetherion Engine", nullptr,
+  m_pWindow = glfwCreateWindow(WIDTH, HEIGHT, "Aetherion Engine", nullptr,
                                      nullptr); // GLFW Window creation
-  glfwSetWindowUserPointer(this->m_pWindow, this);
+  glfwSetWindowUserPointer(m_pWindow, this);
 
-  glfwSetFramebufferSizeCallback(this->m_pWindow, FramebufferSizeCallback);
+  glfwSetFramebufferSizeCallback(m_pWindow, FramebufferSizeCallback);
 
   /* Assert window is not null */
-  if (this->m_pWindow == nullptr)
+  if (m_pWindow == nullptr)
   {
     spdlog::error("Window not initialized");
     throw std::runtime_error("Window not initialized");
@@ -85,11 +85,11 @@ void Core::Init()
           Note: When implemented many APIs and not only Vulkan.
   */
 
-  switch (this->m_renderBackend)
+  switch (m_renderBackend)
   {
   case ERenderBackend::VULKAN:
 #ifdef RENDERER_USE_VULKAN
-    this->m_renderer = VulkanRenderer::CreateShared().As<Renderer>();
+    m_renderer = VulkanRenderer::CreateShared().As<Renderer>();
     break;
 #else
     Logger::Error("Core::Init: Vulkan not available in this build");
@@ -103,10 +103,10 @@ void Core::Init()
   }
 
   /* Create renderer */
-  this->m_renderer->Create(this->m_pWindow);
+  m_renderer->Create(m_pWindow);
 
   /* Create logical device */
-  this->m_device = this->m_renderer->CreateDevice();
+  m_device = m_renderer->CreateDevice();
 
   /* Create a command pool for our Graphics context */
   CommandPoolCreateInfo poolInfo = {};
@@ -114,90 +114,90 @@ void Core::Init()
   poolInfo.nQueueFamilyIndex = 0; // 0 because Device will resolve it
 
   /* Create command pool */
-  this->m_pool =
-      this->m_device->CreateCommandPool(poolInfo, EQueueType::GRAPHICS);
+  m_pool =
+      m_device->CreateCommandPool(poolInfo, EQueueType::GRAPHICS);
 
   /* Create graphics context */
-  this->m_contexts.resize(this->m_nImageCount);
-  for (uint32_t i = 0; i < this->m_nImageCount; i++)
+  m_contexts.resize(m_nImageCount);
+  for (uint32_t i = 0; i < m_nImageCount; i++)
   {
-    this->m_contexts[i] = this->m_device->CreateContext(this->m_pool);
+    m_contexts[i] = m_device->CreateContext(m_pool);
   }
 
-  this->CreateSwapchain();
-  this->CreateSyncObjects();
+  CreateSwapchain();
+  CreateSyncObjects();
 
-  this->m_input->SetWindow(this->m_pWindow);
-  glfwSetKeyCallback(this->m_pWindow, Input::KeyCallback);
-  glfwSetDropCallback(this->m_pWindow, DropCallback);
-  glfwSetMouseButtonCallback(this->m_pWindow, Input::MouseButtonCallback);
+  m_input->SetWindow(m_pWindow);
+  glfwSetKeyCallback(m_pWindow, Input::KeyCallback);
+  glfwSetDropCallback(m_pWindow, DropCallback);
+  glfwSetMouseButtonCallback(m_pWindow, Input::MouseButtonCallback);
 
-  this->m_deferredRenderer.Init(this->m_device, this->m_swapchain,
-                                this->m_nImageCount, this->m_pWindow);
+  m_deferredRenderer.Init(m_device, m_swapchain,
+                                m_nImageCount, m_pWindow);
 
-  this->m_time = Time::GetInstance();
+  m_time = Time::GetInstance();
 
-  this->m_sceneMgr = SceneManager::GetInstance();
-  this->m_sceneMgr->Start();
-  this->m_sceneMgr->SetDimensions(WIDTH, HEIGHT);
+  m_sceneMgr = SceneManager::GetInstance();
+  m_sceneMgr->Start();
+  m_sceneMgr->SetDimensions(WIDTH, HEIGHT);
 
   /* Set window title with build commit */
   const String buildCommit(GIT_COMMIT);
   glfwSetWindowTitle(
-      this->m_pWindow,
+      m_pWindow,
       String("No active project - Aetherion [" + buildCommit + "]").c_str());
 
-  this->SetupCallbacks();
+  SetupCallbacks();
 }
 
 /* Our core update method */
 void Core::Update()
 {
   /* While window should not close */
-  while (!glfwWindowShouldClose(this->m_pWindow))
+  while (!glfwWindowShouldClose(m_pWindow))
   {
-    this->m_time->PreUpdate();
+    m_time->PreUpdate();
 
     /* Manage window resizing */
-    if (this->m_bWindowResized)
+    if (m_bWindowResized)
     {
       int nWidth = 0;
       int nHeight = 0;
 
-      glfwGetFramebufferSize(this->m_pWindow, &nWidth, &nHeight);
+      glfwGetFramebufferSize(m_pWindow, &nWidth, &nHeight);
 
       /* If window is minimized, wait till has dimensions again */
       while (nWidth == 0 || nHeight == 0)
       {
-        glfwGetFramebufferSize(this->m_pWindow, &nWidth, &nHeight);
+        glfwGetFramebufferSize(m_pWindow, &nWidth, &nHeight);
         glfwWaitEvents();
       }
 
-      this->m_device->WaitIdle();
+      m_device->WaitIdle();
 
-      this->m_deferredRenderer.Invalidate();
-      this->m_swapchain->Rebuild(static_cast<uint32_t>(nWidth),
+      m_deferredRenderer.Invalidate();
+      m_swapchain->Rebuild(static_cast<uint32_t>(nWidth),
                                  static_cast<uint32_t>(nHeight));
-      this->m_deferredRenderer.Resize(nWidth, nHeight);
+      m_deferredRenderer.Resize(nWidth, nHeight);
 
       SceneManager::GetInstance()->SetDimensions(nWidth, nHeight);
 
-      this->m_bWindowResized = false;
+      m_bWindowResized = false;
     }
 
-    this->m_device->WaitForFence(this->m_inFlightFences[this->m_nImageIndex]);
-    this->m_inFlightFences[this->m_nImageIndex]->Reset();
+    m_device->WaitForFence(m_inFlightFences[m_nImageIndex]);
+    m_inFlightFences[m_nImageIndex]->Reset();
 
-    uint32_t nImgIdx = this->m_swapchain->AcquireNextImage(
-        UINT64_MAX, this->m_imageAvailableSemaphores[this->m_nImageIndex],
+    uint32_t nImgIdx = m_swapchain->AcquireNextImage(
+        UINT64_MAX, m_imageAvailableSemaphores[m_nImageIndex],
         Ref<Fence>());
 
-    Ref<GraphicsContext> context = this->m_contexts[this->m_nImageIndex];
+    Ref<GraphicsContext> context = m_contexts[m_nImageIndex];
     Ref<CommandBuffer> commandBuffer = context->GetCommandBuffer();
     commandBuffer->Reset();
     commandBuffer->Begin();
 
-    Scene *currentScene = this->m_sceneMgr->GetCurrentScene();
+    Scene *currentScene = m_sceneMgr->GetCurrentScene();
 
     for (auto &[name, gameObject] : currentScene->GetObjects())
     {
@@ -208,20 +208,20 @@ void Core::Update()
         Mesh *mesh = dynamic_cast<Mesh *>(it->second);
         if (mesh && mesh->IsLoaded())
         {
-          this->m_deferredRenderer.UploadMesh(mesh->GetMeshData());
+          m_deferredRenderer.UploadMesh(mesh->GetMeshData());
 
           mesh->ClearTextureData();
         }
       }
     }
 
-    this->m_deferredRenderer.FinalizeMeshUploads();
+    m_deferredRenderer.FinalizeMeshUploads();
 
-    const auto &meshCache = this->m_deferredRenderer.GetUploadedMeshes();
-    this->m_sceneCollector.SetUploadedMeshes(&meshCache);
-    CollectedDrawData drawData = this->m_sceneCollector.Collect(currentScene);
+    const auto &meshCache = m_deferredRenderer.GetUploadedMeshes();
+    m_sceneCollector.SetUploadedMeshes(&meshCache);
+    CollectedDrawData drawData = m_sceneCollector.Collect(currentScene);
 
-    this->m_deferredRenderer.Render(context, this->m_swapchain, drawData,
+    m_deferredRenderer.Render(context, m_swapchain, drawData,
                                     nImgIdx);
 
     commandBuffer->End();
@@ -229,26 +229,26 @@ void Core::Update()
     SubmitInfo submitInfo = {};
     submitInfo.commandBuffers = {commandBuffer};
     submitInfo.signalSemaphores = {
-        this->m_renderFinishedSemaphores[this->m_nImageIndex]};
+        m_renderFinishedSemaphores[m_nImageIndex]};
     submitInfo.waitSemaphores = {
-        this->m_imageAvailableSemaphores[this->m_nImageIndex]};
+        m_imageAvailableSemaphores[m_nImageIndex]};
     submitInfo.waitStages = {EPipelineStage::TOP_OF_PIPE};
 
-    this->m_device->Submit(submitInfo,
-                           this->m_inFlightFences[this->m_nImageIndex]);
+    m_device->Submit(submitInfo,
+                           m_inFlightFences[m_nImageIndex]);
 
-    this->m_swapchain->Present(
-        nImgIdx, Vector{this->m_renderFinishedSemaphores[this->m_nImageIndex]});
+    m_swapchain->Present(
+        nImgIdx, Vector{m_renderFinishedSemaphores[m_nImageIndex]});
 
     glfwPollEvents(); // Poll GLFW events
-    this->m_sceneMgr->Update();
-    this->m_input->Close();
-    this->m_time->PostUpdate();
+    m_sceneMgr->Update();
+    m_input->Close();
+    m_time->PostUpdate();
 
-    this->m_nImageIndex = (this->m_nImageIndex + 1) % this->m_nImageCount;
+    m_nImageIndex = (m_nImageIndex + 1) % m_nImageCount;
   }
 
-  this->m_device->WaitIdle();
+  m_device->WaitIdle();
 }
 
 Core *Core::GetInstance()
@@ -265,13 +265,13 @@ void Core::CreateSwapchain()
 {
   /* TODO: Image count user-selectable */
   SwapchainCreateInfo scInfo = {};
-  scInfo.nImageCount = this->m_nImageCount;
-  scInfo.pWindow = this->m_pWindow;
+  scInfo.nImageCount = m_nImageCount;
+  scInfo.pWindow = m_pWindow;
   scInfo.width = WIDTH;
   scInfo.height = HEIGHT;
   scInfo.bEnableDepthStencil = true;
 
-  this->m_swapchain = this->m_device->CreateSwapchain(scInfo);
+  m_swapchain = m_device->CreateSwapchain(scInfo);
 }
 
 /**
@@ -279,22 +279,22 @@ void Core::CreateSwapchain()
  */
 void Core::CreateSyncObjects()
 {
-  this->m_imageAvailableSemaphores.resize(this->m_nImageCount);
-  this->m_renderFinishedSemaphores.resize(this->m_nImageCount);
-  this->m_inFlightFences.resize(this->m_nImageCount);
+  m_imageAvailableSemaphores.resize(m_nImageCount);
+  m_renderFinishedSemaphores.resize(m_nImageCount);
+  m_inFlightFences.resize(m_nImageCount);
 
   FenceCreateInfo fenceInfo = {};
   fenceInfo.flags = EFenceFlags::SIGNALED;
 
-  for (uint32_t i = 0; i < this->m_nImageCount; i++)
+  for (uint32_t i = 0; i < m_nImageCount; i++)
   {
-    Ref<Semaphore> renderSemaphore = this->m_device->CreateSemaphore();
-    Ref<Semaphore> imageAvailableSemaphore = this->m_device->CreateSemaphore();
-    Ref<Fence> inFlightFence = this->m_device->CreateFence(fenceInfo);
+    Ref<Semaphore> renderSemaphore = m_device->CreateSemaphore();
+    Ref<Semaphore> imageAvailableSemaphore = m_device->CreateSemaphore();
+    Ref<Fence> inFlightFence = m_device->CreateFence(fenceInfo);
 
-    this->m_imageAvailableSemaphores[i] = imageAvailableSemaphore;
-    this->m_renderFinishedSemaphores[i] = renderSemaphore;
-    this->m_inFlightFences[i] = inFlightFence;
+    m_imageAvailableSemaphores[i] = imageAvailableSemaphore;
+    m_renderFinishedSemaphores[i] = renderSemaphore;
+    m_inFlightFences[i] = inFlightFence;
   }
 }
 
@@ -306,7 +306,7 @@ void Core::SetupCallbacks()
       [this, pProjManager](const Project::Asset &projectAsset)
       {
         const String title = projectAsset.name + " - Aetherion Engine";
-        glfwSetWindowTitle(this->m_pWindow, title.c_str());
+        glfwSetWindowTitle(m_pWindow, title.c_str());
 
         const String editorScene = projectAsset.editorScene;
         const String runtimeScene = projectAsset.runtimeScene;
@@ -340,10 +340,10 @@ void Core::SetupCallbacks()
           pScene->SetupFromAsset(sceneAsset);
 
           /* Add scene to the scene manager and set it as current */
-          this->m_sceneMgr->AddScene(pScene);
-          this->m_sceneMgr->SetCurrentScene(sceneName);
+          m_sceneMgr->AddScene(pScene);
+          m_sceneMgr->SetCurrentScene(sceneName);
 
-          this->SetupSceneCallbacks();
+          SetupSceneCallbacks();
         }
         else
         {
@@ -354,7 +354,7 @@ void Core::SetupCallbacks()
       });
 
   /* On scene save callback */
-  this->m_deferredRenderer.SetOnSceneSaveCallback(
+  m_deferredRenderer.SetOnSceneSaveCallback(
       [this]()
       {
         /* Get project manager */
@@ -369,7 +369,7 @@ void Core::SetupCallbacks()
         }
 
         /* Get current scene and project tree */
-        Scene *scene = this->m_sceneMgr->GetCurrentScene();
+        Scene *scene = m_sceneMgr->GetCurrentScene();
         ProjectTree projectTree = projectMgr->GetProjectTree();
         Directory projectDir = projectTree.root->dir;
 
@@ -462,7 +462,7 @@ void Core::SetupCallbacks()
       });
 
   /* On drop to viewport callback */
-  this->m_deferredRenderer.SetOnDropToViewportCallback(
+  m_deferredRenderer.SetOnDropToViewportCallback(
       [](const AssetHandle &handle)
       {
         /* Get required managers */
@@ -501,12 +501,12 @@ void Core::SetupCallbacks()
         }
       });
 
-  this->SetupSceneCallbacks();
+  SetupSceneCallbacks();
 }
 
 void Core::SetupSceneCallbacks()
 {
-  Scene *pCurrentScene = this->m_sceneMgr->GetCurrentScene();
+  Scene *pCurrentScene = m_sceneMgr->GetCurrentScene();
 
   if (pCurrentScene == nullptr)
     return;
@@ -526,7 +526,7 @@ void Core::SetupSceneCallbacks()
           {
             String meshName = pMeshComponent->GetMeshData().name;
 
-            this->m_deferredRenderer.UnloadMesh(meshName);
+            m_deferredRenderer.UnloadMesh(meshName);
           }
         }
         pCurrentScene->DeleteObject(pObj);

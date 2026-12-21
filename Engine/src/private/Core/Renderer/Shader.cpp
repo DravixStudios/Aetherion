@@ -36,7 +36,7 @@ void Shader::LoadFromGLSL(const String &path, EShaderStage shaderStage)
   std::stringstream buffer;
   buffer << file.rdbuf();
 
-  this->LoadFromGLSLSource(buffer.str(), path, shaderStage);
+  LoadFromGLSLSource(buffer.str(), path, shaderStage);
 }
 
 /**
@@ -53,12 +53,12 @@ void Shader::LoadFromGLSL(const String &path, EShaderStage shaderStage)
 void Shader::LoadFromGLSLSource(const String &source, const String &name,
                                 EShaderStage shaderStage)
 {
-  this->m_sourceGLSL = source;
-  this->m_filename = name;
-  this->m_stage = shaderStage;
+  m_sourceGLSL = source;
+  m_filename = name;
+  m_stage = shaderStage;
 
   /* Compile SPIR-V */
-  this->m_spirvCode = this->CompileGLSLToSPIRV(source, name, shaderStage);
+  m_spirvCode = CompileGLSLToSPIRV(source, name, shaderStage);
   Logger::Debug("Shader::LoadGLSLSource: Loaded {} as {}", name,
                 shaderStage == EShaderStage::VERTEX     ? "vertex"
                 : shaderStage == EShaderStage::FRAGMENT ? "fragment"
@@ -73,7 +73,7 @@ void Shader::LoadFromGLSLSource(const String &source, const String &name,
  */
 void Shader::AddMacroDefinition(const char *name, const char *value)
 {
-  this->m_macros[name] = value;
+  m_macros[name] = value;
 }
 
 /**
@@ -100,7 +100,7 @@ Vector<uint32_t> Shader::CompileGLSLToSPIRV(const String &source,
   options.SetOptimizationLevel(shaderc_optimization_level_performance);
   options.SetForcedVersionProfile(450, shaderc_profile_none);
 
-  for (auto &[name, value] : this->m_macros)
+  for (auto &[name, value] : m_macros)
   {
     options.AddMacroDefinition(name, value);
   }
@@ -189,7 +189,7 @@ void Shader::LoadFromReference(const ShaderReference &ref, const String &name,
   std::stringstream buffer;
   buffer << file.rdbuf();
 
-  this->LoadFromGLSLSource(buffer.str(), shaderPath.string(), shaderStage);
+  LoadFromGLSLSource(buffer.str(), shaderPath.string(), shaderStage);
 }
 
 /**

@@ -20,20 +20,20 @@ public:
 
   Ref<GPUTexture> GetImage() const override
   {
-    return this->m_image;
+    return m_image;
   }
   EImageViewType GetViewType() const override
   {
-    return this->m_viewType;
+    return m_viewType;
   }
   GPUFormat GetFormat() const override
   {
-    return this->m_format;
+    return m_format;
   }
 
   VkImageView GetVkImageView() const
   {
-    return this->m_imageView;
+    return m_imageView;
   }
 
   void Reset() override;

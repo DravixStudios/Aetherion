@@ -27,7 +27,7 @@ public:
 
   VkBuffer GetVkBuffer() const
   {
-    return this->m_buffer;
+    return m_buffer;
   }
 
   static Ptr CreateShared(Ref<VulkanDevice> device)

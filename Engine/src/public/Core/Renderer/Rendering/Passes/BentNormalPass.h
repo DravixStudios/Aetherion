@@ -18,7 +18,7 @@ public:
 
   TextureHandle GetOutput() const
   {
-    return this->m_output;
+    return m_output;
   }
 
   void SetScreenQuad(Ref<GPUBuffer> sqVBO, Ref<GPUBuffer> sqIBO,
@@ -26,11 +26,11 @@ public:
 
   void SetSampleCount(ESampleCount sampleCount)
   {
-    this->m_sampleCount = sampleCount;
+    m_sampleCount = sampleCount;
   }
   ESampleCount GetSampleCount() const
   {
-    return this->m_sampleCount;
+    return m_sampleCount;
   }
 
 private:

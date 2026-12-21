@@ -146,7 +146,7 @@ public:
 
   EBufferType GetBufferType() const
   {
-    return this->m_bufferType;
+    return m_bufferType;
   }
 
   /**

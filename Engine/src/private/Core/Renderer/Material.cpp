@@ -7,11 +7,11 @@
  */
 void Material::Create(const MaterialCreateInfo &createInfo)
 {
-  this->m_albedo = createInfo.albedoColor;
-  this->m_emissiveColor = createInfo.emissiveColor;
-  this->m_ao = createInfo.ao;
-  this->m_roughness = createInfo.roughness;
-  this->m_metallic = createInfo.metallic;
+  m_albedo = createInfo.albedoColor;
+  m_emissiveColor = createInfo.emissiveColor;
+  m_ao = createInfo.ao;
+  m_roughness = createInfo.roughness;
+  m_metallic = createInfo.metallic;
 }
 
 /**
@@ -21,17 +21,17 @@ void Material::Create(const MaterialCreateInfo &createInfo)
  */
 void Material::Create(const MaterialAsset &asset)
 {
-  this->m_materialAsset = asset;
-  this->m_flags = asset.header.flags;
+  m_materialAsset = asset;
+  m_flags = asset.header.flags;
 
-  this->m_albedoHandle = asset.albedoHandle;
-  this->m_ormHandle = asset.ormHandle;
-  this->m_emissiveHandle = asset.emissiveHandle;
-  this->m_normalHandle = asset.normalHandle;
+  m_albedoHandle = asset.albedoHandle;
+  m_ormHandle = asset.ormHandle;
+  m_emissiveHandle = asset.emissiveHandle;
+  m_normalHandle = asset.normalHandle;
 
-  this->m_albedo = asset.albedo;
-  this->m_emissiveColor = asset.emissiveColor;
-  this->m_ao = asset.ao;
-  this->m_roughness = asset.roughness;
-  this->m_metallic = asset.metallic;
+  m_albedo = asset.albedo;
+  m_emissiveColor = asset.emissiveColor;
+  m_ao = asset.ao;
+  m_roughness = asset.roughness;
+  m_metallic = asset.metallic;
 }

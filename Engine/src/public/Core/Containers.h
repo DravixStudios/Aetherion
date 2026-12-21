@@ -33,54 +33,54 @@ public:
 
   T *operator->()
   {
-    return this->m_ptr.get();
+    return m_ptr.get();
   }
   const T *operator->() const
   {
-    return this->m_ptr.get();
+    return m_ptr.get();
   }
 
   T &operator*()
   {
-    return *this->m_ptr;
+    return *m_ptr;
   }
   const T &operator*() const
   {
-    return *this->m_ptr;
+    return *m_ptr;
   }
 
   Ref<T> &operator=(nullptr_t)
   {
-    this->m_ptr = nullptr;
+    m_ptr = nullptr;
     return *this;
   }
 
   bool operator==(const Ref<T> &other) const
   {
-    return this->m_ptr == other.m_ptr;
+    return m_ptr == other.m_ptr;
   }
   bool operator!=(const Ref<T> &other) const
   {
-    return this->m_ptr != other.m_ptr;
+    return m_ptr != other.m_ptr;
   }
 
   explicit operator bool() const
   {
-    return this->m_ptr != nullptr;
+    return m_ptr != nullptr;
   }
   bool IsValid() const
   {
-    return this->m_ptr != nullptr;
+    return m_ptr != nullptr;
   }
 
   SharedPtr<T> Get() const
   {
-    return this->m_ptr;
+    return m_ptr;
   }
 
   template <typename U> Ref<U> As() const
   {
-    return std::static_pointer_cast<U>(this->m_ptr);
+    return std::static_pointer_cast<U>(m_ptr);
   }
 
 private:
@@ -115,9 +115,9 @@ template <size_t N> struct FixedString
   FixedString(const char *pcData)
   {
     size_t len = std::min(std::strlen(pcData), N - 1);
-    this->writtenBytes = len;
+    writtenBytes = len;
     std::snprintf(data, N, "%s", pcData);
-    this->data[N - 1] = '\0';
+    data[N - 1] = '\0';
   }
 
   FixedString(const String &str)
@@ -128,7 +128,7 @@ template <size_t N> struct FixedString
   FixedString &operator=(const char *pcData)
   {
     std::snprintf(data, N, "%s", pcData);
-    this->data[N - 1] = '\0';
+    data[N - 1] = '\0';
     return *this;
   }
 
@@ -139,7 +139,7 @@ template <size_t N> struct FixedString
 
   String string() const
   {
-    return String(this->data);
+    return String(data);
   }
 
   operator const char *() const
@@ -149,7 +149,7 @@ template <size_t N> struct FixedString
 
   size_t Length() const
   {
-    return this->writtenBytes;
+    return writtenBytes;
   }
 
 private:

@@ -41,17 +41,17 @@ struct Directory
 
   bool IsValid() const
   {
-    return !this->name.empty();
+    return !name.empty();
   }
   bool Exists() const
   {
-    return !this->name.empty() && fs::is_directory(this->name) &&
-           fs::exists(this->name);
+    return !name.empty() && fs::is_directory(name) &&
+           fs::exists(name);
   }
 
   bool operator==(const Directory &dir)
   {
-    return this->name == dir.name;
+    return name == dir.name;
   }
 };
 
@@ -107,7 +107,7 @@ struct ProjectTree
    */
   uint32_t GenerateID()
   {
-    return this->currentId++;
+    return currentId++;
   }
 
   /**
@@ -122,11 +122,11 @@ struct ProjectTree
   Ref<TreeNode> CreateNode(const Directory &dir, Ref<TreeNode> parent = nullptr)
   {
     Ref<TreeNode> node = CreateRef<TreeNode>();
-    node->id = this->GenerateID();
+    node->id = GenerateID();
     node->dir = dir;
     node->parent = parent.Get();
 
-    this->nodeIndices[node->id] = node;
+    nodeIndices[node->id] = node;
 
     /* Add node to the parent */
     if (parent)
@@ -146,9 +146,9 @@ struct ProjectTree
    */
   Ref<TreeNode> GetNode(uint32_t id)
   {
-    if (this->nodeIndices.contains(id))
+    if (nodeIndices.contains(id))
     {
-      return this->nodeIndices[id];
+      return nodeIndices[id];
     }
 
     return nullptr;
@@ -194,16 +194,16 @@ struct ProjectTree
     for (AssetHandle &handle : node->assets)
     {
       Name name = ProjectManagerHelpers::GetAssetName(handle);
-      Vector<uint32_t> &vec = this->assetIndices[name];
+      Vector<uint32_t> &vec = assetIndices[name];
       vec.erase(std::remove(vec.begin(), vec.end(), node->id), vec.end());
     }
 
     /* Recursive over childs */
     for (auto &[id, child] : node->subNodes)
     {
-      this->RemoveNodeRecursive(child);
+      RemoveNodeRecursive(child);
     }
-    this->nodeIndices.erase(node->id);
+    nodeIndices.erase(node->id);
   }
 
   /**
@@ -219,7 +219,7 @@ struct ProjectTree
     if (!node)
       return false;
 
-    this->RemoveNodeRecursive(node);
+    RemoveNodeRecursive(node);
     Ref<TreeNode> parent = node->parent.lock();
     if (parent)
       parent->subNodes.erase(node->id);
@@ -247,7 +247,7 @@ struct ProjectTree
     /* Get asset name */
     const Name &name = ProjectManagerHelpers::GetAssetName(node->assets.back());
 
-    Vector<uint32_t> &vec = this->assetIndices[name];
+    Vector<uint32_t> &vec = assetIndices[name];
     if (std::find(vec.begin(), vec.end(), node->id) == vec.end())
     {
       vec.push_back(node->id);
@@ -276,7 +276,7 @@ struct ProjectTree
       {
         AssetHandle handle = *it;
 
-        this->RemoveAsset(from, name);
+        RemoveAsset(from, name);
         AddAsset(to, handle);
 
         return true;
@@ -309,7 +309,7 @@ struct ProjectTree
 
               if (bMatch)
               {
-                Vector<uint32_t> &vec = this->assetIndices[name];
+                Vector<uint32_t> &vec = assetIndices[name];
                 vec.erase(std::remove(vec.begin(), vec.end(), node->id),
                           vec.end());
               }
@@ -331,12 +331,12 @@ struct ProjectTree
   {
     Vector<AssetHandle *> result;
 
-    if (!this->assetIndices.contains(name))
+    if (!assetIndices.contains(name))
       return result;
 
-    for (uint32_t nNodeID : this->assetIndices[name])
+    for (uint32_t nNodeID : assetIndices[name])
     {
-      Ref<TreeNode> node = this->nodeIndices[nNodeID];
+      Ref<TreeNode> node = nodeIndices[nNodeID];
       for (AssetHandle &handle : node->assets)
       {
         if (ProjectManagerHelpers::GetAssetName(handle) == name)
@@ -425,7 +425,7 @@ public:
 
   bool ProjectLoaded()
   {
-    return this->m_projectDir.IsValid() && this->m_assetsDir.IsValid();
+    return m_projectDir.IsValid() && m_assetsDir.IsValid();
   }
 
   /**
@@ -437,23 +437,23 @@ public:
    */
   ProjectTree GetProjectTree() const
   {
-    return this->m_tree;
+    return m_tree;
   }
 
   Vector<AssetHandle> GetNodeAssets(Ref<ProjectTree::TreeNode> node);
 
   Directory GetAssetsDir() const
   {
-    return this->m_assetsDir;
+    return m_assetsDir;
   }
   Directory GetProjectDir() const
   {
-    return this->m_projectDir;
+    return m_projectDir;
   }
 
   void SetOnProjectOpenedCallback(OnProjectOpenedCallback callback)
   {
-    this->m_onProjectOpened = callback;
+    m_onProjectOpened = callback;
   }
 
 private:

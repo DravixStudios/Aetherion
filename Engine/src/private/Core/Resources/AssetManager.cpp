@@ -428,7 +428,7 @@ AssetHandle AssetManager::ReadAsset(const String &filename,
   THeader header = {};
   file.read((char *)&header, sizeof(THeader));
 
-  return this->ReadAssetData<TAsset, THeader>(filename, file, header);
+  return ReadAssetData<TAsset, THeader>(filename, file, header);
 }
 
 template <>
@@ -503,7 +503,7 @@ AssetHandle AssetManager::ReadAssetData<MeshAsset, MeshAssetHeader>(
 
   handle = AssetHandle::FromPath(filename, EAssetType::MESH);
 
-  this->m_assetCache[handle] = static_cast<AssetVariant>(asset);
+  m_assetCache[handle] = static_cast<AssetVariant>(asset);
 
   file.close();
 
@@ -530,7 +530,7 @@ AssetHandle AssetManager::ReadAssetData<SceneAsset, SceneAssetHeader>(
 
   handle = AssetHandle::FromPath(filename, EAssetType::SCENE);
 
-  this->m_assetCache[handle] = static_cast<AssetVariant>(asset);
+  m_assetCache[handle] = static_cast<AssetVariant>(asset);
 
   file.close();
 
@@ -557,7 +557,7 @@ AssetHandle AssetManager::ReadAssetData<TextureAsset, TextureAssetHeader>(
 
   handle = AssetHandle::FromPath(filename, EAssetType::TEXTURE);
 
-  this->m_assetCache[handle] = static_cast<AssetVariant>(asset);
+  m_assetCache[handle] = static_cast<AssetVariant>(asset);
 
   file.close();
 
@@ -599,7 +599,7 @@ AssetHandle AssetManager::ReadAssetData<MaterialAsset, MaterialAssetHeader>(
 
   handle = AssetHandle::FromPath(filename, EAssetType::MATERIAL);
 
-  this->m_assetCache[handle] = static_cast<AssetVariant>(asset);
+  m_assetCache[handle] = static_cast<AssetVariant>(asset);
 
   file.close();
 
@@ -615,7 +615,7 @@ AssetHandle AssetManager::ReadAssetData<MaterialAsset, MaterialAssetHeader>(
 AssetHandle AssetManager::RegisterAsset(const String &path, EAssetType type)
 {
   AssetHandle handle = AssetHandle::FromPath(path, type);
-  this->m_handleToPath[handle] = path;
+  m_handleToPath[handle] = path;
 
   return handle;
 }
@@ -627,34 +627,34 @@ AssetHandle AssetManager::RegisterAsset(const String &path, EAssetType type)
  */
 const AssetVariant &AssetManager::GetAsset(const AssetHandle &handle)
 {
-  std::lock_guard<std::mutex> lock(this->m_cacheMutex);
+  std::lock_guard<std::mutex> lock(m_cacheMutex);
 
   /* Check asset cache */
-  auto it = this->m_assetCache.find(handle);
-  if (it != this->m_assetCache.end())
+  auto it = m_assetCache.find(handle);
+  if (it != m_assetCache.end())
   {
     return it->second;
   }
 
   /* Try to load if we know the path */
-  auto pathIt = this->m_handleToPath.find(handle);
-  if (pathIt != this->m_handleToPath.end())
+  auto pathIt = m_handleToPath.find(handle);
+  if (pathIt != m_handleToPath.end())
   {
     const String &path = pathIt->second;
 
     switch (handle.type)
     {
     case EAssetType::MESH:
-      this->ReadAsset<MeshAsset, MeshAssetHeader>(path, handle.type);
+      ReadAsset<MeshAsset, MeshAssetHeader>(path, handle.type);
       break;
     case EAssetType::TEXTURE:
-      this->ReadAsset<TextureAsset, TextureAssetHeader>(path, handle.type);
+      ReadAsset<TextureAsset, TextureAssetHeader>(path, handle.type);
       break;
     case EAssetType::MATERIAL:
-      this->ReadAsset<MaterialAsset, MaterialAssetHeader>(path, handle.type);
+      ReadAsset<MaterialAsset, MaterialAssetHeader>(path, handle.type);
       break;
     case EAssetType::SCENE:
-      this->ReadAsset<SceneAsset, SceneAssetHeader>(path, handle.type);
+      ReadAsset<SceneAsset, SceneAssetHeader>(path, handle.type);
       break;
     default:
       Logger::Error("AssetManager::GetAsset: Unsupported type");
@@ -662,8 +662,8 @@ const AssetVariant &AssetManager::GetAsset(const AssetHandle &handle)
     }
 
     /* Re-check cache after load */
-    it = this->m_assetCache.find(handle);
-    if (it != this->m_assetCache.end())
+    it = m_assetCache.find(handle);
+    if (it != m_assetCache.end())
     {
       return it->second;
     }
@@ -854,10 +854,10 @@ bool AssetManager::ImportAsset(const String &path, const String &projectAssets)
           fs::path texPath = projectAssets;
           texPath /= String(asset.header.displayName) + ".aeth";
 
-          this->SaveTexture(texPath.string(), asset);
+          SaveTexture(texPath.string(), asset);
 
           const AssetHandle handle =
-              this->RegisterAsset(texPath.string(), EAssetType::TEXTURE);
+              RegisterAsset(texPath.string(), EAssetType::TEXTURE);
           return handle;
         }
         return AssetHandle{};
@@ -905,9 +905,9 @@ bool AssetManager::ImportAsset(const String &path, const String &projectAssets)
       fs::path materialPath = projectAssets;
       materialPath /= String(materialAsset.header.displayName) + ".aeth";
 
-      this->SaveMaterial(materialPath.string(), materialAsset);
+      SaveMaterial(materialPath.string(), materialAsset);
       const AssetHandle materialHandle =
-          this->RegisterAsset(materialPath.string(), EAssetType::MATERIAL);
+          RegisterAsset(materialPath.string(), EAssetType::MATERIAL);
 
       /* Create sub mesh */
       SubMeshAsset subMesh = {};
@@ -928,9 +928,9 @@ bool AssetManager::ImportAsset(const String &path, const String &projectAssets)
     fs::path meshPath = projectAssets;
     meshPath /= filename + ".aeth";
 
-    this->SaveMesh(meshPath.string(), meshAsset);
+    SaveMesh(meshPath.string(), meshAsset);
     MAYBE_UNUSED AssetHandle meshHandle =
-        this->RegisterAsset(meshPath.string(), EAssetType::MESH);
+        RegisterAsset(meshPath.string(), EAssetType::MESH);
 
     break;
   }
@@ -956,14 +956,14 @@ String AssetManager::GetAssetPath(const AssetHandle &handle)
     return "";
   }
 
-  if (!this->m_handleToPath.contains(handle))
+  if (!m_handleToPath.contains(handle))
   {
     Logger::Warn("AssetManager::GetAssetPath: Asset {} not registered",
                  handle.uuid);
     return "";
   }
 
-  return this->m_handleToPath.at(handle);
+  return m_handleToPath.at(handle);
 }
 
 AssetManager *AssetManager::GetInstance()

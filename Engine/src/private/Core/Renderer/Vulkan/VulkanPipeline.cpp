@@ -9,14 +9,14 @@ VulkanPipeline::VulkanPipeline(VkDevice device)
 
 VulkanPipeline::~VulkanPipeline()
 {
-  if (this->m_pipeline != VK_NULL_HANDLE)
+  if (m_pipeline != VK_NULL_HANDLE)
   {
-    vkDestroyPipeline(this->m_device, this->m_pipeline, nullptr);
+    vkDestroyPipeline(m_device, m_pipeline, nullptr);
   }
 
-  if (this->m_pipelineLayout != VK_NULL_HANDLE)
+  if (m_pipelineLayout != VK_NULL_HANDLE)
   {
-    vkDestroyPipelineLayout(this->m_device, this->m_pipelineLayout, nullptr);
+    vkDestroyPipelineLayout(m_device, m_pipelineLayout, nullptr);
   }
 }
 
@@ -28,9 +28,9 @@ VulkanPipeline::~VulkanPipeline()
 void VulkanPipeline::CreateGraphics(
     const GraphicsPipelineCreateInfo &createInfo)
 {
-  this->m_type = EPipelineType::GRAPHICS;
-  this->m_bindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
-  this->m_layout = createInfo.pipelineLayout;
+  m_type = EPipelineType::GRAPHICS;
+  m_bindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+  m_layout = createInfo.pipelineLayout;
 
   /* Shader stages */
   Vector<VkPipelineShaderStageCreateInfo> shaderStages;
@@ -41,7 +41,7 @@ void VulkanPipeline::CreateGraphics(
 
     stageInfo.stage =
         VulkanHelpers::ConvertSingleShaderStage(shader->GetStage());
-    stageInfo.module = this->CreateShaderModule(shader->GetSPIRV());
+    stageInfo.module = CreateShaderModule(shader->GetSPIRV());
     stageInfo.pName = "main";
 
     shaderStages.push_back(stageInfo);
@@ -213,7 +213,7 @@ void VulkanPipeline::CreateGraphics(
   /* Pipeline layout */
   Ref<VulkanPipelineLayout> vkLayout =
       createInfo.pipelineLayout.As<VulkanPipelineLayout>();
-  this->m_pipelineLayout = vkLayout->GetVkLayout();
+  m_pipelineLayout = vkLayout->GetVkLayout();
 
   /* Graphics pipeline */
   VkGraphicsPipelineCreateInfo pipelineInfo = {};
@@ -228,7 +228,7 @@ void VulkanPipeline::CreateGraphics(
   pipelineInfo.pDepthStencilState = &depthStencil;
   pipelineInfo.pColorBlendState = &colorBlending;
   pipelineInfo.pDynamicState = &dynamicState;
-  pipelineInfo.layout = this->m_pipelineLayout;
+  pipelineInfo.layout = m_pipelineLayout;
 
   VkPipelineRenderingCreateInfo renderingInfo = {};
   renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
@@ -257,8 +257,8 @@ void VulkanPipeline::CreateGraphics(
     pipelineInfo.subpass = createInfo.nSubpass;
   }
 
-  VK_CHECK(vkCreateGraphicsPipelines(this->m_device, VK_NULL_HANDLE, 1,
-                                     &pipelineInfo, nullptr, &this->m_pipeline),
+  VK_CHECK(vkCreateGraphicsPipelines(m_device, VK_NULL_HANDLE, 1,
+                                     &pipelineInfo, nullptr, &m_pipeline),
            "Failed creating graphics pipeline");
 }
 
@@ -269,8 +269,8 @@ void VulkanPipeline::CreateGraphics(
  */
 void VulkanPipeline::CreateCompute(const ComputePipelineCreateInfo &createInfo)
 {
-  this->m_type = EPipelineType::COMPUTE;
-  this->m_bindPoint = VK_PIPELINE_BIND_POINT_COMPUTE;
+  m_type = EPipelineType::COMPUTE;
+  m_bindPoint = VK_PIPELINE_BIND_POINT_COMPUTE;
 
   Ref<Shader> computeShader = createInfo.shader;
 
@@ -278,7 +278,7 @@ void VulkanPipeline::CreateCompute(const ComputePipelineCreateInfo &createInfo)
   shaderStage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
   shaderStage.stage =
       VulkanHelpers::ConvertSingleShaderStage(computeShader->GetStage());
-  shaderStage.module = this->CreateShaderModule(computeShader->GetSPIRV());
+  shaderStage.module = CreateShaderModule(computeShader->GetSPIRV());
   shaderStage.pName = "main";
 
   /* Pipeline layout */
@@ -308,23 +308,23 @@ void VulkanPipeline::CreateCompute(const ComputePipelineCreateInfo &createInfo)
   pipelineLayoutInfo.setLayoutCount = descriptorSetLayouts.size();
   pipelineLayoutInfo.pSetLayouts = descriptorSetLayouts.data();
 
-  VK_CHECK(vkCreatePipelineLayout(this->m_device, &pipelineLayoutInfo, nullptr,
-                                  &this->m_pipelineLayout),
+  VK_CHECK(vkCreatePipelineLayout(m_device, &pipelineLayoutInfo, nullptr,
+                                  &m_pipelineLayout),
            "Failed creating compute pipeline layout");
 
   Ref<VulkanPipelineLayout> layout =
-      VulkanPipelineLayout::CreateShared(this->m_device);
-  layout->Create(this->m_pipelineLayout);
-  this->m_layout = layout.As<PipelineLayout>();
+      VulkanPipelineLayout::CreateShared(m_device);
+  layout->Create(m_pipelineLayout);
+  m_layout = layout.As<PipelineLayout>();
 
   /* Compute pipeline */
   VkComputePipelineCreateInfo pipelineInfo = {};
   pipelineInfo.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
   pipelineInfo.stage = shaderStage;
-  pipelineInfo.layout = this->m_pipelineLayout;
+  pipelineInfo.layout = m_pipelineLayout;
 
-  VK_CHECK(vkCreateComputePipelines(this->m_device, VK_NULL_HANDLE, 1,
-                                    &pipelineInfo, nullptr, &this->m_pipeline),
+  VK_CHECK(vkCreateComputePipelines(m_device, VK_NULL_HANDLE, 1,
+                                    &pipelineInfo, nullptr, &m_pipeline),
            "Failed creating compute pipeline");
 }
 
@@ -344,7 +344,7 @@ VulkanPipeline::CreateShaderModule(const Vector<uint32_t> &shaderCode)
   createInfo.pCode = shaderCode.data();
 
   VkShaderModule module = nullptr;
-  VK_CHECK(vkCreateShaderModule(this->m_device, &createInfo, nullptr, &module),
+  VK_CHECK(vkCreateShaderModule(m_device, &createInfo, nullptr, &module),
            "Failed creating shader module");
 
   return module;

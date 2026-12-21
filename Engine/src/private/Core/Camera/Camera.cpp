@@ -2,11 +2,11 @@
 
 Camera::Camera(String name)
 {
-  this->m_name = name;
-  this->transform.location = {0.f, 0.f, 0.f};
-  this->transform.rotation = {0.f, 0.f, 0.f};
-  this->transform.scale = {1.f, 1.f, 1.f};
-  this->m_time = Time::GetInstance();
+  m_name = name;
+  transform.location = {0.f, 0.f, 0.f};
+  transform.rotation = {0.f, 0.f, 0.f};
+  transform.scale = {1.f, 1.f, 1.f};
+  m_time = Time::GetInstance();
 }
 
 void Camera::Start()
@@ -31,6 +31,6 @@ void Camera::Resize(uint32_t nWidth, uint32_t nHeight)
     return;
   }
 
-  this->m_nWidth = nWidth;
-  this->m_nHeight = nHeight;
+  m_nWidth = nWidth;
+  m_nHeight = nHeight;
 }

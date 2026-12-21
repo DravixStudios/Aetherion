@@ -30,17 +30,17 @@ public:
   virtual uint64_t GetSize() const = 0;
   virtual uint32_t GetAlignment() const
   {
-    return this->m_nAlignment;
+    return m_nAlignment;
   }
 
   Ref<GPUBuffer> GetBuffer() const
   {
-    return this->m_buffer;
+    return m_buffer;
   }
 
   uint32_t GetPerFrameSize() const
   {
-    return this->m_nPerFrameSize;
+    return m_nPerFrameSize;
   }
 
 protected:

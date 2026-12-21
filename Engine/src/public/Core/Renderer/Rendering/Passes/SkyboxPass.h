@@ -31,7 +31,7 @@ public:
 
   void SetInput(const Input &input)
   {
-    this->m_input = input;
+    m_input = input;
   }
 
   void SetSkyboxData(Ref<DescriptorSet> skyboxSet,
@@ -41,16 +41,16 @@ public:
 
   Ref<PipelineLayout> GetPipelineLayout() const
   {
-    return this->m_pipelineLayout;
+    return m_pipelineLayout;
   }
 
   void SetSampleCount(ESampleCount sampleCount)
   {
-    this->m_sampleCount = sampleCount;
+    m_sampleCount = sampleCount;
   }
   ESampleCount GetSampleCount() const
   {
-    return this->m_sampleCount;
+    return m_sampleCount;
   }
 
 private:
@@ -91,8 +91,8 @@ public:
   void UpdateCamera(const GPUMath::Mat4 &view, const GPUMath::Mat4 &proj,
                     const Vector3 &cameraPos)
   {
-    this->m_view = view;
-    this->m_proj = proj;
-    this->m_cameraPosition = cameraPos;
+    m_view = view;
+    m_proj = proj;
+    m_cameraPosition = cameraPos;
   }
 };

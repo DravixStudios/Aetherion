@@ -17,7 +17,7 @@ public:
 
   VkDescriptorSetLayout GetVkLayout() const
   {
-    return this->m_layout;
+    return m_layout;
   }
 
   static Ptr CreateShared(VkDevice device)

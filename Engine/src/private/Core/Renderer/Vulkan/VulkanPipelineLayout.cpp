@@ -7,9 +7,9 @@ VulkanPipelineLayout::VulkanPipelineLayout(VkDevice device)
 
 VulkanPipelineLayout::~VulkanPipelineLayout()
 {
-  if (this->m_layout != VK_NULL_HANDLE)
+  if (m_layout != VK_NULL_HANDLE)
   {
-    vkDestroyPipelineLayout(this->m_device, this->m_layout, nullptr);
+    vkDestroyPipelineLayout(m_device, m_layout, nullptr);
   }
 }
 
@@ -51,6 +51,6 @@ void VulkanPipelineLayout::Create(const PipelineLayoutCreateInfo &createInfo)
   plInfo.pPushConstantRanges = pushConstantRanges.data();
 
   VK_CHECK(
-      vkCreatePipelineLayout(this->m_device, &plInfo, nullptr, &this->m_layout),
+      vkCreatePipelineLayout(m_device, &plInfo, nullptr, &m_layout),
       "Failed creating pipeline layout");
 }
