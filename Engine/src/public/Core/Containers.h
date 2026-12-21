@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 #include <set>
+#include <unordered_set>
 
 /* Pointer type aliases */
 template <typename T> using WeakRef = std::weak_ptr<T>;
@@ -97,6 +98,8 @@ template <typename T, typename... Args> Ref<T> CreateRef(Args &&...args)
 template <typename T> using Vector = std::vector<T>;
 
 template <typename T> using Set = std::set<T>;
+
+template <typename T> using UnorderedSet = std::unordered_set<T>;
 
 template <typename T> using Deque = std::deque<T>;
 
