@@ -146,15 +146,31 @@ public class XxHashExternal : ExternalRules
     }
 }
 
-public class NfdExternal : ExternalRules
+public class NfdExternal : ExternalRules, IExtendedBuild
 {
-    public NfdExternal()
+    private readonly string cacheDir;
+
+    public NfdExternal(string cacheDir)
     {
         Name = "NFD";
         Repo = "https://github.com/btzy/nativefiledialog-extended";
         BuildWithCMake = true;
         CMakeArguments = "-DNFD_BUILD_TESTS=OFF";
         IncludePaths.Add("src/include");
+        this.cacheDir = cacheDir;
+    }
+
+    public void PreBuild()
+    {
+    }
+
+    public void PostBuild()
+    {
+        string sourceHeader = Path.Combine(cacheDir, Name, "src", "include", "nfd.h");
+        if (!File.Exists(sourceHeader))
+            throw new FileNotFoundException($"NFD header not found: {sourceHeader}");
+
+        File.Copy(sourceHeader, Path.Combine(cacheDir, "nfd.h"), overwrite: true);
     }
 }
 
@@ -195,6 +211,7 @@ public class TinyExrExternal : ExternalRules
     {
         Name = "tinyexr";
         Repo = "https://github.com/syoyo/tinyexr";
+        Branch = "v1.0.12";
         BuildWithCMake = false;
         SourceFiles.Add("deps/miniz/miniz.c");
     }
@@ -345,7 +362,7 @@ public class AetherionTarget : TargetRules
         IncludePaths.Add(Path.Combine(workspaceRoot, ".cache"));
 
         Defines.Add("GIT_COMMIT=\\\"dev\\\"");
-
+        
         if (isWindows)
         {
             Defines.Add("NOMINMAX");
@@ -370,6 +387,8 @@ public class AetherionTarget : TargetRules
             Libraries.Add("shell32.lib");
             Libraries.Add("ole32.lib");
             Libraries.Add("ws2_32.lib");
+            Libraries.Add("d3d12.lib");
+            Libraries.Add("dxgi.lib");
         }
         else if (isMac)
         {
@@ -458,10 +477,10 @@ public class AetherionTarget : TargetRules
         Externals.Add(new SpdlogExternal(workspaceRoot));
         Externals.Add(new GlfwExternal());
         Externals.Add(new XxHashExternal());
-        Externals.Add(new NfdExternal());
         Externals.Add(new NanoSvgExternal());
         Externals.Add(new StbExternal());
         Externals.Add(new TinyExrExternal());
+        Externals.Add(new NfdExternal(cacheDir));
         Externals.Add(new NlohmannExternal());
 
         // Assimp in .cache

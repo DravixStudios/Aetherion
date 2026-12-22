@@ -5,7 +5,7 @@
       "name": "windows-base",
       "platform": "Windows",
       "architecture": "x64",
-      "defines": [ "RENDERER_USE_VULKAN=1" ]
+      "defines": [ "RENDERER_USE_VULKAN=1", "RENDERER_USE_D3D12=1" ]
     },
     {
       "name": "linux-base",
