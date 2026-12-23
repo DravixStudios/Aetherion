@@ -124,6 +124,8 @@ using u16 = uint16_t;
 using u32 = uint32_t;
 using u64 = uint64_t;
 
+using uint = u32;
+
 static constexpr u8 MAX_U8 = 0xFF;
 static constexpr u16 MAX_U16 = 0x7FFF;
 static constexpr u32 MAX_U32 = 0x7FFFFFFF;
