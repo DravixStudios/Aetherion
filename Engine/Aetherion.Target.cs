@@ -146,15 +146,31 @@ public class XxHashExternal : ExternalRules
     }
 }
 
-public class NfdExternal : ExternalRules
+public class NfdExternal : ExternalRules, IExtendedBuild
 {
-    public NfdExternal()
+    private readonly string cacheDir;
+
+    public NfdExternal(string cacheDir)
     {
         Name = "NFD";
         Repo = "https://github.com/btzy/nativefiledialog-extended";
         BuildWithCMake = true;
         CMakeArguments = "-DNFD_BUILD_TESTS=OFF";
         IncludePaths.Add("src/include");
+        this.cacheDir = cacheDir;
+    }
+
+    public void PreBuild()
+    {
+    }
+
+    public void PostBuild()
+    {
+        string sourceHeader = Path.Combine(cacheDir, Name, "src", "include", "nfd.h");
+        if (!File.Exists(sourceHeader))
+            throw new FileNotFoundException($"NFD header not found: {sourceHeader}");
+
+        File.Copy(sourceHeader, Path.Combine(cacheDir, "nfd.h"), overwrite: true);
     }
 }
 
@@ -195,6 +211,7 @@ public class TinyExrExternal : ExternalRules
     {
         Name = "tinyexr";
         Repo = "https://github.com/syoyo/tinyexr";
+        Branch = "v1.0.12";
         BuildWithCMake = false;
         SourceFiles.Add("deps/miniz/miniz.c");
     }
@@ -458,7 +475,6 @@ public class AetherionTarget : TargetRules
         Externals.Add(new SpdlogExternal(workspaceRoot));
         Externals.Add(new GlfwExternal());
         Externals.Add(new XxHashExternal());
-        Externals.Add(new NfdExternal());
         Externals.Add(new NanoSvgExternal());
         Externals.Add(new StbExternal());
         Externals.Add(new TinyExrExternal());
@@ -466,6 +482,7 @@ public class AetherionTarget : TargetRules
 
         // Assimp in .cache
         Externals.Add(new AssimpExternal());
+        Externals.Add(new NfdExternal(cacheDir));
 
         string srcDir = Path.Combine(engineDir, "src");
         if (Directory.Exists(srcDir))

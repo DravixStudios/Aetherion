@@ -6,10 +6,6 @@
 
 #include <nfd.h>
 
-extern "C" int NFD_SaveDialogU8(char **outPath, const void *filterList, unsigned int filterCount, const char *defaultPath, const char *defaultName);
-extern "C" const char *NFD_GetError(void);
-extern "C" void NFD_FreePathU8(char *path);
-
 #ifndef GIT_COMMIT
 #define GIT_COMMIT "Unknown commit"
 #endif
@@ -368,44 +364,53 @@ void Core::SetupCallbacks()
         String sceneName = scene->GetName();
         String sceneFile = sceneName + ".aeth";
 
-        int result = 0;
-        try {
-            result = NFD_SaveDialogU8(
-                &outPath,
-                nullptr,
-                0,
-                projectPath.string().c_str(),
-                sceneFile.c_str()
-            );
-        }
-        catch (const std::runtime_error& e) {
-            Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: Runtime error in NFD_SaveDialogU8: {}", e.what());
-            return;
-        }
-        catch (const std::exception& e) {
-            Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: Exception in NFD_SaveDialogU8: {}", e.what());
-            return;
-        }
-        catch (...) {
-            Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: Unknown exception in NFD_SaveDialogU8");
-            return;
-        }
+		nfdresult_t result = NFD_ERROR;
+		try
+		{
+			result =
+				NFD_SaveDialogU8(&outPath, nullptr, 0,
+								 projectPath.string().c_str(), sceneFile.c_str());
+		}
+		catch (const std::runtime_error &e)
+		{
+			Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: Runtime "
+						  "error in NFD_SaveDialogU8: {}",
+						  e.what());
+			return;
+		}
+		catch (const std::exception &e)
+		{
+			Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: Exception "
+						  "in NFD_SaveDialogU8: {}",
+						  e.what());
+			return;
+		}
+		catch (...)
+		{
+			Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: Unknown "
+						  "exception in NFD_SaveDialogU8");
+			return;
+		}
 
-        /* Check NFD result */
-        switch (result) {
-        case 1:
-            Logger::Debug("Core::SetupCallbacks:[OnSceneSaveCallback]: Saving scene.");
-            break;
-        case 2:
-            Logger::Debug("Core::SetupCallbacks:[OnSceneSaveCallback]: User cancelled dialog");
-            return;
-        case 0:
-        {
-            const char* error = NFD_GetError();
-            Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: {}", error);
-            return;
-        }
-        }
+		/* Check NFD result */
+		switch (result)
+		{
+		case NFD_OKAY:
+			Logger::Debug(
+				"Core::SetupCallbacks:[OnSceneSaveCallback]: Saving scene.");
+			break;
+		case NFD_CANCEL:
+			Logger::Debug("Core::SetupCallbacks:[OnSceneSaveCallback]: User "
+						  "cancelled dialog");
+			return;
+		case NFD_ERROR:
+		{
+			const char *error = NFD_GetError();
+			Logger::Error("Core::SetupCallbacks:[OnSceneSaveCallback]: {}",
+						  error);
+			return;
+		}
+		}
 
         String scenePath;
         if (outPath) {

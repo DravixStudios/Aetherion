@@ -11,7 +11,6 @@
 #include <memory>
 #include <string>
 #include <utility>
-#include <memory_resource>
 
 /* Pointer type aliases */
 template <typename T>
@@ -103,16 +102,16 @@ CreateRef(Args &&...args)
 
 /* Common aliases */
 template <typename T>
-using Vector = std::pmr::vector<T>;
+using Vector = std::vector<T>;
 
 template <typename T>
-using Deque = std::pmr::deque<T>;
+using Deque = std::deque<T>;
 
 template <typename K, typename V>
-using Map = std::pmr::map<K, V>;
+using Map = std::map<K, V>;
 
 template <typename K, typename V>
-using HashMap = std::pmr::unordered_map<K, V>;
+using HashMap = std::unordered_map<K, V>;
 
 using String = std::string;
 

@@ -13,10 +13,6 @@
 
 #include <ImGuizmo/ImGuizmo.h>
 
-extern "C" int NFD_OpenDialogU8(char **outPath, const void *filterList, unsigned int filterCount, const char *defaultPath);
-extern "C" const char *NFD_GetError(void);
-extern "C" void NFD_FreePathU8(char *path);
-
 struct AssetBrowserState
 {
 	Ref<ProjectTree::TreeNode> currentNode;
@@ -237,7 +233,7 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context, RenderGraphContext &graphC
 			{
 				/* Open a dialog for selecting the project */
 				char *pOutPath = nullptr;
-				int result = 0;
+				nfdresult_t result = NFD_ERROR;
 				try
 				{
 					result = NFD_OpenDialogU8(&pOutPath, nullptr, 0, nullptr);
@@ -245,17 +241,17 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context, RenderGraphContext &graphC
 				catch (const std::runtime_error &e)
 				{
 					Logger::Error("ImGuiPass::Execute: Runtime error in NFD_OpenDialogU8: {}", e.what());
-					result = 0;
+					result = NFD_ERROR;
 				}
 				catch (const std::exception &e)
 				{
 					Logger::Error("ImGuiPass::Execute: Exception in NFD_OpenDialogU8: {}", e.what());
-					result = 0;
+					result = NFD_ERROR;
 				}
 				catch (...)
 				{
 					Logger::Error("ImGuiPass::Execute: Unknown exception in NFD_OpenDialogU8");
-					result = 0;
+					result = NFD_ERROR;
 				}
 
 				/* Get project manager instance */
@@ -263,7 +259,7 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context, RenderGraphContext &graphC
 
 				switch (result)
 				{
-				case 1:
+				case NFD_OKAY:
 					try
 					{
 						std::string projectPathStr;
@@ -287,7 +283,8 @@ void ImGuiPass::Execute(Ref<GraphicsContext> context, RenderGraphContext &graphC
 					s_browserState = {};
 					s_browserState.currentNode = projMgr->GetProjectTree().root;
 					break;
-				default:
+				case NFD_ERROR:
+				case NFD_CANCEL:
 					Logger::Error("ImGuiPass::Execute: Failed selecting project directory: {}", NFD_GetError());
 					break;
 				}
