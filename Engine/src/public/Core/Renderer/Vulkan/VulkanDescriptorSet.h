@@ -13,8 +13,9 @@
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
-class VulkanDescriptorSet : public DescriptorSet {
-public:
+class VulkanDescriptorSet : public DescriptorSet
+{
+  public:
 	using Ptr = Ref<VulkanDescriptorSet>;
 
 	explicit VulkanDescriptorSet(VkDevice device);
@@ -23,29 +24,35 @@ public:
 	void Allocate(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout) override;
 	void CreateFromExisting(VkDescriptorSet set);
 
-	void WriteBuffer(uint32_t nBinding, uint32_t nArrayElement, const DescriptorBufferInfo& bufferInfo) override;
-	void WriteTexture(uint32_t nBinding, uint32_t nArrayElement, const DescriptorImageInfo& imageInfo) override;
+	void WriteBuffer(uint32_t nBinding, uint32_t nArrayElement, const DescriptorBufferInfo &bufferInfo) override;
+	void WriteTexture(uint32_t nBinding, uint32_t nArrayElement, const DescriptorImageInfo &imageInfo) override;
 
 	void WriteBuffers(
-		uint32_t nBinding, 
+		uint32_t nBinding,
 		uint32_t nFirstArrayElement,
-		const Vector<DescriptorBufferInfo>& bufferInfos,
-		EBufferType bufferType = EBufferType::UNIFORM_BUFFER
-	) override;
-	void WriteTextures(uint32_t nBinding, uint32_t nFirstArrayElement, const Vector<DescriptorImageInfo>& imageInfos) override;
+		const Vector<DescriptorBufferInfo> &bufferInfos,
+		EBufferType bufferType = EBufferType::UNIFORM_BUFFER) override;
+	void WriteTextures(uint32_t nBinding, uint32_t nFirstArrayElement, const Vector<DescriptorImageInfo> &imageInfos) override;
 
 	void UpdateWrites() override;
 
-	VkDescriptorSet GetVkSet() const { return this->m_descriptorSet; }
+	VkDescriptorSet GetVkSet() const
+	{
+		return this->m_descriptorSet;
+	}
 
-	Ref<DescriptorSetLayout> GetLayout() const override { return this->m_layout; }
+	Ref<DescriptorSetLayout> GetLayout() const override
+	{
+		return this->m_layout;
+	}
 
 	static Ptr
-	CreateShared(VkDevice device) {
+	CreateShared(VkDevice device)
+	{
 		return CreateRef<VulkanDescriptorSet>(device);
 	}
 
-private:
+  private:
 	VkDevice m_device;
 	VkDescriptorSet m_descriptorSet;
 	Ref<DescriptorPool> m_poolRef;

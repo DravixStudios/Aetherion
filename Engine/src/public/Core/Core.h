@@ -30,72 +30,80 @@
 class SceneManager;
 class ResourceManager;
 
-enum class ERenderBackend {
-    VULKAN,
+enum class ERenderBackend
+{
+	VULKAN,
 
-    /* TODO */
-    D3D12,
-    D3D11,
-    OPENGL,
-    METAL
+	/* TODO */
+	D3D12,
+	D3D11,
+	OPENGL,
+	METAL
 };
 
-class Core {
-public:
-    Core();
+class Core
+{
+  public:
+	Core();
 
-    void Init();
-    void Update();
+	void Init();
+	void Update();
 
-    Ref<Renderer> GetRenderer() const { return this->m_renderer; }
+	Ref<Renderer> GetRenderer() const
+	{
+		return this->m_renderer;
+	}
 
-    static Core* GetInstance();
-private:
-    ERenderBackend m_renderBackend;
+	static Core *GetInstance();
 
-    GLFWwindow* m_pWindow;
-    static Core* m_instance;
+  private:
+	ERenderBackend m_renderBackend;
 
-    Input* m_input;
-    Time* m_time;
+	GLFWwindow *m_pWindow;
+	static Core *m_instance;
 
-    SceneManager* m_sceneMgr;
-    ResourceManager* m_resMgr;
+	Input *m_input;
+	Time *m_time;
 
-    Ref<Renderer> m_renderer;
+	SceneManager *m_sceneMgr;
+	ResourceManager *m_resMgr;
 
-    Ref<Device> m_device;
-    Ref<CommandPool> m_pool;
-    Vector<Ref<GraphicsContext>> m_contexts;
+	Ref<Renderer> m_renderer;
 
-    Ref<Swapchain> m_swapchain;
+	Ref<Device> m_device;
+	Ref<CommandPool> m_pool;
+	Vector<Ref<GraphicsContext>> m_contexts;
 
-    ESampleCount m_sampleCount;
-    uint32_t m_nImageCount;
+	Ref<Swapchain> m_swapchain;
 
-    DeferredRenderer m_deferredRenderer;
+	ESampleCount m_sampleCount;
+	uint32_t m_nImageCount;
 
-    Vector<Ref<Semaphore>> m_imageAvailableSemaphores;
-    Vector<Ref<Semaphore>> m_renderFinishedSemaphores;
-    Vector<Ref<Fence>> m_inFlightFences;
+	DeferredRenderer m_deferredRenderer;
 
-    SceneCollector m_sceneCollector;
+	Vector<Ref<Semaphore>> m_imageAvailableSemaphores;
+	Vector<Ref<Semaphore>> m_renderFinishedSemaphores;
+	Vector<Ref<Fence>> m_inFlightFences;
 
-    uint32_t m_nImageIndex = 0;
+	SceneCollector m_sceneCollector;
 
-    bool m_bWindowResized = false;
+	uint32_t m_nImageIndex = 0;
 
-    static void 
-    FramebufferSizeCallback(GLFWwindow* pWindow, MAYBE_UNUSED int nWidth, MAYBE_UNUSED int nHeight) {
-        Core* core = reinterpret_cast<Core*>(glfwGetWindowUserPointer(pWindow));
-        if (core) {
-            core->m_bWindowResized = true;
-        }
-    }
+	bool m_bWindowResized = false;
 
-    void CreateSwapchain();
-    void CreateSyncObjects();
+	static void
+	FramebufferSizeCallback(GLFWwindow *pWindow, MAYBE_UNUSED int nWidth, MAYBE_UNUSED int nHeight)
+	{
+		Core *core = reinterpret_cast<Core *>(glfwGetWindowUserPointer(pWindow));
+		if (core)
+		{
+			core->m_bWindowResized = true;
+		}
+	}
 
-    void SetupCallbacks();
-    void SetupSceneCallbacks();
+	void CreateSwapchain();
+	void CreateSyncObjects();
+
+	void SetupCallbacks();
+	void SetupSceneCallbacks();
 };

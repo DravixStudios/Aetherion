@@ -9,8 +9,9 @@
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
-class VulkanGraphicsContext : public GraphicsContext {
-public:
+class VulkanGraphicsContext : public GraphicsContext
+{
+  public:
 	using Ptr = Ref<VulkanGraphicsContext>;
 
 	explicit VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer);
@@ -18,26 +19,24 @@ public:
 
 	void BindPipeline(Ref<Pipeline> pipeline) override;
 	void BindDescriptorSets(
-		uint32_t nFirstSet, 
-		const Vector<Ref<DescriptorSet>>& sets, const Vector<uint32_t>& dynamicOffsets = {}) override;
+		uint32_t nFirstSet,
+		const Vector<Ref<DescriptorSet>> &sets, const Vector<uint32_t> &dynamicOffsets = {}) override;
 
-	void BindVertexBuffers(const Vector<Ref<GPUBuffer>>& buffers, const Vector<size_t>& offsets = {}) override;
+	void BindVertexBuffers(const Vector<Ref<GPUBuffer>> &buffers, const Vector<size_t> &offsets = {}) override;
 	void BindIndexBuffer(Ref<GPUBuffer> buffer, EIndexType indexType = EIndexType::UINT16) override;
 
 	void Draw(
 		uint32_t nVertexCount,
 		uint32_t nInstanceCount = 1,
 		uint32_t nFirstVertex = 0,
-		uint32_t nFirstInstance = 0
-	) override;
+		uint32_t nFirstInstance = 0) override;
 
 	void DrawIndexed(
 		uint32_t nIndexCount,
 		uint32_t nInstanceCount = 1,
 		uint32_t nFirstIndex = 0,
 		uint32_t nVertexOffset = 0,
-		uint32_t nFirstInstance = 0
-	) override;
+		uint32_t nFirstInstance = 0) override;
 
 	void DrawIndexedIndirect(
 		Ref<GPUBuffer> buffer,
@@ -45,21 +44,19 @@ public:
 		Ref<GPUBuffer> countBuffer,
 		uint32_t nCountBufferOffset,
 		uint32_t nMaxDrawCount,
-		uint32_t nStride = 0
-	) override;
+		uint32_t nStride = 0) override;
 
 	void PushConstants(
 		Ref<PipelineLayout> layout,
 		EShaderStage stages,
 		uint32_t nOffsets,
 		uint32_t nSize,
-		const void* pcData
-	) override;
+		const void *pcData) override;
 
-	void SetViewport(const Viewport& viewport) override;
-	void SetScissor(const Rect2D& scissor) override;
+	void SetViewport(const Viewport &viewport) override;
+	void SetScissor(const Rect2D &scissor) override;
 
-	void BeginRenderPass(const RenderPassBeginInfo& beginInfo) override;
+	void BeginRenderPass(const RenderPassBeginInfo &beginInfo) override;
 	void EndRenderPass() override;
 	void NextSubpass() override;
 
@@ -72,8 +69,7 @@ public:
 	void ImageBarrier(
 		Ref<GPUTexture> image,
 		EImageLayout oldLayout,
-		EImageLayout newLayout
-	) override;
+		EImageLayout newLayout) override;
 
 	void ImageBarrier(
 		Ref<GPUTexture> image,
@@ -81,18 +77,22 @@ public:
 		EImageLayout newLayout,
 		uint32_t nLayerCount,
 		uint32_t nBaseMipLevel,
-		uint32_t nBaseArrayLayer = 0
-	) override;
+		uint32_t nBaseArrayLayer = 0) override;
 
-	Ref<CommandBuffer> GetCommandBuffer() const override { return this->m_commandBuffer.As<CommandBuffer>(); }
+	Ref<CommandBuffer> GetCommandBuffer() const override
+	{
+		return this->m_commandBuffer.As<CommandBuffer>();
+	}
 
 	void GlobalBarrier() override;
 
 	static Ptr
-	CreateShared(Ref<VulkanCommandBuffer> commandBuffer) {
+	CreateShared(Ref<VulkanCommandBuffer> commandBuffer)
+	{
 		return CreateRef<VulkanGraphicsContext>(commandBuffer);
 	}
-private:
+
+  private:
 	Ref<VulkanCommandBuffer> m_commandBuffer;
 	VkPipeline m_currentPipeline;
 	VkPipelineLayout m_currentPipelineLayout;

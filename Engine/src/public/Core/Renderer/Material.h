@@ -2,7 +2,8 @@
 #include "Core/Renderer/Shader.h"
 #include "Core/Resources/MaterialAsset.h"
 
-struct MaterialCreateInfo {
+struct MaterialCreateInfo
+{
 	Vector4 albedoColor;
 	Vector4 emissiveColor;
 	float ao = 1.f;
@@ -10,31 +11,37 @@ struct MaterialCreateInfo {
 	float metallic = .5f;
 };
 
-class Material {
-public:
+class Material
+{
+  public:
 	explicit Material() = default;
 	~Material() = default;
 
-	void Create(const MaterialCreateInfo& createInfo);
-	void Create(const MaterialAsset& asset);
+	void Create(const MaterialCreateInfo &createInfo);
+	void Create(const MaterialAsset &asset);
 
 	/**
-	* Get Material flags
-	* 
-	* @returns Material flags
-	*/
-	EMaterialFlags GetFlags() const { return this->m_flags; }
+	 * Get Material flags
+	 *
+	 * @returns Material flags
+	 */
+	EMaterialFlags GetFlags() const
+	{
+		return this->m_flags;
+	}
 
 	/**
-	* Check if Material has specified flag
-	* 
-	* @param flag Flag to find
-	* 
-	* @returns True if flag found
-	*/
+	 * Check if Material has specified flag
+	 *
+	 * @param flag Flag to find
+	 *
+	 * @returns True if flag found
+	 */
 	bool
-	HasFlag(const EMaterialFlags& flag) {
-		if ((this->m_flags & flag) != static_cast<EMaterialFlags>(0)) {
+	HasFlag(const EMaterialFlags &flag)
+	{
+		if ((this->m_flags & flag) != static_cast<EMaterialFlags>(0))
+		{
 			return true;
 		}
 
@@ -51,7 +58,8 @@ public:
 	float m_ao = 1.f;
 	float m_roughness = .5f;
 	float m_metallic = .5f;
-private:
+
+  private:
 	EMaterialFlags m_flags;
 
 	MaterialAsset m_materialAsset;

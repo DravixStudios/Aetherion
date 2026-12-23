@@ -2,8 +2,9 @@
 #include <iostream>
 #include <chrono>
 
-class Time {
-public:
+class Time
+{
+  public:
 	Time();
 
 	void Start();
@@ -13,11 +14,12 @@ public:
 
 	float deltaTime;
 
-	static Time* GetInstance();
-private:
+	static Time *GetInstance();
+
+  private:
 	std::chrono::time_point<std::chrono::high_resolution_clock> m_startTime;
 	std::chrono::time_point<std::chrono::high_resolution_clock> m_currentTime;
 	std::chrono::time_point<std::chrono::high_resolution_clock> m_lastTime;
 
-	static Time* m_instance;
+	static Time *m_instance;
 };

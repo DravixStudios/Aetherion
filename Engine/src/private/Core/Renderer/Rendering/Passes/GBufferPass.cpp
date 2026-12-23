@@ -4,53 +4,52 @@
 #include "Core/Renderer/Shader.h"
 
 /**
-* G-Buffer pass initialization
-* @param device Logical device
-*/
-void
-GBufferPass::Init(Ref<Device> device) {
+ * G-Buffer pass initialization
+ * @param device Logical device
+ */
+void GBufferPass::Init(Ref<Device> device)
+{
 	this->m_device = device;
 	this->m_gbuffer.SetSamples(this->m_sampleCount);
 	this->m_gbuffer.Init(device, 1, 1); // Start with dummy size, will resize later
 }
 
 /**
-* Resizes G-Buffer
-* 
-* @param nWidth Width
-* @param nHeight Height
-*/
-void
-GBufferPass::Resize(uint32_t nWidth, uint32_t nHeight) {
+ * Resizes G-Buffer
+ *
+ * @param nWidth Width
+ * @param nHeight Height
+ */
+void GBufferPass::Resize(uint32_t nWidth, uint32_t nHeight)
+{
 	this->SetDimensions(nWidth, nHeight);
 	this->m_gbuffer.Resize(nWidth, nHeight);
 }
 
 /**
-* Imports G-Buffer resources to the graph
-* 
-* @param graph Render graph
-*/
-void 
-GBufferPass::ImportResources(RenderGraph& graph) {
+ * Imports G-Buffer resources to the graph
+ *
+ * @param graph Render graph
+ */
+void GBufferPass::ImportResources(RenderGraph &graph)
+{
 	this->m_output.albedo = graph.ImportTexture(this->m_gbuffer.GetAlbedo(), this->m_gbuffer.GetAlbedoView());
 	this->m_output.normal = graph.ImportTexture(this->m_gbuffer.GetNormal(), this->m_gbuffer.GetNormalView());
 	this->m_output.orm = graph.ImportTexture(this->m_gbuffer.GetORM(), this->m_gbuffer.GetORMView());
 	this->m_output.emissive = graph.ImportTexture(this->m_gbuffer.GetEmissive(), this->m_gbuffer.GetEmissiveView());
 	this->m_output.bentNormal = graph.ImportTexture(
-		this->m_gbuffer.GetBentNormal(), 
-		this->m_gbuffer.GetBentNormalView()
-	);
+		this->m_gbuffer.GetBentNormal(),
+		this->m_gbuffer.GetBentNormalView());
 	this->m_output.depth = graph.ImportTexture(this->m_gbuffer.GetDepth(), this->m_gbuffer.GetDepthView());
 }
 
 /**
-* Setup the node
-* 
-* @param builder Render graph builder
-*/
-void
-GBufferPass::SetupNode(RenderGraphBuilder& builder) {
+ * Setup the node
+ *
+ * @param builder Render graph builder
+ */
+void GBufferPass::SetupNode(RenderGraphBuilder &builder)
+{
 	/* Use imported textures */
 	builder.UseColorOutput(this->m_output.albedo, EImageLayout::SHADER_READ_ONLY);
 	builder.UseColorOutput(this->m_output.normal, EImageLayout::SHADER_READ_ONLY);
@@ -62,21 +61,22 @@ GBufferPass::SetupNode(RenderGraphBuilder& builder) {
 }
 
 /**
-* Executes the G-Buffer pass
-*/
-void
-GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex) {
+ * Executes the G-Buffer pass
+ */
+void GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext &graphCtx, uint32_t nFrameIndex)
+{
 	context->BindPipeline(this->m_pipeline);
-	
-	const Viewport vp { 0.f, 0.f, static_cast<float>(this->m_nWidth), static_cast<float>(this->m_nHeight), 0.f, 1.f };
-	context->SetViewport(vp);
-	context->SetScissor({ { 0, 0 }, { this->m_nWidth, this->m_nHeight } });
 
-	context->BindDescriptorSets(0, { this->m_sceneSet, this->m_bindlessSet });
+	const Viewport vp{0.f, 0.f, static_cast<float>(this->m_nWidth), static_cast<float>(this->m_nHeight), 0.f, 1.f};
+	context->SetViewport(vp);
+	context->SetScissor({{0, 0}, {this->m_nWidth, this->m_nHeight}});
+
+	context->BindDescriptorSets(0, {this->m_sceneSet, this->m_bindlessSet});
 
 	uint32_t nCurrentOffset = 0;
 
-	struct {
+	struct
+	{
 		uint32_t nWvpAlignment;
 		uint32_t nMaterialAlignment;
 	} pcData;
@@ -86,11 +86,12 @@ GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx,
 
 	context->PushConstants(this->m_pipelineLayout, EShaderStage::VERTEX, 0, sizeof(pcData), &pcData);
 
-	for (uint32_t i = 0; i < this->m_nBlockCount; i++) {
+	for (uint32_t i = 0; i < this->m_nBlockCount; i++)
+	{
 		Ref<GPUBuffer> VBO = this->m_blocks[i].vertexBuffer;
 		Ref<GPUBuffer> IBO = this->m_blocks[i].indexBuffer;
 
-		context->BindVertexBuffers({ VBO });
+		context->BindVertexBuffers({VBO});
 		context->BindIndexBuffer(IBO, EIndexType::UINT32);
 
 		context->DrawIndexedIndirect(
@@ -99,32 +100,29 @@ GBufferPass::Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx,
 			this->m_countBuffer,
 			i * sizeof(uint32_t),
 			this->m_nMaxBatchesPerBlock,
-			sizeof(DrawIndexedIndirectCommand)
-		);
+			sizeof(DrawIndexedIndirectCommand));
 
 		nCurrentOffset += this->m_nMaxBatchesPerBlock * sizeof(DrawIndexedIndirectCommand);
 	}
-
 }
 
 /**
-* Sets Scene data
-* 
-* @param sceneSet Scene Descriptor set
-* @param sceneSetLayout Scene descriptor set layout
-* @param bindlessSet Bindless descriptor set
-* @param bindlessSetLayout Bindless descriptor set layout
-* @param vertexBuffer Scene vertex buffer
-* @param indexBuffer Scene index buffer
-* @param nIndexCount Scene index count
-*/
-void 
-GBufferPass::SetSceneData(
+ * Sets Scene data
+ *
+ * @param sceneSet Scene Descriptor set
+ * @param sceneSetLayout Scene descriptor set layout
+ * @param bindlessSet Bindless descriptor set
+ * @param bindlessSetLayout Bindless descriptor set layout
+ * @param vertexBuffer Scene vertex buffer
+ * @param indexBuffer Scene index buffer
+ * @param nIndexCount Scene index count
+ */
+void GBufferPass::SetSceneData(
 	Ref<DescriptorSet> sceneSet,
 	Ref<DescriptorSetLayout> sceneSetLayout,
 	Ref<DescriptorSet> bindlessSet,
 	Ref<DescriptorSetLayout> bindlessSetLayout,
-	const Vector<MegaBuffer::Block>& blocks,
+	const Vector<MegaBuffer::Block> &blocks,
 	uint32_t nBlockCount,
 	Ref<GPUBuffer> countBuffer,
 	Ref<GPURingBuffer> indirectBuffer,
@@ -132,8 +130,8 @@ GBufferPass::SetSceneData(
 	uint32_t nTotalBatches,
 	uint32_t nMaxBatchesPerBlock,
 	uint32_t nWvpAlignment,
-	uint32_t nMaterialAlignment
-) {
+	uint32_t nMaterialAlignment)
+{
 	this->m_sceneSet = sceneSet;
 	this->m_sceneSetLayout = sceneSetLayout;
 
@@ -155,17 +153,18 @@ GBufferPass::SetSceneData(
 	this->m_nWvpAlignment = nWvpAlignment;
 	this->m_nMaterialAlignment = nMaterialAlignment;
 
-	if (this->m_device && !this->m_pipeline) {
+	if (this->m_device && !this->m_pipeline)
+	{
 		this->CreatePipeline();
 	}
 }
 
-void
-GBufferPass::CreatePipeline() {
-	PipelineLayoutCreateInfo plInfo = { };
-	plInfo.setLayouts = { this->m_sceneSetLayout, this->m_bindlessSetLayout };
+void GBufferPass::CreatePipeline()
+{
+	PipelineLayoutCreateInfo plInfo = {};
+	plInfo.setLayouts = {this->m_sceneSetLayout, this->m_bindlessSetLayout};
 	plInfo.pushConstantRanges = {
-		{ EShaderStage::VERTEX, 0, 2 * sizeof(uint32_t)} // wvpAlignment
+		{EShaderStage::VERTEX, 0, 2 * sizeof(uint32_t)} // wvpAlignment
 	};
 
 	this->m_pipelineLayout = this->m_device->CreatePipelineLayout(plInfo);
@@ -178,27 +177,37 @@ GBufferPass::CreatePipeline() {
 	pixelShader->LoadFromGLSL("shaders/GBufferPass.frag", EShaderStage::FRAGMENT);
 
 	/* Create graphics pipeline */
-	GraphicsPipelineCreateInfo pipelineInfo = { };
-	pipelineInfo.shaders = { vertexShader, pixelShader };
+	GraphicsPipelineCreateInfo pipelineInfo = {};
+	pipelineInfo.shaders = {vertexShader, pixelShader};
 
 	/* Vertex bindings */
 	pipelineInfo.vertexBindings = {
-		{ 0, sizeof(Vertex), false} // Per vertex
+		{0, sizeof(Vertex), false} // Per vertex
 	};
 
 	pipelineInfo.vertexAttributes = {
-		{ 0, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, position)},
-		{ 1, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, normal)},
-		{ 2, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, texCoord)}
-	};
+		{0, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, position)},
+		{1, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, normal)},
+		{2, 0, GPUFormat::RGB32_FLOAT, offsetof(Vertex, texCoord)}};
 
 	/* Multisampling */
-	switch (this->m_sampleCount) {
-		case ESampleCount::SAMPLE_1: pipelineInfo.multisampleState.nSampleCount = 1; break;
-		case ESampleCount::SAMPLE_2: pipelineInfo.multisampleState.nSampleCount = 2; break;
-		case ESampleCount::SAMPLE_4: pipelineInfo.multisampleState.nSampleCount = 4; break;
-		case ESampleCount::SAMPLE_8: pipelineInfo.multisampleState.nSampleCount = 8; break;
-		default: pipelineInfo.multisampleState.nSampleCount = 1; break;
+	switch (this->m_sampleCount)
+	{
+	case ESampleCount::SAMPLE_1:
+		pipelineInfo.multisampleState.nSampleCount = 1;
+		break;
+	case ESampleCount::SAMPLE_2:
+		pipelineInfo.multisampleState.nSampleCount = 2;
+		break;
+	case ESampleCount::SAMPLE_4:
+		pipelineInfo.multisampleState.nSampleCount = 4;
+		break;
+	case ESampleCount::SAMPLE_8:
+		pipelineInfo.multisampleState.nSampleCount = 8;
+		break;
+	default:
+		pipelineInfo.multisampleState.nSampleCount = 1;
+		break;
 	}
 
 	/* Rasterization */
@@ -211,26 +220,25 @@ GBufferPass::CreatePipeline() {
 	pipelineInfo.depthStencilState.depthCompareOp = ECompareOp::LESS;
 
 	/* Color blend (5 attachments, no blending) */
-	ColorBlendAttachment colorBlend = { };
+	ColorBlendAttachment colorBlend = {};
 	colorBlend.bBlendEnable = false;
 	colorBlend.bWriteR = colorBlend.bWriteG = colorBlend.bWriteB = colorBlend.bWriteA = true;
 
 	Vector<ColorBlendAttachment> colorBlendAttachments = {
-		colorBlend, colorBlend, colorBlend, colorBlend
-	};
-	
-	ColorBlendState colorBlendState = { };
+		colorBlend, colorBlend, colorBlend, colorBlend};
+
+	ColorBlendState colorBlendState = {};
 	colorBlendState.attachments = colorBlendAttachments;
 
 	pipelineInfo.colorBlendState = colorBlendState;
 
 	/* Create a compatible render pass */
 	/* TODO: Use dynamic rendering */
-	RenderPassCreateInfo rpInfo = { };
+	RenderPassCreateInfo rpInfo = {};
 	rpInfo.dependencies = GetDefaultSubpassDependencies(true);
 
 	/* Attachment 0: Base color - RGBA16_FLOAT */
-	AttachmentDescription colorAttachment = { };
+	AttachmentDescription colorAttachment = {};
 	colorAttachment.format = GBufferLayout::ALBEDO;
 	colorAttachment.sampleCount = this->m_sampleCount;
 	colorAttachment.initialLayout = EImageLayout::UNDEFINED;
@@ -241,7 +249,7 @@ GBufferPass::CreatePipeline() {
 	colorAttachment.stencilStoreOp = EAttachmentStoreOp::DONT_CARE;
 
 	/* Attachment 1: Normal - RGBA16_FLOAT */
-	AttachmentDescription normalAttachment = { };
+	AttachmentDescription normalAttachment = {};
 	normalAttachment.format = GBufferLayout::NORMAL;
 	normalAttachment.sampleCount = this->m_sampleCount;
 	normalAttachment.initialLayout = EImageLayout::UNDEFINED;
@@ -252,7 +260,7 @@ GBufferPass::CreatePipeline() {
 	normalAttachment.stencilStoreOp = EAttachmentStoreOp::DONT_CARE;
 
 	/* Attachment 2: ORM - RGBA16_FLOAT */
-	AttachmentDescription ormAttachment = { };
+	AttachmentDescription ormAttachment = {};
 	ormAttachment.format = GBufferLayout::ORM;
 	ormAttachment.sampleCount = this->m_sampleCount;
 	ormAttachment.initialLayout = EImageLayout::UNDEFINED;
@@ -263,7 +271,7 @@ GBufferPass::CreatePipeline() {
 	ormAttachment.stencilStoreOp = EAttachmentStoreOp::DONT_CARE;
 
 	/* Attachment 3: Emissive - RGBA16_FLOAT */
-	AttachmentDescription emissiveAttachment = { };
+	AttachmentDescription emissiveAttachment = {};
 	emissiveAttachment.format = GBufferLayout::EMISSIVE;
 	emissiveAttachment.sampleCount = this->m_sampleCount;
 	emissiveAttachment.initialLayout = EImageLayout::UNDEFINED;
@@ -274,7 +282,7 @@ GBufferPass::CreatePipeline() {
 	emissiveAttachment.stencilStoreOp = EAttachmentStoreOp::DONT_CARE;
 
 	/* Attachment 4: Depth */
-	AttachmentDescription depthAttachment = { };
+	AttachmentDescription depthAttachment = {};
 	depthAttachment.format = GBufferLayout::DEPTH;
 	depthAttachment.sampleCount = this->m_sampleCount;
 	depthAttachment.initialLayout = EImageLayout::UNDEFINED;
@@ -287,21 +295,20 @@ GBufferPass::CreatePipeline() {
 	Vector<AttachmentDescription> attachments = {
 		colorAttachment, normalAttachment,
 		ormAttachment, emissiveAttachment,
-		depthAttachment
-	};
+		depthAttachment};
 
 	rpInfo.attachments = attachments;
 
-	SubpassDescription subpass = { };
+	SubpassDescription subpass = {};
 	subpass.colorAttachments = {
-		{ 0, EImageLayout::COLOR_ATTACHMENT },
-		{ 1, EImageLayout::COLOR_ATTACHMENT },
-		{ 2, EImageLayout::COLOR_ATTACHMENT },
-		{ 3, EImageLayout::COLOR_ATTACHMENT },
+		{0, EImageLayout::COLOR_ATTACHMENT},
+		{1, EImageLayout::COLOR_ATTACHMENT},
+		{2, EImageLayout::COLOR_ATTACHMENT},
+		{3, EImageLayout::COLOR_ATTACHMENT},
 	};
 	subpass.bHasDepthStencil = true;
-	subpass.depthStencilAttachment = { 4, EImageLayout::DEPTH_STENCIL_ATTACHMENT };
-	rpInfo.subpasses = { subpass };
+	subpass.depthStencilAttachment = {4, EImageLayout::DEPTH_STENCIL_ATTACHMENT};
+	rpInfo.subpasses = {subpass};
 
 	this->m_compatRenderPass = this->m_device->CreateRenderPass(rpInfo);
 
@@ -310,8 +317,7 @@ GBufferPass::CreatePipeline() {
 		GBufferLayout::ALBEDO,
 		GBufferLayout::NORMAL,
 		GBufferLayout::ORM,
-		GBufferLayout::EMISSIVE
-	};
+		GBufferLayout::EMISSIVE};
 
 	pipelineInfo.depthFormat = GBufferLayout::DEPTH;
 	pipelineInfo.renderPass = this->m_compatRenderPass;

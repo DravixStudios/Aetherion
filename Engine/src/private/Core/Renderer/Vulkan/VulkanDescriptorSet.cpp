@@ -1,19 +1,23 @@
 #include "Core/Renderer/Vulkan/VulkanDescriptorSet.h"
 
-VulkanDescriptorSet::VulkanDescriptorSet(VkDevice device) 
-	: DescriptorSet::DescriptorSet(), 
-	m_device(device), m_descriptorSet(VK_NULL_HANDLE) {}
+VulkanDescriptorSet::VulkanDescriptorSet(VkDevice device)
+	: DescriptorSet::DescriptorSet(),
+	  m_device(device), m_descriptorSet(VK_NULL_HANDLE)
+{
+}
 
-VulkanDescriptorSet::~VulkanDescriptorSet() {
-	if (this->m_descriptorSet != VK_NULL_HANDLE && this->m_poolRef) {
+VulkanDescriptorSet::~VulkanDescriptorSet()
+{
+	if (this->m_descriptorSet != VK_NULL_HANDLE && this->m_poolRef)
+	{
 		VkDescriptorPool vkPool = this->m_poolRef.As<VulkanDescriptorPool>()->GetVkPool();
 		vkFreeDescriptorSets(this->m_device, vkPool, 1, &this->m_descriptorSet);
 	}
 }
 
 /* Allocates our descriptor set */
-void
-VulkanDescriptorSet::Allocate(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout) {
+void VulkanDescriptorSet::Allocate(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout)
+{
 	Ref<VulkanDescriptorPool> vkDescriptorPool = pool.As<VulkanDescriptorPool>();
 	Ref<VulkanDescriptorSetLayout> vkLayout = layout.As<VulkanDescriptorSetLayout>();
 
@@ -22,42 +26,40 @@ VulkanDescriptorSet::Allocate(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout>
 	const VkDescriptorSetLayout vkLayoutHandle = vkLayout->GetVkLayout();
 
 	/* Descriptor set allocation */
-	VkDescriptorSetAllocateInfo allocInfo = { };
+	VkDescriptorSetAllocateInfo allocInfo = {};
 	allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
 	allocInfo.descriptorPool = vkPool;
 	allocInfo.descriptorSetCount = 1;
 	allocInfo.pSetLayouts = &vkLayoutHandle;
 
 	VK_CHECK(
-		vkAllocateDescriptorSets(this->m_device, &allocInfo, &this->m_descriptorSet), 
-		"Failed allocating descriptor sets"
-	);
+		vkAllocateDescriptorSets(this->m_device, &allocInfo, &this->m_descriptorSet),
+		"Failed allocating descriptor sets");
 
 	this->m_layout = layout;
 }
 
 /**
-* Creates our descriptor set
-* from an existing VkDescriptorSet
-* 
-* NOTE: Descriptor pool and Descriptor set layout
-* will not be defined
-*/
-void 
-VulkanDescriptorSet::CreateFromExisting(VkDescriptorSet set) {
+ * Creates our descriptor set
+ * from an existing VkDescriptorSet
+ *
+ * NOTE: Descriptor pool and Descriptor set layout
+ * will not be defined
+ */
+void VulkanDescriptorSet::CreateFromExisting(VkDescriptorSet set)
+{
 	this->m_descriptorSet = set;
 }
 
 /* Adds a buffer for writing */
-void 
-VulkanDescriptorSet::WriteBuffer(
+void VulkanDescriptorSet::WriteBuffer(
 	uint32_t nBinding,
 	uint32_t nArrayElement,
-	const DescriptorBufferInfo& bufferInfo
-) {
+	const DescriptorBufferInfo &bufferInfo)
+{
 	Ref<VulkanBuffer> vkBuffer = bufferInfo.buffer.As<VulkanBuffer>();
 
-	VkDescriptorBufferInfo buffInfo = { };
+	VkDescriptorBufferInfo buffInfo = {};
 	buffInfo.buffer = vkBuffer->GetVkBuffer();
 	buffInfo.offset = bufferInfo.nOffset;
 	buffInfo.range = bufferInfo.nRange == 0 ? VK_WHOLE_SIZE : bufferInfo.nRange;
@@ -67,7 +69,7 @@ VulkanDescriptorSet::WriteBuffer(
 	bufferVec.push_back(buffInfo);
 	this->m_bufferInfos.push_back(bufferVec);
 
-	VkWriteDescriptorSet write = { };
+	VkWriteDescriptorSet write = {};
 	write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 	write.dstBinding = nBinding;
 	write.dstArrayElement = nArrayElement;
@@ -76,24 +78,27 @@ VulkanDescriptorSet::WriteBuffer(
 	write.pBufferInfo = this->m_bufferInfos.back().data();
 
 	/* (EBufferType -> VkDescriptorType) */
-	const DescriptorSetLayoutCreateInfo& layoutInfo = this->m_layout->GetCreateInfo();
+	const DescriptorSetLayoutCreateInfo &layoutInfo = this->m_layout->GetCreateInfo();
 	VkDescriptorType expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
-	for (const DescriptorSetLayoutBinding& binding : layoutInfo.bindings) {
-		if (binding.nBinding == nBinding) {
-			switch (binding.descriptorType) {
-				case EDescriptorType::UNIFORM_BUFFER:
-					expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-					break;
-				case EDescriptorType::UNIFORM_BUFFER_DYNAMIC:
-					expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
-					break;
-				case EDescriptorType::STORAGE_BUFFER:
-					expectedType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-					break;
-				case EDescriptorType::STORAGE_BUFFER_DYNAMIC:
-					expectedType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
-					break;
+	for (const DescriptorSetLayoutBinding &binding : layoutInfo.bindings)
+	{
+		if (binding.nBinding == nBinding)
+		{
+			switch (binding.descriptorType)
+			{
+			case EDescriptorType::UNIFORM_BUFFER:
+				expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+				break;
+			case EDescriptorType::UNIFORM_BUFFER_DYNAMIC:
+				expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
+				break;
+			case EDescriptorType::STORAGE_BUFFER:
+				expectedType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+				break;
+			case EDescriptorType::STORAGE_BUFFER_DYNAMIC:
+				expectedType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER_DYNAMIC;
+				break;
 			}
 			break;
 		}
@@ -101,20 +106,18 @@ VulkanDescriptorSet::WriteBuffer(
 
 	write.descriptorType = expectedType;
 
-
 	this->m_pendingWrites.push_back(write);
 }
 
 /* Adds a texture for writing */
-void 
-VulkanDescriptorSet::WriteTexture(
-	uint32_t nBinding, 
-	uint32_t nArrayElement, 
-	const DescriptorImageInfo& imageInfo
-) {
+void VulkanDescriptorSet::WriteTexture(
+	uint32_t nBinding,
+	uint32_t nArrayElement,
+	const DescriptorImageInfo &imageInfo)
+{
 	Ref<VulkanTexture> vkTexture = imageInfo.texture.As<VulkanTexture>();
 
-	VkDescriptorImageInfo imgInfo = { };
+	VkDescriptorImageInfo imgInfo = {};
 	imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 	imgInfo.imageView = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
 	imgInfo.sampler = imageInfo.sampler.As<VulkanSampler>()->GetVkSampler();
@@ -124,7 +127,7 @@ VulkanDescriptorSet::WriteTexture(
 	imageVec.push_back(imgInfo);
 	this->m_imageInfos.push_back(imageVec);
 
-	VkWriteDescriptorSet write = { };
+	VkWriteDescriptorSet write = {};
 	write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 	write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
 	write.dstSet = this->m_descriptorSet;
@@ -136,8 +139,8 @@ VulkanDescriptorSet::WriteTexture(
 	this->m_pendingWrites.push_back(write);
 }
 
-/* 
-	Adds many buffers for writing 
+/*
+	Adds many buffers for writing
 
 	Notes:
 		- The buffer will be binded at the specified binding
@@ -146,20 +149,20 @@ VulkanDescriptorSet::WriteTexture(
 
 		E.g: nFirstArrayElement: 0. Buffer count: 5. [0, 4]
 */
-void 
-VulkanDescriptorSet::WriteBuffers(
-	uint32_t nBinding, 
-	uint32_t nFirstArrayElement, 
-	const Vector<DescriptorBufferInfo>& bufferInfos, 
-	EBufferType bufferType
-) {
+void VulkanDescriptorSet::WriteBuffers(
+	uint32_t nBinding,
+	uint32_t nFirstArrayElement,
+	const Vector<DescriptorBufferInfo> &bufferInfos,
+	EBufferType bufferType)
+{
 	Vector<VkDescriptorBufferInfo> bufferVec;
 	bufferVec.reserve(bufferInfos.size());
 
-	for (const DescriptorBufferInfo& bufferInfo : bufferInfos) {
+	for (const DescriptorBufferInfo &bufferInfo : bufferInfos)
+	{
 		Ref<VulkanBuffer> vkBuffer = bufferInfo.buffer.As<VulkanBuffer>();
 
-		VkDescriptorBufferInfo buffInfo = { };
+		VkDescriptorBufferInfo buffInfo = {};
 		buffInfo.buffer = vkBuffer->GetVkBuffer();
 		buffInfo.offset = bufferInfo.nOffset;
 		buffInfo.range = bufferInfo.nRange == 0 ? VK_WHOLE_SIZE : bufferInfo.nRange;
@@ -168,7 +171,7 @@ VulkanDescriptorSet::WriteBuffers(
 	}
 	this->m_bufferInfos.push_back(bufferVec);
 
-	VkWriteDescriptorSet write = { };
+	VkWriteDescriptorSet write = {};
 	write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 	write.dstSet = this->m_descriptorSet;
 	write.dstBinding = nBinding;
@@ -177,12 +180,15 @@ VulkanDescriptorSet::WriteBuffers(
 	write.pBufferInfo = this->m_bufferInfos.back().data();
 
 	/* (EBufferType -> VkDescriptorType) */
-	const auto& layoutInfo = this->m_layout->GetCreateInfo();
+	const auto &layoutInfo = this->m_layout->GetCreateInfo();
 	VkDescriptorType expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 
-	for (const auto& binding : layoutInfo.bindings) {
-		if (binding.nBinding == nBinding) {
-			switch (binding.descriptorType) {
+	for (const auto &binding : layoutInfo.bindings)
+	{
+		if (binding.nBinding == nBinding)
+		{
+			switch (binding.descriptorType)
+			{
 			case EDescriptorType::UNIFORM_BUFFER:
 				expectedType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 				break;
@@ -212,13 +218,13 @@ VulkanDescriptorSet::WriteBuffers(
 
 	Notes: Same notes as in VulkanDescriptorSet::WriteBuffers
 */
-void 
-VulkanDescriptorSet::WriteTextures(
-	uint32_t nBinding, 
-	uint32_t nFirstArrayElement, 
-	const Vector<DescriptorImageInfo>& imageInfos
-) {
-	if (imageInfos.empty()) {
+void VulkanDescriptorSet::WriteTextures(
+	uint32_t nBinding,
+	uint32_t nFirstArrayElement,
+	const Vector<DescriptorImageInfo> &imageInfos)
+{
+	if (imageInfos.empty())
+	{
 		ASSERT_DESC(false, "VulkanDescriptorSet::WriteTextures called with no image infos");
 		return;
 	}
@@ -229,10 +235,11 @@ VulkanDescriptorSet::WriteTextures(
 	// TODO: Iterate through each descriptor to get the type
 	const EDescriptorType descriptorType = imageInfos[0].descriptorType;
 
-	for (const DescriptorImageInfo& imageInfo : imageInfos) {
+	for (const DescriptorImageInfo &imageInfo : imageInfos)
+	{
 		Ref<VulkanTexture> vkTexture = imageInfo.texture.As<VulkanTexture>();
 
-		VkDescriptorImageInfo imgInfo = { };
+		VkDescriptorImageInfo imgInfo = {};
 		imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 		imgInfo.imageView = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
 		imgInfo.sampler = imageInfo.sampler != nullptr ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : nullptr;
@@ -241,7 +248,7 @@ VulkanDescriptorSet::WriteTextures(
 	}
 	this->m_imageInfos.push_back(imageVec);
 
-	VkWriteDescriptorSet write = { };
+	VkWriteDescriptorSet write = {};
 	write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 	write.dstSet = this->m_descriptorSet;
 	write.dstBinding = nBinding;
@@ -260,9 +267,10 @@ VulkanDescriptorSet::WriteTextures(
 		- m_bufferInfos
 		- m_imageInfos
 */
-void 
-VulkanDescriptorSet::UpdateWrites() {
-	if (!this->m_pendingWrites.empty()) {
+void VulkanDescriptorSet::UpdateWrites()
+{
+	if (!this->m_pendingWrites.empty())
+	{
 		vkUpdateDescriptorSets(this->m_device, this->m_pendingWrites.size(), this->m_pendingWrites.data(), 0, nullptr);
 
 		this->m_pendingWrites.clear();

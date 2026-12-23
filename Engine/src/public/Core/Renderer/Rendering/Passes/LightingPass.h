@@ -3,9 +3,11 @@
 #include "Core/Renderer/Rendering/Passes/GBufferPass.h"
 #include "Core/Renderer/Rendering/DebugViewDefs.h"
 
-class LightingPass : public BasePass {
-public:
-	struct Input {
+class LightingPass : public BasePass
+{
+  public:
+	struct Input
+	{
 		TextureHandle albedo;
 		TextureHandle normal;
 		TextureHandle orm;
@@ -13,12 +15,14 @@ public:
 		TextureHandle depth;
 	};
 
-	struct Output {
+	struct Output
+	{
 		TextureHandle hdrOutput;
 		TextureHandle bloomThreshold;
 	};
 
-	struct LightingPushConstants {
+	struct LightingPushConstants
+	{
 		GPUMath::Mat4 invViewProjection;
 		Vector4 cameraPosition;
 		Vector3 sunDirection;
@@ -29,10 +33,10 @@ public:
 
 	void Init(Ref<Device> device) override;
 	void Init(Ref<Device> device, uint32_t nFramesInFlight);
-	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex = 0) override;
+	void SetupNode(RenderGraphBuilder &builder) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext &graphCtx, uint32_t nFrameIndex = 0) override;
 
-	void SetInput(const GBufferPass::Output& gbOutput);
+	void SetInput(const GBufferPass::Output &gbOutput);
 	void SetGBufferDescriptorSet(Ref<DescriptorSet> set);
 	void SetLightData(
 		Ref<ImageView> irradiance,
@@ -42,27 +46,39 @@ public:
 		Ref<GPUBuffer> indexBuffer,
 		Ref<Sampler> cubeSampler,
 		Ref<Sampler> linearSampler,
-		uint32_t nIndexCount
-	);
-	
-	void SetCameraData(const Vector3& position, const GPUMath::Mat4& invViewProjection);
+		uint32_t nIndexCount);
+
+	void SetCameraData(const Vector3 &position, const GPUMath::Mat4 &invViewProjection);
 
 	void SetShadowData(
 		Ref<GPUTexture> shadowArray,
-		Ref<ImageView> shadowArrayView, 
-		Ref<Sampler> shadowSampler, 
-		Ref<GPURingBuffer> cascadeBuff
-	);
+		Ref<ImageView> shadowArrayView,
+		Ref<Sampler> shadowSampler,
+		Ref<GPURingBuffer> cascadeBuff);
 
-	void SetSunData(const Vector3& sunDirection, float sunIntensity);
+	void SetSunData(const Vector3 &sunDirection, float sunIntensity);
 
-	void SetDebugView(EDebugViewType type, DebugView view) { this->m_debugViewType = type; this->m_debugView = view; }
+	void SetDebugView(EDebugViewType type, DebugView view)
+	{
+		this->m_debugViewType = type;
+		this->m_debugView = view;
+	}
 
-	void SetSampleCount(ESampleCount sampleCount) { this->m_sampleCount = sampleCount; }
-	bool IsMultiSampled() const { return this->m_sampleCount != ESampleCount::SAMPLE_1; }
+	void SetSampleCount(ESampleCount sampleCount)
+	{
+		this->m_sampleCount = sampleCount;
+	}
+	bool IsMultiSampled() const
+	{
+		return this->m_sampleCount != ESampleCount::SAMPLE_1;
+	}
 
-	Output GetOutput() const { return this->m_output; }
-private:
+	Output GetOutput() const
+	{
+		return this->m_output;
+	}
+
+  private:
 	Input m_input;
 	Output m_output;
 	Ref<DescriptorSet> m_gbufferSet;
@@ -95,7 +111,7 @@ private:
 	Ref<DescriptorSetLayout> m_shadowSetLayout;
 	Ref<DescriptorSet> m_shadowSet;
 	Ref<DescriptorPool> m_shadowPool;
-	
+
 	Vector3 m_sunDirection = Vector3(1.f);
 	float m_sunIntensity = 0.f;
 

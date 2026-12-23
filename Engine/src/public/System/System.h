@@ -10,12 +10,13 @@ using Socket = uintptr_t;
 using Socket = int;
 #endif
 
-namespace System {
-    int GetSelfPID();
-    void InstallExceptionHandler();
+namespace System
+{
+int GetSelfPID();
+void InstallExceptionHandler();
 
-    void InitializeHeartbeatSocket();
-    int SpawnProcess(const String& executable);
+void InitializeHeartbeatSocket();
+int SpawnProcess(const String &executable);
 
-    static Socket heartbeatSocket = 0;
-}
+static Socket heartbeatSocket = 0;
+} // namespace System

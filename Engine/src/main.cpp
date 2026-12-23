@@ -5,10 +5,10 @@
 #include "System/System.h"
 
 #if defined(LOGGING_USE_SPDLOG)
-	#include <spdlog/spdlog.h>
+#include <spdlog/spdlog.h>
 #endif
 
-Core* g_core = nullptr;
+Core *g_core = nullptr;
 
 #define VERSION_MAJOR 0
 #define VERSION_MINOR 2
@@ -24,7 +24,8 @@ Core* g_core = nullptr;
 
 void SetupExceptionHandler();
 
-int main() {
+int main()
+{
 	g_core = Core::GetInstance();
 
 #if defined(LOGGING_USE_SPDLOG)
@@ -38,7 +39,8 @@ int main() {
 
 	// SetupExceptionHandler();
 
-	if (g_core == nullptr) {
+	if (g_core == nullptr)
+	{
 		spdlog::error("Failed to get the Core instance");
 		return 1;
 	}
@@ -49,8 +51,8 @@ int main() {
 	return 0;
 }
 
-void
-SetupExceptionHandler() {
+void SetupExceptionHandler()
+{
 	System::SpawnProcess(EXCEPTION_HANDLER_PATH);
 	System::InstallExceptionHandler();
 	System::InitializeHeartbeatSocket();

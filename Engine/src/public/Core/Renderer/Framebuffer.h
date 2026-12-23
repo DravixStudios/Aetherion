@@ -4,7 +4,8 @@
 #include "Core/Renderer/RenderPass.h"
 #include "Core/Renderer/ImageView.h"
 
-struct FramebufferCreateInfo {
+struct FramebufferCreateInfo
+{
 	Ref<RenderPass> renderPass;
 	Vector<Ref<ImageView>> attachments;
 	uint32_t nWidth;
@@ -12,13 +13,14 @@ struct FramebufferCreateInfo {
 	uint32_t nLayers = 1;
 };
 
-class Framebuffer {
-public:
-	static constexpr const char* CLASS_NAME = "Framebuffer";
+class Framebuffer
+{
+  public:
+	static constexpr const char *CLASS_NAME = "Framebuffer";
 
 	using Ptr = Ref<Framebuffer>;
 
 	virtual ~Framebuffer() = default;
 
-	virtual void Create(const FramebufferCreateInfo& createInfo) = 0;
+	virtual void Create(const FramebufferCreateInfo &createInfo) = 0;
 };

@@ -8,28 +8,33 @@
 #include "Core/Renderer/Vulkan/VulkanHelpers.h"
 #include "Core/Renderer/Vulkan/VulkanDevice.h"
 
-class VulkanBuffer : public GPUBuffer {
-public:
+class VulkanBuffer : public GPUBuffer
+{
+  public:
 	using Ptr = Ref<VulkanBuffer>;
 
 	explicit VulkanBuffer(Ref<VulkanDevice> device);
 	~VulkanBuffer() override;
 
-	void Create(const BufferCreateInfo& createInfo, const String& debugName = "GPUBuffer") override;
+	void Create(const BufferCreateInfo &createInfo, const String &debugName = "GPUBuffer") override;
 
-	void* Map() override;
+	void *Map() override;
 	void Unmap() override;
 
 	void CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize, uint32_t nOffset = 0) override;
 
-	VkBuffer GetVkBuffer() const { return this->m_buffer; }
+	VkBuffer GetVkBuffer() const
+	{
+		return this->m_buffer;
+	}
 
 	static Ptr
-	CreateShared(Ref<VulkanDevice> device) {
+	CreateShared(Ref<VulkanDevice> device)
+	{
 		return CreateRef<VulkanBuffer>(device);
 	}
 
-private:
+  private:
 	Ref<VulkanDevice> m_device;
 	VkBuffer m_buffer;
 	VkDeviceMemory m_memory;

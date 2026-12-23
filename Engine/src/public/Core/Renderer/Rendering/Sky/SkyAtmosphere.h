@@ -14,26 +14,35 @@
 
 static constexpr uint32_t SKYBOX_FACE_SIZE = 1024;
 
-class SkyAtmosphere {
-public:
+class SkyAtmosphere
+{
+  public:
 	~SkyAtmosphere() = default;
 
 	void Init(Ref<Device> device, uint32_t nFramesInFlight);
 	void Update(Ref<GraphicsContext> context, uint32_t nFrameIdx);
 
-	void SetSunDirection(const Vector3& sunDir);
-	void SetViewProjection(const GPUMath::Mat4& view, const GPUMath::Mat4& proj);
+	void SetSunDirection(const Vector3 &sunDir);
+	void SetViewProjection(const GPUMath::Mat4 &view, const GPUMath::Mat4 &proj);
 
-	Ref<GPUTexture> GetSkyboxTexture() const { return m_skybox; }
-	Ref<ImageView> GetSkyboxView() const { return m_skyboxView; }
+	Ref<GPUTexture> GetSkyboxTexture() const
+	{
+		return m_skybox;
+	}
+	Ref<ImageView> GetSkyboxView() const
+	{
+		return m_skyboxView;
+	}
 
-private:
-	struct CameraData {
+  private:
+	struct CameraData
+	{
 		GPUMath::Mat4 view;
 		GPUMath::Mat4 proj;
 	};
 
-	struct SunData {
+	struct SunData
+	{
 		Vector3 sunDir;
 		float sunHeight;
 	};

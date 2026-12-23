@@ -1,19 +1,21 @@
 #include "Core/Renderer/Vulkan/VulkanImGuiImpl.h"
 
-VulkanImGuiImpl::VulkanImGuiImpl(Ref<VulkanDevice> device) 
-	: m_device(device) {}
+VulkanImGuiImpl::VulkanImGuiImpl(Ref<VulkanDevice> device)
+	: m_device(device)
+{
+}
 
 /**
-* Creates Vulkan ImGUI implementation
-* 
-* @param createInfo ImGUI implementation create info
-*/
-void
-VulkanImGuiImpl::Create(const ImGuiImplCreateInfo& createInfo) {
+ * Creates Vulkan ImGUI implementation
+ *
+ * @param createInfo ImGUI implementation create info
+ */
+void VulkanImGuiImpl::Create(const ImGuiImplCreateInfo &createInfo)
+{
 	this->m_pWindow = createInfo.pWindow;
 	this->m_pool = createInfo.descriptorPool;
 
-	ImGui_ImplVulkan_InitInfo initInfo = { };
+	ImGui_ImplVulkan_InitInfo initInfo = {};
 	initInfo.ApiVersion = VK_API_VERSION_1_3;
 	initInfo.Instance = this->m_device->GetVkInstance();
 	initInfo.PhysicalDevice = this->m_device->GetVkPhysicalDevice();
@@ -36,47 +38,46 @@ VulkanImGuiImpl::Create(const ImGuiImplCreateInfo& createInfo) {
 }
 
 /**
-* Starts a new ImGUI frame
-*/
-void
-VulkanImGuiImpl::NewFrame() {
+ * Starts a new ImGUI frame
+ */
+void VulkanImGuiImpl::NewFrame()
+{
 	ImGui_ImplVulkan_NewFrame();
 	ImGui_ImplGlfw_NewFrame();
 	ImGui::NewFrame();
 }
 
 /**
-* Renders the GUI
-* 
-* @param context Graphics context
-*/
-void
-VulkanImGuiImpl::Render(Ref<GraphicsContext> context) {
+ * Renders the GUI
+ *
+ * @param context Graphics context
+ */
+void VulkanImGuiImpl::Render(Ref<GraphicsContext> context)
+{
 	Ref<CommandBuffer> commandBuff = context->GetCommandBuffer();
 
 	ImGui::Render();
 	ImGui_ImplVulkan_RenderDrawData(
 		ImGui::GetDrawData(),
-		commandBuff.As<VulkanCommandBuffer>()->GetVkCommandBuffer()
-	);
+		commandBuff.As<VulkanCommandBuffer>()->GetVkCommandBuffer());
 
 	ImGui::UpdatePlatformWindows();
 	ImGui::RenderPlatformWindowsDefault();
 }
 
 /**
-* Registers a texture in imgui
-* 
-* @param sampler Image sampler
-* @param imageView Image view
-* @param imageLayout Image layout
-*/
-Ref<DescriptorSet> 
+ * Registers a texture in imgui
+ *
+ * @param sampler Image sampler
+ * @param imageView Image view
+ * @param imageLayout Image layout
+ */
+Ref<DescriptorSet>
 VulkanImGuiImpl::AddTexture(
 	Ref<Sampler> sampler,
 	Ref<ImageView> imageView,
-	EImageLayout imageLayout
-) {
+	EImageLayout imageLayout)
+{
 	Ref<VulkanSampler> vkSampler = sampler.As<VulkanSampler>();
 	Ref<VulkanImageView> vkView = imageView.As<VulkanImageView>();
 	VkImageLayout vkLayout = VulkanHelpers::ConvertImageLayout(imageLayout);
@@ -84,8 +85,7 @@ VulkanImGuiImpl::AddTexture(
 	VkDescriptorSet vkDescriptorSet = ImGui_ImplVulkan_AddTexture(
 		vkSampler->GetVkSampler(),
 		vkView->GetVkImageView(),
-		vkLayout
-	);
+		vkLayout);
 
 	Ref<DescriptorSet> set = this->m_device->CreateDescriptorSet(vkDescriptorSet);
 
@@ -93,43 +93,42 @@ VulkanImGuiImpl::AddTexture(
 }
 
 /**
-* Removes a texture from imgui
-* 
-* @param set Descriptor set
-*/
-void 
-VulkanImGuiImpl::RemoveTexture(Ref<DescriptorSet> set) {
+ * Removes a texture from imgui
+ *
+ * @param set Descriptor set
+ */
+void VulkanImGuiImpl::RemoveTexture(Ref<DescriptorSet> set)
+{
 	Ref<VulkanDescriptorSet> vkSet = set.As<VulkanDescriptorSet>();
 
 	ImGui_ImplVulkan_RemoveTexture(vkSet->GetVkSet());
 }
 
 /**
-* Executes ImGui::Image
-* 
-* @param descriptorSet Descriptor set returned by AddTexture
-* @param imageSize Image size
-*/
-void 
-VulkanImGuiImpl::Image(Ref<DescriptorSet> descriptorSet, ImVec2 imageSize) {
+ * Executes ImGui::Image
+ *
+ * @param descriptorSet Descriptor set returned by AddTexture
+ * @param imageSize Image size
+ */
+void VulkanImGuiImpl::Image(Ref<DescriptorSet> descriptorSet, ImVec2 imageSize)
+{
 	Ref<VulkanDescriptorSet> vkSet = descriptorSet.As<VulkanDescriptorSet>();
 	ImGui::Image(
 		reinterpret_cast<ImTextureID>(vkSet->GetVkSet()),
-		imageSize
-	);
+		imageSize);
 }
 
 /**
-* Executes ImGui::ImageButton
-* 
-* @param descriptorSet Descriptor set returned by AddTexture
-* @param label Button label
-* @param size Button size
-* 
-* @returns True if button has been pressed
-*/
-bool
-VulkanImGuiImpl::ImageButton(Ref<DescriptorSet> descriptorSet, const String& label, ImVec2 size) {
+ * Executes ImGui::ImageButton
+ *
+ * @param descriptorSet Descriptor set returned by AddTexture
+ * @param label Button label
+ * @param size Button size
+ *
+ * @returns True if button has been pressed
+ */
+bool VulkanImGuiImpl::ImageButton(Ref<DescriptorSet> descriptorSet, const String &label, ImVec2 size)
+{
 	const ImVec2 pos = ImGui::GetCursorScreenPos();
 
 	/* Create an invisible button */
@@ -143,14 +142,14 @@ VulkanImGuiImpl::ImageButton(Ref<DescriptorSet> descriptorSet, const String& lab
 	const ImU32 hoverColor = ImGui::GetColorU32(ImGuiCol_ButtonHovered);
 
 	/* Get window draw list */
-	ImDrawList* draw = ImGui::GetWindowDrawList();
-	if (bHovered) {
+	ImDrawList *draw = ImGui::GetWindowDrawList();
+	if (bHovered)
+	{
 		draw->AddRectFilled(
 			pos,
-			ImVec2{ pos.x + size.x, pos.y + size.y },
+			ImVec2{pos.x + size.x, pos.y + size.y},
 			hoverColor,
-			4.f
-		);
+			4.f);
 	}
 
 	/* Add image to draw list */
@@ -161,8 +160,7 @@ VulkanImGuiImpl::ImageButton(Ref<DescriptorSet> descriptorSet, const String& lab
 		draw->AddImage(
 			reinterpret_cast<ImTextureID>(vkSet->GetVkSet()),
 			pos,
-			ImVec2{ pos.x + size.x, pos.y + size.y }
-		);
+			ImVec2{pos.x + size.x, pos.y + size.y});
 	}
 
 	/* Add label */
@@ -170,8 +168,7 @@ VulkanImGuiImpl::ImageButton(Ref<DescriptorSet> descriptorSet, const String& lab
 	draw->AddText(
 		ImVec2(pos.x + (size.x - textWidth) * 0.5f, pos.y + size.y + 2),
 		ImGui::GetColorU32(ImGuiCol_Text),
-		label.c_str()
-	);
+		label.c_str());
 
 	return bDoubleClick;
 }

@@ -5,7 +5,8 @@
 #include "Core/Containers.h"
 #include "Core/Renderer/Shader.h"
 
-enum class EDescriptorType {
+enum class EDescriptorType
+{
 	SAMPLER,
 	COMBINED_IMAGE_SAMPLER,
 	SAMPLED_IMAGE,
@@ -19,7 +20,8 @@ enum class EDescriptorType {
 	INPUT_ATTACHMENT
 };
 
-struct DescriptorSetLayoutBinding {
+struct DescriptorSetLayoutBinding
+{
 	uint32_t nBinding;
 	EDescriptorType descriptorType;
 	uint32_t nDescriptorCount;
@@ -27,23 +29,32 @@ struct DescriptorSetLayoutBinding {
 	bool bUpdateAfterBind = false; // For bindless
 };
 
-struct DescriptorSetLayoutCreateInfo {
+struct DescriptorSetLayoutCreateInfo
+{
 	Vector<DescriptorSetLayoutBinding> bindings;
 	bool bUpdateAfterBind = false; // If the whole set supports update after bind
 };
 
-class DescriptorSetLayout {
-public:
+class DescriptorSetLayout
+{
+  public:
 	using Ptr = Ref<DescriptorSetLayout>;
 
-	static constexpr const char* CLASS_NAME = "DescriptorSetLayout";
+	static constexpr const char *CLASS_NAME = "DescriptorSetLayout";
 
 	DescriptorSetLayout() = default;
 	virtual ~DescriptorSetLayout() = default;
 
-	virtual void Create(const DescriptorSetLayoutCreateInfo& createInfo) { this->m_createInfo = createInfo; }
+	virtual void Create(const DescriptorSetLayoutCreateInfo &createInfo)
+	{
+		this->m_createInfo = createInfo;
+	}
 
-	const DescriptorSetLayoutCreateInfo& GetCreateInfo() const { return this->m_createInfo; }
-protected:
+	const DescriptorSetLayoutCreateInfo &GetCreateInfo() const
+	{
+		return this->m_createInfo;
+	}
+
+  protected:
 	DescriptorSetLayoutCreateInfo m_createInfo;
 };

@@ -10,27 +10,36 @@
 class Device;
 class VulkanDevice;
 
-class VulkanTexture : public GPUTexture {
-public:
+class VulkanTexture : public GPUTexture
+{
+  public:
 	using Ptr = Ref<VulkanTexture>;
 
 	explicit VulkanTexture(Ref<VulkanDevice> device);
 	~VulkanTexture() override;
 
-	void Create(const TextureCreateInfo& createInfo, const String& debugName = "GPUTexture") override;
-	void Create(const VkImage& image);
+	void Create(const TextureCreateInfo &createInfo, const String &debugName = "GPUTexture") override;
+	void Create(const VkImage &image);
 
-	VkImage GetVkImage() const { return this->m_image; }
+	VkImage GetVkImage() const
+	{
+		return this->m_image;
+	}
 
-	uint32_t GetSize() const { return this->m_nSize; };
+	uint32_t GetSize() const
+	{
+		return this->m_nSize;
+	};
 
 	void Reset() override;
 
 	static Ptr
-	CreateShared(Ref<VulkanDevice> device) {
+	CreateShared(Ref<VulkanDevice> device)
+	{
 		return CreateRef<VulkanTexture>(device);
 	}
-private:
+
+  private:
 	Ref<VulkanDevice> m_device;
 	VkImage m_image;
 	VkDeviceMemory m_memory;

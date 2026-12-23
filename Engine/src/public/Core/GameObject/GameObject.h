@@ -9,22 +9,24 @@
 
 #include "Core/Resources/GameObjectAsset.h"
 
-class GameObject {
-public:
+class GameObject
+{
+  public:
 	GameObject(String name);
 
 	String GetName();
 
 	virtual void Start();
 	virtual void Update();
-	Map<String, Component*> GetComponents();
-	void AddComponent(String name, Component* component);
+	Map<String, Component *> GetComponents();
+	void AddComponent(String name, Component *component);
 
-	void SetupFromAsset(const GameObjectAsset& asset);
+	void SetupFromAsset(const GameObjectAsset &asset);
 
 	Transform transform;
-private:
+
+  private:
 	String m_name;
-	
-	Map<String, Component*> m_components;
+
+	Map<String, Component *> m_components;
 };

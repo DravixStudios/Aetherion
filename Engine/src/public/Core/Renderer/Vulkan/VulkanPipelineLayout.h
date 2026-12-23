@@ -7,23 +7,32 @@
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
-class VulkanPipelineLayout : public PipelineLayout {
-public:
+class VulkanPipelineLayout : public PipelineLayout
+{
+  public:
 	using Ptr = Ref<VulkanPipelineLayout>;
 
 	explicit VulkanPipelineLayout(VkDevice device);
 	~VulkanPipelineLayout() override;
 
-	void Create(const PipelineLayoutCreateInfo& createInfo) override;
-	void Create(VkPipelineLayout layout) { this->m_layout = layout; }
+	void Create(const PipelineLayoutCreateInfo &createInfo) override;
+	void Create(VkPipelineLayout layout)
+	{
+		this->m_layout = layout;
+	}
 
-	VkPipelineLayout GetVkLayout() const { return this->m_layout; }
+	VkPipelineLayout GetVkLayout() const
+	{
+		return this->m_layout;
+	}
 
 	static Ptr
-	CreateShared(VkDevice device) {
+	CreateShared(VkDevice device)
+	{
 		return CreateRef<VulkanPipelineLayout>(device);
 	}
-private:
+
+  private:
 	VkDevice m_device;
 	VkPipelineLayout m_layout;
 };

@@ -6,47 +6,51 @@
 
 #include <stb/stb_image.h>
 
-Mesh::Mesh(String name) : Component::Component(name) { }
+Mesh::Mesh(String name) : Component::Component(name)
+{
+}
 
-void 
-Mesh::Start() {
+void Mesh::Start()
+{
 	Component::Start();
 }
 
-void 
-Mesh::Update() {
+void Mesh::Update()
+{
 	Component::Update();
 }
 
 /**
-* Load mesh asset
-* 
-* @param handle Mesh asset handle
-* 
-* @returns True if success
-*/
-bool 
-Mesh::LoadAsset(const AssetHandle& handle) {
-	if (this->m_meshData.bLoaded) {
+ * Load mesh asset
+ *
+ * @param handle Mesh asset handle
+ *
+ * @returns True if success
+ */
+bool Mesh::LoadAsset(const AssetHandle &handle)
+{
+	if (this->m_meshData.bLoaded)
+	{
 		Logger::Error("Mesh::LoadAsset: Mesh already loaded");
 		return false;
 	}
 
 	this->m_meshHandle = handle;
 
-	AssetManager* assetMgr = AssetManager::GetInstance();
-	const AssetVariant& assetVariant = assetMgr->GetAsset(handle);
-	if (assetVariant.valueless_by_exception()) {
+	AssetManager *assetMgr = AssetManager::GetInstance();
+	const AssetVariant &assetVariant = assetMgr->GetAsset(handle);
+	if (assetVariant.valueless_by_exception())
+	{
 		Logger::Error("Mesh::LoadAsset: Invalid asset given");
 		return false;
 	}
 
-
-	const MeshAsset& meshAsset = std::get<MeshAsset>(assetVariant);
+	const MeshAsset &meshAsset = std::get<MeshAsset>(assetVariant);
 
 	const uint32_t nSubMeshes = meshAsset.header.nSubMeshCount;
-	for (uint32_t i = 0; i < nSubMeshes; i++) {
-		const SubMeshAsset& subMesh = meshAsset.subMeshes[i];
+	for (uint32_t i = 0; i < nSubMeshes; i++)
+	{
+		const SubMeshAsset &subMesh = meshAsset.subMeshes[i];
 
 		const uint32_t nVertexCount = subMesh.header.nVertexCount;
 		const uint32_t nVertexStride = subMesh.header.nVertexStride;
@@ -62,16 +66,17 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 		const uint32_t nIndexSize = nIndexCount * nIndexStride;
 
 		/* Check if there's any mismatch with the size */
-		if ((nVertexSize + nIndexSize) != nTotalByteSize) {
-			Logger::Error("Mesh::LoadAsset: Size mismatch. Expected {} got {}", 
-				nTotalByteSize, nVertexSize + nIndexSize
-			);
+		if ((nVertexSize + nIndexSize) != nTotalByteSize)
+		{
+			Logger::Error("Mesh::LoadAsset: Size mismatch. Expected {} got {}",
+						  nTotalByteSize, nVertexSize + nIndexSize);
 
 			return false;
 		}
 
 		/* Check Vertex size is the same as in vertex stride */
-		if (sizeof(Vertex) != nVertexStride) {
+		if (sizeof(Vertex) != nVertexStride)
+		{
 			Logger::Error("Mesh::LoadAsset: Stride mismatch. Expected {} got {}", sizeof(Vertex), nVertexStride);
 			/* TODO: Handle asset update */
 			return false;
@@ -80,8 +85,8 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 		Vector<Vertex> vertices(nVertexCount);
 		Vector<uint32_t> indices(nIndexCount);
 
-		const Byte* pVerticesBegin = subMesh.buffer.data();
-		const Byte* pIndicesBegin = subMesh.buffer.data() + nVertexSize;
+		const Byte *pVerticesBegin = subMesh.buffer.data();
+		const Byte *pIndicesBegin = subMesh.buffer.data() + nVertexSize;
 
 		memcpy(vertices.data(), pVerticesBegin, nVertexSize);
 		memcpy(indices.data(), pIndicesBegin, nIndexSize);
@@ -91,42 +96,46 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 
 		const AssetHandle materialHandle = subMesh.header.materialHandle;
 		Material material;
-		if (materialHandle.IsValid()) {
-			const AssetVariant& materialVariant = assetMgr->GetAsset(materialHandle);
+		if (materialHandle.IsValid())
+		{
+			const AssetVariant &materialVariant = assetMgr->GetAsset(materialHandle);
 
-			if (materialVariant.valueless_by_exception()) {
+			if (materialVariant.valueless_by_exception())
+			{
 				Logger::Error("Mesh::LoadAsset: Invalid material");
 				continue;
 			}
 
-			const MaterialAsset& materialAsset = std::get<MaterialAsset>(materialVariant);
+			const MaterialAsset &materialAsset = std::get<MaterialAsset>(materialVariant);
 
 			material = this->ProcessMaterial(materialAsset);
 		}
 
 		/* Get material asset handles */
-		std::function<TextureData(const AssetHandle&)> loadTexture = 
-		[&](const AssetHandle& handle) -> TextureData {
-			const AssetVariant& variant = assetMgr->GetAsset(handle);
+		std::function<TextureData(const AssetHandle &)> loadTexture =
+			[&](const AssetHandle &handle) -> TextureData
+		{
+			const AssetVariant &variant = assetMgr->GetAsset(handle);
 
-			if (variant.valueless_by_exception() || !handle.IsValid()) {
+			if (variant.valueless_by_exception() || !handle.IsValid())
+			{
 				return TextureData{};
 			}
 
-			const TextureAsset& asset = std::get<TextureAsset>(variant);
-			
+			const TextureAsset &asset = std::get<TextureAsset>(variant);
+
 			const Vector<Byte> texBuffer = asset.buffer;
 
-			TextureData texData = { };
+			TextureData texData = {};
 			texData.nWidth = asset.header.nWidth;
 			texData.nHeight = asset.header.nHeight;
 			texData.name = asset.header.displayName;
 			texData.bCompressed = asset.header.bCompressed;
 			texData.data = std::move(texBuffer);
-			
+
 			return texData;
 		};
-		
+
 		const AssetHandle albedoHandle = material.m_albedoHandle;
 		const AssetHandle ormHandle = material.m_ormHandle;
 		const AssetHandle emissiveHandle = material.m_emissiveHandle;
@@ -136,10 +145,9 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 		const TextureData ormData = loadTexture(ormHandle);
 		const TextureData emissiveData = loadTexture(emissiveHandle);
 		const TextureData normalData = loadTexture(normalHandle);
-		
-		
+
 		/* Prepare SubMesh data */
-		SubMeshData subData = { };
+		SubMeshData subData = {};
 		subData.vertices = std::move(vertices);
 		subData.indices = std::move(indices);
 
@@ -166,11 +174,12 @@ Mesh::LoadAsset(const AssetHandle& handle) {
 }
 
 /**
-* Clear mesh texture data
-*/
-void 
-Mesh::ClearTextureData() {
-	for (auto& [idx, sub] : this->m_meshData.subMeshes) {
+ * Clear mesh texture data
+ */
+void Mesh::ClearTextureData()
+{
+	for (auto &[idx, sub] : this->m_meshData.subMeshes)
+	{
 		sub.albedo.data.clear();
 		sub.albedo.data.shrink_to_fit();
 		sub.orm.data.clear();
@@ -183,14 +192,15 @@ Mesh::ClearTextureData() {
 }
 
 /**
-* Material processor (MaterialAsset -> Material)
-* 
-* @param asset Material asset
-* 
-* @returns Processed material
-*/
-Material 
-Mesh::ProcessMaterial(const MaterialAsset& asset) {
+ * Material processor (MaterialAsset -> Material)
+ *
+ * @param asset Material asset
+ *
+ * @returns Processed material
+ */
+Material
+Mesh::ProcessMaterial(const MaterialAsset &asset)
+{
 	Material material;
 	material.Create(asset);
 

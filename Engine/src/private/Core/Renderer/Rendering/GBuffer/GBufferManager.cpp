@@ -1,14 +1,14 @@
 #include "Core/Renderer/Rendering/GBuffer/GBufferManager.h"
 
 /**
-* G-Buffer manager initialization
-* 
-* @param device Logical device
-* @param nWidth Width
-* @param nHeight Height
-*/
-void
-GBufferManager::Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight) {
+ * G-Buffer manager initialization
+ *
+ * @param device Logical device
+ * @param nWidth Width
+ * @param nHeight Height
+ */
+void GBufferManager::Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight)
+{
 	this->m_device = device;
 	this->m_nWidth = nWidth;
 	this->m_nHeight = nHeight;
@@ -17,11 +17,12 @@ GBufferManager::Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight) {
 }
 
 /**
-* Resizes G-Buffer dimensions
-*/
-void
-GBufferManager::Resize(uint32_t nWidth, uint32_t nHeight) {
-	if (this->m_nWidth == nWidth && this->m_nHeight == nHeight) return;
+ * Resizes G-Buffer dimensions
+ */
+void GBufferManager::Resize(uint32_t nWidth, uint32_t nHeight)
+{
+	if (this->m_nWidth == nWidth && this->m_nHeight == nHeight)
+		return;
 
 	this->m_nWidth = nWidth;
 	this->m_nHeight = nHeight;
@@ -33,10 +34,10 @@ GBufferManager::Resize(uint32_t nWidth, uint32_t nHeight) {
 Ref<GPUTexture>
 GBufferManager::CreateTexture(GPUFormat format, ETextureUsage usage, ESampleCount samples)
 {
-	TextureCreateInfo info = { };
+	TextureCreateInfo info = {};
 	info.imageType = ETextureDimensions::TYPE_2D;
 	info.format = format;
-	info.extent = { this->m_nWidth, this->m_nHeight, 1 };
+	info.extent = {this->m_nWidth, this->m_nHeight, 1};
 	info.nMipLevels = 1;
 	info.nArrayLayers = 1;
 	info.samples = this->m_samples;
@@ -47,8 +48,9 @@ GBufferManager::CreateTexture(GPUFormat format, ETextureUsage usage, ESampleCoun
 }
 
 Ref<ImageView>
-GBufferManager::CreateImageView(Ref<GPUTexture> texture, GPUFormat format, bool bIsDepth) {
-	ImageViewCreateInfo info = { };
+GBufferManager::CreateImageView(Ref<GPUTexture> texture, GPUFormat format, bool bIsDepth)
+{
+	ImageViewCreateInfo info = {};
 	info.image = texture;
 	info.viewType = EImageViewType::TYPE_2D;
 	info.format = format;
@@ -62,10 +64,10 @@ GBufferManager::CreateImageView(Ref<GPUTexture> texture, GPUFormat format, bool 
 }
 
 /**
-* Creates G-Buffer resources
-*/
-void
-GBufferManager::CreateTextures() {
+ * Creates G-Buffer resources
+ */
+void GBufferManager::CreateTextures()
+{
 	const ETextureUsage colorUsage = ETextureUsage::COLOR_ATTACHMENT | ETextureUsage::SAMPLED;
 	const ETextureUsage depthUsage = ETextureUsage::DEPTH_STENCIL_ATTACHMENT | ETextureUsage::SAMPLED;
 
@@ -85,11 +87,12 @@ GBufferManager::CreateTextures() {
 }
 
 /**
-* Creates G-Buffer descriptors
-*/
-void 
-GBufferManager::CreateDescriptors() {
-	if (this->m_readSet) {
+ * Creates G-Buffer descriptors
+ */
+void GBufferManager::CreateDescriptors()
+{
+	if (this->m_readSet)
+	{
 		this->m_readSet = Ref<DescriptorSet>();
 		this->m_pool = Ref<DescriptorPool>();
 		this->m_readLayout = Ref<DescriptorSetLayout>();
@@ -97,7 +100,7 @@ GBufferManager::CreateDescriptors() {
 	}
 
 	/* Create sampler */
-	SamplerCreateInfo samplerInfo = { };
+	SamplerCreateInfo samplerInfo = {};
 	samplerInfo.magFilter = EFilter::LINEAR;
 	samplerInfo.minFilter = EFilter::LINEAR;
 	samplerInfo.mipmapMode = EMipmapMode::MIPMAP_MODE_LINEAR;
@@ -108,18 +111,18 @@ GBufferManager::CreateDescriptors() {
 
 	this->m_sampler = this->m_device->CreateSampler(samplerInfo);
 
-	DescriptorSetLayoutCreateInfo layoutInfo = { };
+	DescriptorSetLayoutCreateInfo layoutInfo = {};
 	layoutInfo.bindings = {
-		{ 0, EDescriptorType::COMBINED_IMAGE_SAMPLER, 5, EShaderStage::FRAGMENT },
-		{ 5, EDescriptorType::COMBINED_IMAGE_SAMPLER, 1, EShaderStage::FRAGMENT },
+		{0, EDescriptorType::COMBINED_IMAGE_SAMPLER, 5, EShaderStage::FRAGMENT},
+		{5, EDescriptorType::COMBINED_IMAGE_SAMPLER, 1, EShaderStage::FRAGMENT},
 	};
 
 	this->m_readLayout = this->m_device->CreateDescriptorSetLayout(layoutInfo);
 
 	/* Create descriptor pool */
-	DescriptorPoolCreateInfo poolInfo = { };
+	DescriptorPoolCreateInfo poolInfo = {};
 	poolInfo.nMaxSets = 1;
-	poolInfo.poolSizes = { { EDescriptorType::COMBINED_IMAGE_SAMPLER, 6 } };
+	poolInfo.poolSizes = {{EDescriptorType::COMBINED_IMAGE_SAMPLER, 6}};
 
 	this->m_pool = this->m_device->CreateDescriptorPool(poolInfo);
 
@@ -128,15 +131,15 @@ GBufferManager::CreateDescriptors() {
 
 	/* Write descriptors */
 	Vector<DescriptorImageInfo> gbufferInfos = {
-		{ this->m_albedo, this->m_albedoView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER },
-		{ this->m_normal, this->m_normalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER },
-		{ this->m_orm, this->m_ormView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER },
-		{ this->m_emissive, this->m_emissiveView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER },
-		{ this->m_bentNormal, this->m_bentNormalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER },
+		{this->m_albedo, this->m_albedoView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_normal, this->m_normalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_orm, this->m_ormView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_emissive, this->m_emissiveView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_bentNormal, this->m_bentNormalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
 	};
 	this->m_readSet->WriteTextures(0, 0, gbufferInfos);
 
-	DescriptorImageInfo depthInfo = { this->m_depth, this->m_depthView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER };
+	DescriptorImageInfo depthInfo = {this->m_depth, this->m_depthView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER};
 	this->m_readSet->WriteTexture(5, 0, depthInfo);
 
 	this->m_readSet->UpdateWrites();

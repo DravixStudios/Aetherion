@@ -2,46 +2,61 @@
 #include "Core/Renderer/Rendering/Passes/BasePass.h"
 #include "Core/Renderer/Rendering/RenderGraphBuilder.h"
 
-class SkyboxPass : public BasePass {
-public:
-	struct Input {
+class SkyboxPass : public BasePass
+{
+  public:
+	struct Input
+	{
 		TextureHandle depth;
 		TextureHandle hdrOutput;
 	};
 
-	struct SkyboxCamera {
+	struct SkyboxCamera
+	{
 		GPUMath::Mat4 inverseView;
 		GPUMath::Mat4 inverseProj;
 		Vector3 camPos;
 	};
 
-	struct SkyboxPushConstant {
+	struct SkyboxPushConstant
+	{
 		uint32_t nSampleCount;
 	};
 
 	void Init(Ref<Device> device) override;
 	void Init(Ref<Device> device, uint32_t nFramesInFlight);
-	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex = 0) override;
+	void SetupNode(RenderGraphBuilder &builder) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext &graphCtx, uint32_t nFrameIndex = 0) override;
 
-	void SetInput(const Input& input) { this->m_input = input; }
+	void SetInput(const Input &input)
+	{
+		this->m_input = input;
+	}
 
 	void SetSkyboxData(
 		Ref<DescriptorSet> skyboxSet,
 		Ref<DescriptorSetLayout> skyboxSetLayout,
-		Ref<GPUBuffer> vertexBuffer, 
+		Ref<GPUBuffer> vertexBuffer,
 		Ref<GPUBuffer> indexBuffer,
-		uint32_t nIndexCount
-	);
+		uint32_t nIndexCount);
 
-	Ref<PipelineLayout> GetPipelineLayout() const { return this->m_pipelineLayout; }
+	Ref<PipelineLayout> GetPipelineLayout() const
+	{
+		return this->m_pipelineLayout;
+	}
 
-	void SetSampleCount(ESampleCount sampleCount) { this->m_sampleCount = sampleCount; }
-	ESampleCount GetSampleCount() const { return this->m_sampleCount; }
+	void SetSampleCount(ESampleCount sampleCount)
+	{
+		this->m_sampleCount = sampleCount;
+	}
+	ESampleCount GetSampleCount() const
+	{
+		return this->m_sampleCount;
+	}
 
-private:
+  private:
 	Input m_input;
-	
+
 	Ref<Device> m_device;
 	Ref<GPUBuffer> m_vertexBuffer;
 	Ref<GPUBuffer> m_indexBuffer;
@@ -73,8 +88,9 @@ private:
 
 	ESampleCount m_sampleCount = ESampleCount::SAMPLE_1;
 
-public:
-	void UpdateCamera(const GPUMath::Mat4& view, const GPUMath::Mat4& proj, const Vector3& cameraPos) {
+  public:
+	void UpdateCamera(const GPUMath::Mat4 &view, const GPUMath::Mat4 &proj, const Vector3 &cameraPos)
+	{
 		this->m_view = view;
 		this->m_proj = proj;
 		this->m_cameraPosition = cameraPos;

@@ -5,18 +5,21 @@
 #include "Core/Renderer/GPUFormat.h"
 #include "Core/Renderer/Rect2D.h"
 
-enum class EAttachmentLoadOp {
+enum class EAttachmentLoadOp
+{
 	LOAD,
 	CLEAR,
 	DONT_CARE
 };
 
-enum class EAttachmentStoreOp {
+enum class EAttachmentStoreOp
+{
 	STORE,
 	DONT_CARE
 };
 
-enum class EImageLayout {
+enum class EImageLayout
+{
 	UNDEFINED,
 	GENERAL,
 	COLOR_ATTACHMENT,
@@ -28,7 +31,8 @@ enum class EImageLayout {
 	PRESENT_SRC
 };
 
-struct AttachmentDescription {
+struct AttachmentDescription
+{
 	GPUFormat format;
 	ESampleCount sampleCount = ESampleCount::SAMPLE_1;
 	EAttachmentLoadOp loadOp = EAttachmentLoadOp::CLEAR;
@@ -39,14 +43,16 @@ struct AttachmentDescription {
 	EImageLayout finalLayout = EImageLayout::COLOR_ATTACHMENT;
 };
 
-struct AttachmentReference {
+struct AttachmentReference
+{
 	uint32_t nAttachment;
 	EImageLayout layout;
 };
 
 #include "Core/Renderer/PipelineStage.h"
 
-struct SubpassDescription {
+struct SubpassDescription
+{
 	Vector<AttachmentReference> colorAttachments;
 	Vector<AttachmentReference> resolveAttachments; // For MSAA
 	AttachmentReference depthStencilAttachment;
@@ -58,7 +64,8 @@ struct SubpassDescription {
 
 constexpr uint32_t SUBPASS_EXTERNAL = ~0U;
 
-struct SubpassDependency {
+struct SubpassDependency
+{
 	uint32_t nSrcSubpass = SUBPASS_EXTERNAL;
 	uint32_t nDstSubpass = 0;
 
@@ -69,41 +76,57 @@ struct SubpassDependency {
 	EAccess dstAccessMask = EAccess::NONE;
 };
 
-struct RenderPassCreateInfo {
+struct RenderPassCreateInfo
+{
 	Vector<AttachmentDescription> attachments;
 	Vector<SubpassDescription> subpasses;
 	Vector<SubpassDependency> dependencies;
 };
 
-struct ClearColor {
+struct ClearColor
+{
 	float r = 0.f;
 	float g = 0.f;
 	float b = 0.f;
 	float a = 1.f;
 };
 
-struct ClearDepthStencil {
+struct ClearDepthStencil
+{
 	float depth = 1.f;
 	uint8_t stencil = 0;
 };
 
-struct ClearValue {
-	enum class Type { COLOR, DEPTH_STENCIL } type = Type::COLOR;
+struct ClearValue
+{
+	enum class Type
+	{
+		COLOR,
+		DEPTH_STENCIL
+	} type = Type::COLOR;
 
-	union {
+	union
+	{
 		ClearColor color;
 		ClearDepthStencil depthStencil;
 	};
 
-	ClearValue() : color() {}
-	explicit ClearValue(const ClearColor& c) : type(Type::COLOR), color(c) {}
-	explicit ClearValue(const ClearDepthStencil& ds) : type(Type::DEPTH_STENCIL), depthStencil(ds) {}
+	ClearValue() : color()
+	{
+	}
+	explicit ClearValue(const ClearColor &c) : type(Type::COLOR), color(c)
+	{
+	}
+	explicit ClearValue(const ClearDepthStencil &ds) : type(Type::DEPTH_STENCIL), depthStencil(ds)
+	{
+	}
 };
 
 class Framebuffer;
 class RenderPass;
 
-struct RenderPassBeginInfo {
+struct RenderPassBeginInfo
+{
 	Ref<RenderPass> renderPass;
 	Ref<Framebuffer> framebuffer;
 	Rect2D renderArea;
@@ -111,8 +134,9 @@ struct RenderPassBeginInfo {
 };
 
 inline Vector<SubpassDependency>
-GetDefaultSubpassDependencies(bool bHasDepth = false) {
-	SubpassDependency inDependency = { };
+GetDefaultSubpassDependencies(bool bHasDepth = false)
+{
+	SubpassDependency inDependency = {};
 	inDependency.nSrcSubpass = SUBPASS_EXTERNAL;
 	inDependency.nDstSubpass = 0;
 	inDependency.srcStageMask = EPipelineStage::COLOR_ATTACHMENT_OUTPUT | EPipelineStage::LATE_FRAGMENT_TESTS;
@@ -120,7 +144,7 @@ GetDefaultSubpassDependencies(bool bHasDepth = false) {
 	inDependency.srcAccessMask = EAccess::COLOR_ATTACHMENT_WRITE | EAccess::DEPTH_STENCIL_WRITE;
 	inDependency.dstAccessMask = EAccess::COLOR_ATTACHMENT_WRITE | EAccess::DEPTH_STENCIL_WRITE;
 
-	SubpassDependency outDependency = { };
+	SubpassDependency outDependency = {};
 	outDependency.nSrcSubpass = 0;
 	outDependency.nDstSubpass = SUBPASS_EXTERNAL;
 	outDependency.srcStageMask = EPipelineStage::COLOR_ATTACHMENT_OUTPUT;
@@ -128,29 +152,35 @@ GetDefaultSubpassDependencies(bool bHasDepth = false) {
 	outDependency.srcAccessMask = EAccess::COLOR_ATTACHMENT_WRITE;
 	outDependency.dstAccessMask = EAccess::SHADER_READ;
 
-	if (bHasDepth) {
+	if (bHasDepth)
+	{
 		outDependency.srcStageMask = outDependency.srcStageMask | EPipelineStage::LATE_FRAGMENT_TESTS;
 		outDependency.srcAccessMask = outDependency.srcAccessMask | EAccess::DEPTH_STENCIL_WRITE;
 	}
 
-	return { inDependency, outDependency };
+	return {inDependency, outDependency};
 }
 
-class RenderPass {
-public:
-	static constexpr const char* CLASS_NAME = "RenderPass";
+class RenderPass
+{
+  public:
+	static constexpr const char *CLASS_NAME = "RenderPass";
 
 	using Ptr = Ref<RenderPass>;
 
 	virtual ~RenderPass() = default;
 
-	virtual void 
-	Create(const RenderPassCreateInfo& createInfo) {
+	virtual void
+	Create(const RenderPassCreateInfo &createInfo)
+	{
 		this->m_createInfo = createInfo;
 	}
 
-	const RenderPassCreateInfo& GetCreateInfo() const { return this->m_createInfo; }
+	const RenderPassCreateInfo &GetCreateInfo() const
+	{
+		return this->m_createInfo;
+	}
 
-protected:
+  protected:
 	RenderPassCreateInfo m_createInfo;
 };

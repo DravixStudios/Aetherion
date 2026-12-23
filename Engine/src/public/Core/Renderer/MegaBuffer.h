@@ -3,22 +3,25 @@
 #include "Core/Renderer/Device.h"
 #include "Core/Renderer/GPUBuffer.h"
 
-struct MegaBufferAllocation {
+struct MegaBufferAllocation
+{
 	uint32_t nBlockIndex;
 	uint32_t nVertexOffset;
 	uint32_t nFirstIndex;
 	uint32_t nIndexCount;
 };
 
-
-class MegaBuffer {
-public:
-	struct FreeSegment {
+class MegaBuffer
+{
+  public:
+	struct FreeSegment
+	{
 		uint32_t nOffset;
 		uint32_t nCount;
 	};
 
-	struct Block {
+	struct Block
+	{
 		Ref<GPUBuffer> vertexBuffer;
 		Ref<GPUBuffer> indexBuffer;
 
@@ -33,13 +36,20 @@ public:
 	};
 
 	void Init(Ref<Device> device, uint32_t nMaxVertices, uint32_t nMaxIndices);
-	MegaBufferAllocation Upload(const Vector<Vertex>& vertices, const Vector<uint32_t>& indices);
+	MegaBufferAllocation Upload(const Vector<Vertex> &vertices, const Vector<uint32_t> &indices);
 
-	void Free(const MegaBufferAllocation& alloc);
+	void Free(const MegaBufferAllocation &alloc);
 
-	const Vector<Block>& GetBlocks() const { return this->m_blocks; }
-	uint32_t GetBlockCount() const { return static_cast<uint32_t>(this->m_blocks.size()); }
-private:
+	const Vector<Block> &GetBlocks() const
+	{
+		return this->m_blocks;
+	}
+	uint32_t GetBlockCount() const
+	{
+		return static_cast<uint32_t>(this->m_blocks.size());
+	}
+
+  private:
 	Ref<Device> m_device;
 
 	Vector<Block> m_blocks;

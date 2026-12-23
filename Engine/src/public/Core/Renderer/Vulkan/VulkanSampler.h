@@ -6,23 +6,28 @@
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
-class VulkanSampler : public Sampler {
-public:
+class VulkanSampler : public Sampler
+{
+  public:
 	using Ptr = Ref<VulkanSampler>;
 
 	explicit VulkanSampler(Ref<VulkanDevice> device);
 	~VulkanSampler() override;
 
-	void Create(const SamplerCreateInfo& createInfo) override;
+	void Create(const SamplerCreateInfo &createInfo) override;
 
-	VkSampler GetVkSampler() const { return this->m_sampler; }
+	VkSampler GetVkSampler() const
+	{
+		return this->m_sampler;
+	}
 
 	static Ptr
-	CreateShared(Ref<VulkanDevice> device) {
+	CreateShared(Ref<VulkanDevice> device)
+	{
 		return CreateRef<VulkanSampler>(device);
 	}
 
-private:
+  private:
 	Ref<VulkanDevice> m_device;
 
 	VkSampler m_sampler;

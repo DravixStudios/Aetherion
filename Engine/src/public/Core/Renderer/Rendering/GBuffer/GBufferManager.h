@@ -8,37 +8,94 @@
 #include "Core/Renderer/Sampler.h"
 #include "Core/Renderer/Rendering/GBuffer/GBufferLayout.h"
 
-class GBufferManager {
-public:
+class GBufferManager
+{
+  public:
 	void Init(Ref<Device> device, uint32_t nWidth, uint32_t nHeight);
 	void Resize(uint32_t nWidth, uint32_t nHeight);
 
-	Ref<GPUTexture> GetAlbedo() const { return this->m_albedo; }
-	Ref<GPUTexture> GetNormal() const { return this->m_normal; }
-	Ref<GPUTexture> GetORM() const { return this->m_orm; }
-	Ref<GPUTexture> GetEmissive() const { return this->m_emissive; }
-	Ref<GPUTexture> GetBentNormal() const { return this->m_bentNormal; }
-	Ref<GPUTexture> GetDepth() const { return this->m_depth; }
+	Ref<GPUTexture> GetAlbedo() const
+	{
+		return this->m_albedo;
+	}
+	Ref<GPUTexture> GetNormal() const
+	{
+		return this->m_normal;
+	}
+	Ref<GPUTexture> GetORM() const
+	{
+		return this->m_orm;
+	}
+	Ref<GPUTexture> GetEmissive() const
+	{
+		return this->m_emissive;
+	}
+	Ref<GPUTexture> GetBentNormal() const
+	{
+		return this->m_bentNormal;
+	}
+	Ref<GPUTexture> GetDepth() const
+	{
+		return this->m_depth;
+	}
 
-	Ref<ImageView> GetAlbedoView() const { return this->m_albedoView; }
-	Ref<ImageView> GetNormalView() const { return this->m_normalView; }
-	Ref<ImageView> GetORMView() const { return this->m_ormView; }
-	Ref<ImageView> GetEmissiveView() const { return this->m_emissiveView; }
-	Ref<ImageView> GetBentNormalView() const { return this->m_bentNormalView; }
-	Ref<ImageView> GetDepthView() const { return this->m_depthView; }
+	Ref<ImageView> GetAlbedoView() const
+	{
+		return this->m_albedoView;
+	}
+	Ref<ImageView> GetNormalView() const
+	{
+		return this->m_normalView;
+	}
+	Ref<ImageView> GetORMView() const
+	{
+		return this->m_ormView;
+	}
+	Ref<ImageView> GetEmissiveView() const
+	{
+		return this->m_emissiveView;
+	}
+	Ref<ImageView> GetBentNormalView() const
+	{
+		return this->m_bentNormalView;
+	}
+	Ref<ImageView> GetDepthView() const
+	{
+		return this->m_depthView;
+	}
 
-	Ref<DescriptorSet> GetReadDescriptorSet() const { return this->m_readSet; }
-	Ref<DescriptorSetLayout> GetReadLayout() const { return this->m_readLayout; }
+	Ref<DescriptorSet> GetReadDescriptorSet() const
+	{
+		return this->m_readSet;
+	}
+	Ref<DescriptorSetLayout> GetReadLayout() const
+	{
+		return this->m_readLayout;
+	}
 
-	uint32_t GetWidth() const { return this->m_nWidth; }
-	uint32_t GetHeight() const { return this->m_nHeight; }
+	uint32_t GetWidth() const
+	{
+		return this->m_nWidth;
+	}
+	uint32_t GetHeight() const
+	{
+		return this->m_nHeight;
+	}
 
-	void SetSamples(ESampleCount samples) { m_samples = samples; }
-	ESampleCount GetSamples() const { return this->m_samples; }
-	bool IsMultiSampled() const { return this->m_isMultiSampled; }
+	void SetSamples(ESampleCount samples)
+	{
+		m_samples = samples;
+	}
+	ESampleCount GetSamples() const
+	{
+		return this->m_samples;
+	}
+	bool IsMultiSampled() const
+	{
+		return this->m_isMultiSampled;
+	}
 
-
-private:
+  private:
 	Ref<GPUTexture> CreateTexture(GPUFormat format, ETextureUsage usage, ESampleCount samples = ESampleCount::SAMPLE_1);
 	Ref<ImageView> CreateImageView(Ref<GPUTexture> texture, GPUFormat format, bool bIsDepth = false);
 	void CreateTextures();

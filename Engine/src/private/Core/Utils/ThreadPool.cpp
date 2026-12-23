@@ -1,8 +1,11 @@
 #include "Core/Utils/ThreadPool.h"
 
-ThreadPool::ThreadPool(uint32_t nNumThreads) {
-	for(uint32_t i = 0; i < nNumThreads; ++i) {
-		this->m_workers.emplace_back([this] {
+ThreadPool::ThreadPool(uint32_t nNumThreads)
+{
+	for (uint32_t i = 0; i < nNumThreads; ++i)
+	{
+		this->m_workers.emplace_back([this]
+									 {
 			while (true) {
 				std::function<void()> task;
 
@@ -28,12 +31,12 @@ ThreadPool::ThreadPool(uint32_t nNumThreads) {
 				}
 
 				this->m_doneCondition.notify_all();
-			}
-		});
+			} });
 	}
 }
 
-ThreadPool::~ThreadPool() {
+ThreadPool::~ThreadPool()
+{
 	{
 		std::unique_lock<std::mutex> lock(this->m_queueMutex);
 		this->m_stop = true;
@@ -41,19 +44,19 @@ ThreadPool::~ThreadPool() {
 
 	this->m_condition.notify_all();
 
-	for (std::thread& worker : this->m_workers) {
+	for (std::thread &worker : this->m_workers)
+	{
 		if (worker.joinable())
 			worker.join();
 	}
 }
 
 /**
-* Wait for all tasks to complete
-*/
-void
-ThreadPool::WaitAll() {
+ * Wait for all tasks to complete
+ */
+void ThreadPool::WaitAll()
+{
 	std::unique_lock<std::mutex> lock(this->m_queueMutex);
-	this->m_doneCondition.wait(lock, [this] {
-		return this->m_tasks.empty() && this->m_activeTasks == 0;
-	});
+	this->m_doneCondition.wait(lock, [this]
+							   { return this->m_tasks.empty() && this->m_activeTasks == 0; });
 }

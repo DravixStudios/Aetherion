@@ -1,6 +1,7 @@
 #pragma once
 
-struct Viewport {
+struct Viewport
+{
 	float x;
 	float y;
 	float width;

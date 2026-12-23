@@ -6,10 +6,11 @@
 
 class VulkanDevice;
 
-class VulkanCommandBuffer : public CommandBuffer {
-public:
+class VulkanCommandBuffer : public CommandBuffer
+{
+  public:
 	using Ptr = Ref<VulkanCommandBuffer>;
-	
+
 	VulkanCommandBuffer(Ref<VulkanDevice> device, VkCommandBuffer buffer);
 	~VulkanCommandBuffer() override;
 
@@ -17,16 +18,24 @@ public:
 	void End() override;
 	void Reset() override;
 
-	VkCommandBuffer GetVkCommandBuffer() const { return this->m_commandBuffer; }
+	VkCommandBuffer GetVkCommandBuffer() const
+	{
+		return this->m_commandBuffer;
+	}
 
-	Ref<VulkanDevice> GetDevice() const { return this->m_device; }
+	Ref<VulkanDevice> GetDevice() const
+	{
+		return this->m_device;
+	}
 
 	static Ptr
-	CreateShared(Ref<VulkanDevice> device, VkCommandBuffer buffer) {
+	CreateShared(Ref<VulkanDevice> device, VkCommandBuffer buffer)
+	{
 		return CreateRef<VulkanCommandBuffer>(device, buffer);
 	}
-private:
+
+  private:
 	Ref<VulkanDevice> m_device;
-	
+
 	VkCommandBuffer m_commandBuffer;
 };

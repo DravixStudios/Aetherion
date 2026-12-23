@@ -2,7 +2,8 @@
 #include "Core/Containers.h"
 #include "Core/Resources/AssetHandle.h"
 
-struct SubMeshAssetHeader {
+struct SubMeshAssetHeader
+{
 	uint32_t nVertexCount;
 	uint32_t nVertexOffset;
 	uint32_t nVertexStride;
@@ -14,17 +15,20 @@ struct SubMeshAssetHeader {
 	Name displayName;
 };
 
-struct SubMeshAsset {
+struct SubMeshAsset
+{
 	SubMeshAssetHeader header;
 	Vector<Byte> buffer;
 };
 
-struct MeshAssetHeader {
+struct MeshAssetHeader
+{
 	uint32_t nSubMeshCount;
 	Name displayName;
 };
 
-struct MeshAsset {
+struct MeshAsset
+{
 	MeshAssetHeader header;
 	Vector<SubMeshAsset> subMeshes;
 };

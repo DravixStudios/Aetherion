@@ -2,14 +2,15 @@
 #include "Camera.h"
 #include "Core/Input.h"
 
-class EditorCamera : public Camera {
-public:
+class EditorCamera : public Camera
+{
+  public:
 	EditorCamera(String name);
 
 	void Start() override;
 	void Update() override;
 
-private:
+  private:
 	float m_yaw;
 	float m_pitch;
 
@@ -17,5 +18,5 @@ private:
 	float m_sensX;
 	float m_sensY;
 
-	Input* m_input;
+	Input *m_input;
 };

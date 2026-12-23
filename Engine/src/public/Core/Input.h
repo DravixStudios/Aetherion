@@ -6,28 +6,32 @@
 
 #include "Core/Containers.h"
 
-enum EInputState {
+enum EInputState
+{
 	PRESSED = 0,
 	RELEASED = 1
 };
 
-enum EMouseButton {
+enum EMouseButton
+{
 	LEFT = 0,
 	RIGHT = 1
 };
 
-enum EInputType {
+enum EInputType
+{
 	KEYBOARD = 0,
 	MOUSE_BUTTON = 1
 };
 
-class Input {
-public:
+class Input
+{
+  public:
 	Input();
 
 	void ShowCursor(bool bShow);
-	void SetWindow(GLFWwindow* pWindow);
-	
+	void SetWindow(GLFWwindow *pWindow);
+
 	/* Key setters */
 	void SetKey(char key, EInputState state);
 	void SetKeyDown(char key);
@@ -52,23 +56,23 @@ public:
 
 	/* GLFW Callbacks */
 	void Callback(EInputType nEventType, int nKeyOrButton = 0, int nAction = 0, float posX = 0.f, float posY = 0.f);
-	static void KeyCallback(GLFWwindow* pWindow, int nKey, int nScancode, int nAction, int nMods);
-	static void MouseButtonCallback(GLFWwindow* pWindow, int nButton, int nAction, int nMods);
+	static void KeyCallback(GLFWwindow *pWindow, int nKey, int nScancode, int nAction, int nMods);
+	static void MouseButtonCallback(GLFWwindow *pWindow, int nButton, int nAction, int nMods);
 
 	void Close();
 
-	static Input* GetInstance();
-private:
+	static Input *GetInstance();
+
+  private:
 	float deltaX;
 	float deltaY;
 	float centerX;
 	float centerY;
 
-	GLFWwindow* m_pWindow;
+	GLFWwindow *m_pWindow;
 
 	Map<char, EInputState> m_keys;
 	Map<EMouseButton, EInputState> m_buttons;
 
-
-	static Input* m_instance;
+	static Input *m_instance;
 };

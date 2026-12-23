@@ -2,7 +2,8 @@
 #include "Core/Containers.h"
 #include "Core/Renderer/GPUFormat.h"
 
-struct TextureAssetHeader {
+struct TextureAssetHeader
+{
 	uint32_t nWidth;
 	uint32_t nHeight;
 	uint32_t nTotalByteSize;
@@ -11,7 +12,8 @@ struct TextureAssetHeader {
 	Name displayName;
 };
 
-struct TextureAsset {
+struct TextureAsset
+{
 	TextureAssetHeader header;
 	Vector<Byte> buffer;
 };

@@ -5,27 +5,30 @@
 #include "Core/Renderer/ImageView.h"
 #include "Core/Renderer/Rendering/ResourceHandle.h"
 
-enum class ETextureSamples : uint8_t {
+enum class ETextureSamples : u8
+{
 	ONE_SAMPLE,
 	TWO_SAMPLES,
 	FOUR_SAMPLES,
 	EIGHT_SAMPLES
 };
 
-struct TextureDesc {
+struct TextureDesc
+{
 	GPUFormat format;
-	uint32_t nWidth;
-	uint32_t nHeight;
+	u32 nWidth;
+	u32 nHeight;
 	ETextureUsage usage;
 	ETextureSamples samples = ETextureSamples::ONE_SAMPLE;
-	const char* debugName = nullptr;
+	const char *debugName = nullptr;
 };
 
-class TransientResourcePool {
-public:
+class TransientResourcePool
+{
+  public:
 	void Init(Ref<Device> device);
 
-	TextureHandle AcquireTexture(const TextureDesc& desc);
+	TextureHandle AcquireTexture(const TextureDesc &desc);
 	TextureHandle ImportTexture(Ref<GPUTexture> texture, Ref<ImageView> view);
 
 	Ref<GPUTexture> GetTexture(TextureHandle handle);
@@ -35,16 +38,17 @@ public:
 	void EndFrame();
 	void Invalidate();
 
-private:
-	struct Entry {
+  private:
+	struct Entry
+	{
 		TextureDesc desc;
 		Ref<GPUTexture> texture;
 		Ref<ImageView> view;
 		bool bImported = false;
-		uint32_t nLastFrame = 0;
+		u32 nLastFrame = 0;
 	};
 
 	Ref<Device> m_device;
 	Vector<Entry> m_entries;
-	uint32_t m_nFrame = 0;
+	u32 m_nFrame = 0;
 };

@@ -2,11 +2,12 @@
 #include "Core/Containers.h"
 #include "Math/Transform.h"
 #include "Core/Resources/AssetHandle.h"
- 
+
 /* Asset component structure */
-enum class EAssetComponent : uint32_t {
+enum class EAssetComponent : uint32_t
+{
 	MESH = 1,
-	
+
 	/* TODO */
 	ANIMATOR = 1 << 1,
 	BOX_COLLIDER = 1 << 2,
@@ -15,27 +16,31 @@ enum class EAssetComponent : uint32_t {
 };
 
 inline EAssetComponent
-operator|(EAssetComponent a, EAssetComponent b) {
+operator|(EAssetComponent a, EAssetComponent b)
+{
 	return static_cast<EAssetComponent>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
 }
 
 inline EAssetComponent
-operator&(EAssetComponent a, EAssetComponent b) {
+operator&(EAssetComponent a, EAssetComponent b)
+{
 	return static_cast<EAssetComponent>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
 }
 
 /* GameObject asset structure */
-struct GameObjectAssetHeader {
+struct GameObjectAssetHeader
+{
 	Name displayName;
 };
 
-struct GameObjectAsset {
+struct GameObjectAsset
+{
 	GameObjectAssetHeader header;
 	Transform transform;
 
 	EAssetComponent components;
 
-	/* 
+	/*
 		GameObject components.
 
 		If the object does not have
@@ -49,8 +54,9 @@ struct GameObjectAsset {
 	AssetHandle capsuleColliderHandle;
 	AssetHandle sphereColliderHandle;
 
-	bool 
-	HasComponent(const EAssetComponent& component) const {
+	bool
+	HasComponent(const EAssetComponent &component) const
+	{
 		if ((this->components & component) != static_cast<EAssetComponent>(0))
 			return true;
 		return false;

@@ -1,12 +1,12 @@
 #include "Core/Renderer/Material.h"
 
 /**
-* Create material
-* 
-* @param createInfo Material create info
-*/
-void 
-Material::Create(const MaterialCreateInfo& createInfo) {
+ * Create material
+ *
+ * @param createInfo Material create info
+ */
+void Material::Create(const MaterialCreateInfo &createInfo)
+{
 	this->m_albedo = createInfo.albedoColor;
 	this->m_emissiveColor = createInfo.emissiveColor;
 	this->m_ao = createInfo.ao;
@@ -15,12 +15,12 @@ Material::Create(const MaterialCreateInfo& createInfo) {
 }
 
 /**
-* Initialize material from a Material asset
-* 
-* @param asset Material asset
-*/
-void 
-Material::Create(const MaterialAsset& asset) {
+ * Initialize material from a Material asset
+ *
+ * @param asset Material asset
+ */
+void Material::Create(const MaterialAsset &asset)
+{
 	this->m_materialAsset = asset;
 	this->m_flags = asset.header.flags;
 

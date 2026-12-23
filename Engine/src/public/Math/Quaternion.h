@@ -5,25 +5,33 @@
 
 #include <Math/Vector3.h>
 
-struct Quaternion {
+struct Quaternion
+{
 	float x;
 	float y;
 	float z;
 	float w;
 
-	constexpr Quaternion() : x(0.f), y(0.f), z(0.f), w(1.f) {}
-	constexpr Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {}
+	constexpr Quaternion() : x(0.f), y(0.f), z(0.f), w(1.f)
+	{
+	}
+	constexpr Quaternion(float x, float y, float z, float w) : x(x), y(y), z(z), w(w)
+	{
+	}
 
 	static constexpr Quaternion
-	Identity() {
+	Identity()
+	{
 		return Quaternion(0.f, 0.f, 0.f, 1.f);
 	}
 
 	static bool
-	TryFromAxisAngle(const Vector3& axis, float radians, Quaternion& out) {
+	TryFromAxisAngle(const Vector3 &axis, float radians, Quaternion &out)
+	{
 		const float axisLengthSq = Vector3::Dot(axis, axis);
 		if (!std::isfinite(axisLengthSq) || axisLengthSq <= 1e-12f ||
-			!std::isfinite(radians)) {
+			!std::isfinite(radians))
+		{
 			return false;
 		}
 
@@ -35,13 +43,13 @@ struct Quaternion {
 			axis.x * invAxisLength * sinHalf,
 			axis.y * invAxisLength * sinHalf,
 			axis.z * invAxisLength * sinHalf,
-			std::cos(halfAngle)
-		);
+			std::cos(halfAngle));
 		return true;
 	}
 
 	static Quaternion
-	FromEulerXYZ(const Vector3& radians) {
+	FromEulerXYZ(const Vector3 &radians)
+	{
 		const float halfX = radians.x * .5f;
 		const float halfY = radians.y * .5f;
 		const float halfZ = radians.z * .5f;
@@ -53,19 +61,23 @@ struct Quaternion {
 	}
 
 	static float
-	Dot(const Quaternion& a, const Quaternion& b) {
+	Dot(const Quaternion &a, const Quaternion &b)
+	{
 		return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 	}
 
 	float
-	LengthSquared() const {
+	LengthSquared() const
+	{
 		return Dot(*this, *this);
 	}
 
 	bool
-	TryNormalize(Quaternion& out) const {
+	TryNormalize(Quaternion &out) const
+	{
 		const float lengthSq = LengthSquared();
-		if (!std::isfinite(lengthSq) || lengthSq <= 1e-12f) {
+		if (!std::isfinite(lengthSq) || lengthSq <= 1e-12f)
+		{
 			return false;
 		}
 
@@ -75,14 +87,17 @@ struct Quaternion {
 	}
 
 	Quaternion
-	Conjugate() const {
+	Conjugate() const
+	{
 		return Quaternion(-x, -y, -z, w);
 	}
 
 	bool
-	TryInverse(Quaternion& out) const {
+	TryInverse(Quaternion &out) const
+	{
 		const float lengthSq = LengthSquared();
-		if (!std::isfinite(lengthSq) || lengthSq <= 1e-12f) {
+		if (!std::isfinite(lengthSq) || lengthSq <= 1e-12f)
+		{
 			return false;
 		}
 
@@ -92,15 +107,16 @@ struct Quaternion {
 			conjugate.x * invLengthSq,
 			conjugate.y * invLengthSq,
 			conjugate.z * invLengthSq,
-			conjugate.w * invLengthSq
-		);
+			conjugate.w * invLengthSq);
 		return true;
 	}
 
 	bool
-	TryRotate(const Vector3& vector, Vector3& out) const {
+	TryRotate(const Vector3 &vector, Vector3 &out) const
+	{
 		Quaternion unit;
-		if (!TryNormalize(unit)) {
+		if (!TryNormalize(unit))
+		{
 			return false;
 		}
 
@@ -111,64 +127,69 @@ struct Quaternion {
 	}
 
 	Vector3
-	operator*(const Vector3& vector) const {
+	operator*(const Vector3 &vector) const
+	{
 		Vector3 rotated;
-		if (!TryRotate(vector, rotated)) {
+		if (!TryRotate(vector, rotated))
+		{
 			throw std::domain_error("Cannot rotate a vector with an invalid quaternion");
 		}
 		return rotated;
 	}
 
 	bool
-	TryToEulerXYZ(Vector3& out) const {
+	TryToEulerXYZ(Vector3 &out) const
+	{
 		Quaternion unit;
-		if (!TryNormalize(unit)) {
+		if (!TryNormalize(unit))
+		{
 			return false;
 		}
 
 		const float sinPitch = 2.f * (unit.w * unit.y - unit.z * unit.x);
 		const float pitch = sinPitch >= 1.f
-			? 1.57079632679f
-			: (sinPitch <= -1.f ? -1.57079632679f : std::asin(sinPitch));
+								? 1.57079632679f
+								: (sinPitch <= -1.f ? -1.57079632679f : std::asin(sinPitch));
 
 		out = Vector3(
 			std::atan2(
 				2.f * (unit.w * unit.x + unit.y * unit.z),
-				1.f - 2.f * (unit.x * unit.x + unit.y * unit.y)
-			),
+				1.f - 2.f * (unit.x * unit.x + unit.y * unit.y)),
 			pitch,
 			std::atan2(
 				2.f * (unit.w * unit.z + unit.x * unit.y),
-				1.f - 2.f * (unit.y * unit.y + unit.z * unit.z)
-			)
-		);
+				1.f - 2.f * (unit.y * unit.y + unit.z * unit.z)));
 		return true;
 	}
 
 	static bool
-	Slerp(const Quaternion& a, const Quaternion& b, float t, Quaternion& out) {
+	Slerp(const Quaternion &a, const Quaternion &b, float t, Quaternion &out)
+	{
 		Quaternion start;
 		Quaternion end;
-		if (!a.TryNormalize(start) || !b.TryNormalize(end) || !std::isfinite(t)) {
+		if (!a.TryNormalize(start) || !b.TryNormalize(end) || !std::isfinite(t))
+		{
 			return false;
 		}
 
 		float dot = Dot(start, end);
-		if (dot < 0.f) {
+		if (dot < 0.f)
+		{
 			end = Quaternion(-end.x, -end.y, -end.z, -end.w);
 			dot = -dot;
 		}
 
 		Quaternion result;
-		if (dot > .9995f) {
+		if (dot > .9995f)
+		{
 			result = Quaternion(
 				start.x + t * (end.x - start.x),
 				start.y + t * (end.y - start.y),
 				start.z + t * (end.z - start.z),
-				start.w + t * (end.w - start.w)
-			);
+				start.w + t * (end.w - start.w));
 		}
-		else {
+		else
+		{
 			const float angle = std::acos(dot);
 			const float sinAngle = std::sin(angle);
 			const float startWeight = std::sin((1.f - t) * angle) / sinAngle;
@@ -177,40 +198,43 @@ struct Quaternion {
 				start.x * startWeight + end.x * endWeight,
 				start.y * startWeight + end.y * endWeight,
 				start.z * startWeight + end.z * endWeight,
-				start.w * startWeight + end.w * endWeight
-			);
+				start.w * startWeight + end.w * endWeight);
 		}
 
 		return result.TryNormalize(out);
 	}
 
 	Quaternion
-	operator*(const Quaternion& other) const {
+	operator*(const Quaternion &other) const
+	{
 		return Quaternion(
 			w * other.x + x * other.w + y * other.z - z * other.y,
 			w * other.y - x * other.z + y * other.w + z * other.x,
 			w * other.z + x * other.y - y * other.x + z * other.w,
-			w * other.w - x * other.x - y * other.y - z * other.z
-		);
+			w * other.w - x * other.x - y * other.y - z * other.z);
 	}
 
 	Quaternion
-	operator+(const Quaternion& other) const {
+	operator+(const Quaternion &other) const
+	{
 		return Quaternion(x + other.x, y + other.y, z + other.z, w + other.w);
 	}
 
 	Quaternion
-	operator-(const Quaternion& other) const {
+	operator-(const Quaternion &other) const
+	{
 		return Quaternion(x - other.x, y - other.y, z - other.z, w - other.w);
 	}
 
 	Quaternion
-	operator*(float scalar) const {
+	operator*(float scalar) const
+	{
 		return Quaternion(x * scalar, y * scalar, z * scalar, w * scalar);
 	}
 };
 
 inline Quaternion
-operator*(float scalar, const Quaternion& quaternion) {
+operator*(float scalar, const Quaternion &quaternion)
+{
 	return quaternion * scalar;
 }

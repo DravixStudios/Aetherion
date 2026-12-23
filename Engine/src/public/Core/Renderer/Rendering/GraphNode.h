@@ -9,8 +9,9 @@
 
 class RenderGraphContext;
 
-struct GraphNode {
-	const char* name = nullptr;
+struct GraphNode
+{
+	const char *name = nullptr;
 
 	Vector<TextureHandle> colorOutputs;
 	Vector<EImageLayout> colorFinalLayouts;
@@ -29,7 +30,7 @@ struct GraphNode {
 
 	bool bIsComputeOnly = false;
 
-	std::function<void(Ref<GraphicsContext>, RenderGraphContext&)> execute;
+	std::function<void(Ref<GraphicsContext>, RenderGraphContext &)> execute;
 
 	Vector<uint32_t> dependsOn; // Indices of the nodes that depends on
 };

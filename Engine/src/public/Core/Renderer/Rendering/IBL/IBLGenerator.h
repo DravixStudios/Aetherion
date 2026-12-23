@@ -9,40 +9,61 @@
 #include "Core/Renderer/RenderPass.h"
 #include "Core/Renderer/Framebuffer.h"
 
-class IBLGenerator {
+class IBLGenerator
+{
 	static constexpr uint32_t IRRADIANCE_SIZE = 64;
 	static constexpr uint32_t PREFILTER_SIZE = 128;
 	static constexpr uint32_t BRDF_SIZE = 512;
 	static constexpr uint32_t MIP_LEVELS = 5;
 	static constexpr GPUFormat CUBEMAP_FORMAT = GPUFormat::RGBA32_FLOAT;
 	static constexpr GPUFormat BRDF_FORMAT = GPUFormat::RG16_FLOAT;
-public:
+
+  public:
 	void Init(
-		Ref<Device> device, 
-		Ref<GPUTexture> skybox, 
+		Ref<Device> device,
+		Ref<GPUTexture> skybox,
 		Ref<ImageView> skyboxView,
 		Ref<Sampler> sampler,
 		Ref<GPUBuffer> sqVBO,
 		Ref<GPUBuffer> sqIBO,
-		uint32_t nFramesInFlight = 1
-	);
+		uint32_t nFramesInFlight = 1);
 
 	void Generate(Ref<GraphicsContext> context, uint32_t nFrameIdx = 0);
 
-	Ref<GPUTexture> GetIrradiance() const { return this->m_irradiance; }
-	Ref<GPUTexture> GetPrefilter() const { return this->m_prefilter; }
-	Ref<GPUTexture> GetBRDF() const { return this->m_brdf; }
+	Ref<GPUTexture> GetIrradiance() const
+	{
+		return this->m_irradiance;
+	}
+	Ref<GPUTexture> GetPrefilter() const
+	{
+		return this->m_prefilter;
+	}
+	Ref<GPUTexture> GetBRDF() const
+	{
+		return this->m_brdf;
+	}
 
-	Ref<ImageView> GetIrradianceView() const { return this->m_irradianceView; }
-	Ref<ImageView> GetPrefilterView() const { return this->m_prefilterView; }
-	Ref<ImageView> GetBRDFView() const { return this->m_brdfView; }
-private:
+	Ref<ImageView> GetIrradianceView() const
+	{
+		return this->m_irradianceView;
+	}
+	Ref<ImageView> GetPrefilterView() const
+	{
+		return this->m_prefilterView;
+	}
+	Ref<ImageView> GetBRDFView() const
+	{
+		return this->m_brdfView;
+	}
+
+  private:
 	void CreateDescriptors();
 	void CreateRenderPasses();
 	void CreatePipelines();
 	void CreateResources();
 
-	struct ViewProjection {
+	struct ViewProjection
+	{
 		GPUMath::Mat4 View;
 		GPUMath::Mat4 Projection;
 	};

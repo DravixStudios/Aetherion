@@ -7,7 +7,8 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 
-struct Transform {
+struct Transform
+{
 	Vector3 location;
 	Vector3 rotation;
 	Vector3 scale;
@@ -25,7 +26,7 @@ struct Transform {
 	Vector3 Forward();
 	Vector3 Right();
 
-	Vector3 RotatePoint(Vector3& point);
+	Vector3 RotatePoint(Vector3 &point);
 
 	GPUMath::Mat4 GetWorldMatrix() const;
 };

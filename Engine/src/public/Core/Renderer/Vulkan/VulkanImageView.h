@@ -7,30 +7,44 @@
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
 
-class VulkanImageView : public ImageView {
-public:
+class VulkanImageView : public ImageView
+{
+  public:
 	using Ptr = Ref<VulkanImageView>;
 
 	explicit VulkanImageView(VkDevice device);
 	~VulkanImageView() override;
 
-	void Create(const ImageViewCreateInfo& createInfo) override;
-	void Create(const VkImageView& imageView, GPUFormat format);
+	void Create(const ImageViewCreateInfo &createInfo) override;
+	void Create(const VkImageView &imageView, GPUFormat format);
 
-	Ref<GPUTexture> GetImage() const override { return this->m_image; }
-	EImageViewType GetViewType() const override { return this->m_viewType; }
-	GPUFormat GetFormat() const override { return this->m_format; }
+	Ref<GPUTexture> GetImage() const override
+	{
+		return this->m_image;
+	}
+	EImageViewType GetViewType() const override
+	{
+		return this->m_viewType;
+	}
+	GPUFormat GetFormat() const override
+	{
+		return this->m_format;
+	}
 
-	VkImageView GetVkImageView() const { return this->m_imageView; }
+	VkImageView GetVkImageView() const
+	{
+		return this->m_imageView;
+	}
 
 	void Reset() override;
 
 	static Ptr
-	CreateShared(VkDevice device) {
+	CreateShared(VkDevice device)
+	{
 		return CreateRef<VulkanImageView>(device);
 	}
 
-private:
+  private:
 	VkDevice m_device;
 
 	EImageViewType m_viewType;

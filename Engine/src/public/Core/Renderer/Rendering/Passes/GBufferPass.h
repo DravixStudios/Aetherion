@@ -9,9 +9,11 @@
 
 class RenderGraph;
 
-class GBufferPass : public BasePass {
-public:
-	struct Output {
+class GBufferPass : public BasePass
+{
+  public:
+	struct Output
+	{
 		TextureHandle albedo;
 		TextureHandle normal;
 		TextureHandle orm;
@@ -24,16 +26,16 @@ public:
 
 	void Init(Ref<Device> device) override;
 	void Resize(uint32_t nWidth, uint32_t nHeight);
-	void ImportResources(RenderGraph& graph);
-	void SetupNode(RenderGraphBuilder& builder) override;
-	void Execute(Ref<GraphicsContext> context, RenderGraphContext& graphCtx, uint32_t nFrameIndex = 0) override;
-	
+	void ImportResources(RenderGraph &graph);
+	void SetupNode(RenderGraphBuilder &builder) override;
+	void Execute(Ref<GraphicsContext> context, RenderGraphContext &graphCtx, uint32_t nFrameIndex = 0) override;
+
 	void SetSceneData(
 		Ref<DescriptorSet> sceneSet,
 		Ref<DescriptorSetLayout> sceneSetLayout,
 		Ref<DescriptorSet> bindlessSet,
 		Ref<DescriptorSetLayout> bindlessSetLayout,
-		const Vector<MegaBuffer::Block>& blocks,
+		const Vector<MegaBuffer::Block> &blocks,
 		uint32_t nBlockCount,
 		Ref<GPUBuffer> countBuffer,
 		Ref<GPURingBuffer> indirectBuffer,
@@ -41,18 +43,35 @@ public:
 		uint32_t nTotalBatches,
 		uint32_t nMaxBatchesPerBlock,
 		uint32_t nWvpAlignment,
-		uint32_t nMaterialAlignment
-	);
+		uint32_t nMaterialAlignment);
 
-	Ref<DescriptorSet> GetReadDescriptorSet() const { return this->m_gbuffer.GetReadDescriptorSet(); }
-	Ref<ImageView> GetDepthView() const { return this->m_gbuffer.GetDepthView(); }
-	Output GetOutput() const { return this->m_output; }
+	Ref<DescriptorSet> GetReadDescriptorSet() const
+	{
+		return this->m_gbuffer.GetReadDescriptorSet();
+	}
+	Ref<ImageView> GetDepthView() const
+	{
+		return this->m_gbuffer.GetDepthView();
+	}
+	Output GetOutput() const
+	{
+		return this->m_output;
+	}
 
-	bool IsMultiSampled() const { return this->m_gbuffer.IsMultiSampled(); }
-	ESampleCount GetSampleCount() const { return this->m_sampleCount; }
-	void SetSampleCount(ESampleCount sampleCount) { this->m_sampleCount = sampleCount; }
+	bool IsMultiSampled() const
+	{
+		return this->m_gbuffer.IsMultiSampled();
+	}
+	ESampleCount GetSampleCount() const
+	{
+		return this->m_sampleCount;
+	}
+	void SetSampleCount(ESampleCount sampleCount)
+	{
+		this->m_sampleCount = sampleCount;
+	}
 
-private:
+  private:
 	GBufferManager m_gbuffer;
 	Ref<RenderPass> m_compatRenderPass;
 

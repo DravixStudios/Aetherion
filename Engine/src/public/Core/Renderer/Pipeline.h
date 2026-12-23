@@ -8,12 +8,14 @@
 #include "Core/Renderer/RenderPass.h"
 #include "Core/Renderer/PipelineLayout.h"
 
-enum class EPipelineType {
+enum class EPipelineType
+{
 	GRAPHICS,
 	COMPUTE
 };
 
-enum class EPrimitiveTopology {
+enum class EPrimitiveTopology
+{
 	POINT_LIST,
 	LINE_LIST,
 	LINE_STRIP,
@@ -23,26 +25,29 @@ enum class EPrimitiveTopology {
 	PATCH_LIST
 };
 
-enum class ECullMode {
+enum class ECullMode
+{
 	NONE,
 	FRONT,
 	BACK,
 	FRONT_BACK
 };
 
-enum class EPolygonMode {
+enum class EPolygonMode
+{
 	FILL,
 	LINE,
 	POINT
 };
 
-
-enum class EFrontFace {
+enum class EFrontFace
+{
 	CLOCKWISE,
 	COUNTER_CLOCKWISE
 };
 
-enum class ECompareOp {
+enum class ECompareOp
+{
 	NEVER,
 	LESS,
 	EQUAL,
@@ -53,7 +58,8 @@ enum class ECompareOp {
 	ALWAYS
 };
 
-enum class EBlendFactor {
+enum class EBlendFactor
+{
 	ZERO,
 	ONE,
 	SRC_COLOR,
@@ -68,7 +74,8 @@ enum class EBlendFactor {
 	ONE_MINUS_CONSTANT_COLOR
 };
 
-enum class EBlendOp {
+enum class EBlendOp
+{
 	ADD,
 	SUBTRACT,
 	REVERSE_SUBTRACT,
@@ -76,7 +83,8 @@ enum class EBlendOp {
 	MAX
 };
 
-enum class EStencilOp {
+enum class EStencilOp
+{
 	KEEP,
 	ZERO,
 	REPLACE,
@@ -87,21 +95,23 @@ enum class EStencilOp {
 	DECREMENT_AND_WRAP
 };
 
-
-struct VertexInputBinding {
+struct VertexInputBinding
+{
 	uint32_t nBinding;
 	uint32_t nStride;
 	bool bPerInstance; // false: per vertex, true: per instance
-}; 
+};
 
-struct VertexInputAttribute {
+struct VertexInputAttribute
+{
 	uint32_t nLocation;
 	uint32_t nBinding;
 	GPUFormat format;
 	uint32_t nOffset;
 };
 
-struct RasterizationState {
+struct RasterizationState
+{
 	ECullMode cullMode = ECullMode::BACK;
 	EFrontFace frontFace = EFrontFace::COUNTER_CLOCKWISE;
 	EPolygonMode polygonMode = EPolygonMode::FILL;
@@ -114,7 +124,8 @@ struct RasterizationState {
 	bool bDepthBiasEnable = false;
 };
 
-struct DepthStencilState {
+struct DepthStencilState
+{
 	bool bDepthTestEnable = true;
 	bool bDepthWriteEnable = true;
 	ECompareOp depthCompareOp = ECompareOp::LESS;
@@ -132,7 +143,8 @@ struct DepthStencilState {
 	uint32_t stencilReference = 0;
 };
 
-struct ColorBlendAttachment {
+struct ColorBlendAttachment
+{
 	bool bBlendEnable = false;
 	EBlendFactor srcColorBlendFactor = EBlendFactor::ONE;
 	EBlendFactor dstColorBlendFactor = EBlendFactor::ZERO;
@@ -146,13 +158,15 @@ struct ColorBlendAttachment {
 	bool bWriteA = false;
 };
 
-struct ColorBlendState {
+struct ColorBlendState
+{
 	bool bLogicOpEnable = false;
 	Vector<ColorBlendAttachment> attachments;
-	float blendConstants[4] = { 0.f, 0.f, 0.f, 0.f };
+	float blendConstants[4] = {0.f, 0.f, 0.f, 0.f};
 };
 
-struct MultisampleState {
+struct MultisampleState
+{
 	uint32_t nSampleCount = 1;
 	bool bSampleShadingEnable = false;
 	float minSampleShading = 1.f;
@@ -160,7 +174,8 @@ struct MultisampleState {
 	bool bAlphaToOneEnable = false;
 };
 
-struct GraphicsPipelineCreateInfo {
+struct GraphicsPipelineCreateInfo
+{
 	/* Shaders */
 	Vector<Ref<Shader>> shaders;
 
@@ -192,28 +207,37 @@ struct GraphicsPipelineCreateInfo {
 	GPUFormat depthFormat;
 
 	/* Render pass (only for Vulkan, nullptr in D3D12 and others) */
-	Ref<RenderPass> renderPass { std::shared_ptr<RenderPass>(nullptr) };
+	Ref<RenderPass> renderPass{std::shared_ptr<RenderPass>(nullptr)};
 	uint32_t nSubpass;
 };
 
-struct ComputePipelineCreateInfo {
+struct ComputePipelineCreateInfo
+{
 	Ref<Shader> shader;
 	Vector<Ref<DescriptorSetLayout>> descriptorSetLayouts;
 	Vector<PushConstantRange> pushConstantRanges;
 };
 
-class Pipeline {
-public:
-	static constexpr const char* CLASS_NAME = "Pipeline";
+class Pipeline
+{
+  public:
+	static constexpr const char *CLASS_NAME = "Pipeline";
 	using Ptr = Ref<Pipeline>;
 
 	virtual ~Pipeline() = default;
-	virtual void CreateGraphics(const GraphicsPipelineCreateInfo& createInfo) = 0;
-	virtual void CreateCompute(const ComputePipelineCreateInfo& createInfo) = 0;
+	virtual void CreateGraphics(const GraphicsPipelineCreateInfo &createInfo) = 0;
+	virtual void CreateCompute(const ComputePipelineCreateInfo &createInfo) = 0;
 
-	EPipelineType GetType() const { return this->m_type; }
-	Ref<PipelineLayout> GetLayout() const { return this->m_layout; }
-protected:
+	EPipelineType GetType() const
+	{
+		return this->m_type;
+	}
+	Ref<PipelineLayout> GetLayout() const
+	{
+		return this->m_layout;
+	}
+
+  protected:
 	EPipelineType m_type;
 	Ref<PipelineLayout> m_layout;
 };

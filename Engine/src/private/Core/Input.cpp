@@ -1,8 +1,9 @@
 #include "Core/Input.h"
 
-Input* Input::m_instance;
+Input *Input::m_instance;
 
-Input::Input() {
+Input::Input()
+{
 	this->deltaX = 0.f;
 	this->deltaY = 0.f;
 	this->centerX = 0.f;
@@ -10,14 +11,15 @@ Input::Input() {
 	this->m_pWindow = nullptr;
 }
 
-void 
-Input::ShowCursor(bool bShow) {
-	if (!bShow) {
+void Input::ShowCursor(bool bShow)
+{
+	if (!bShow)
+	{
 		/* Disable cursor */
 		glfwSetInputMode(this->m_pWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 		/* Get window size */
-		int nWidth = 0; 
+		int nWidth = 0;
 		int nHeight = 0;
 		glfwGetWindowSize(this->m_pWindow, &nWidth, &nHeight);
 
@@ -36,48 +38,49 @@ Input::ShowCursor(bool bShow) {
 		/* Move cursor to the center */
 		glfwSetCursorPos(this->m_pWindow, this->centerX, this->centerY);
 	}
-	else {
+	else
+	{
 		glfwSetInputMode(this->m_pWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	}
 }
 
-void 
-Input::SetWindow(GLFWwindow* pWindow) {
+void Input::SetWindow(GLFWwindow *pWindow)
+{
 	this->m_pWindow = pWindow;
 }
 
-void 
-Input::SetKey(char key, EInputState state) {
+void Input::SetKey(char key, EInputState state)
+{
 	this->m_keys[key] = state;
 }
 
-void 
-Input::SetKeyDown(char key) {
+void Input::SetKeyDown(char key)
+{
 	this->SetKey(key, EInputState::PRESSED);
 }
 
-void 
-Input::SetKeyUp(char key) {
+void Input::SetKeyUp(char key)
+{
 	this->SetKey(key, EInputState::RELEASED);
 }
 
-void 
-Input::SetButton(EMouseButton btn, EInputState state) {
+void Input::SetButton(EMouseButton btn, EInputState state)
+{
 	this->m_buttons[btn] = state;
 }
 
-void 
-Input::SetButtonDown(EMouseButton btn) {
+void Input::SetButtonDown(EMouseButton btn)
+{
 	this->SetButton(btn, EInputState::PRESSED);
 }
 
-void 
-Input::SetButtonUp(EMouseButton btn) {
+void Input::SetButtonUp(EMouseButton btn)
+{
 	this->SetButton(btn, EInputState::RELEASED);
 }
 
-bool
-Input::GetKey(char key, EInputState state) {
+bool Input::GetKey(char key, EInputState state)
+{
 	if (this->m_keys.count(key) < 1)
 		return false;
 
@@ -87,18 +90,18 @@ Input::GetKey(char key, EInputState state) {
 	return false;
 }
 
-bool 
-Input::GetKeyDown(char key) {
+bool Input::GetKeyDown(char key)
+{
 	return this->GetKey(key, EInputState::PRESSED);
 }
 
-bool 
-Input::GetKeyUp(char key) {
+bool Input::GetKeyUp(char key)
+{
 	return this->GetKey(key, EInputState::RELEASED);
 }
 
-bool 
-Input::GetButton(EMouseButton btn, EInputState state) {
+bool Input::GetButton(EMouseButton btn, EInputState state)
+{
 	if (this->m_buttons.count(btn) < 1)
 		return false;
 
@@ -108,47 +111,50 @@ Input::GetButton(EMouseButton btn, EInputState state) {
 	return false;
 }
 
-bool 
-Input::GetButtonDown(EMouseButton btn) {
+bool Input::GetButtonDown(EMouseButton btn)
+{
 	return this->GetButton(btn, EInputState::PRESSED);
 }
 
-bool 
-Input::GetButtonUp(EMouseButton btn) {
+bool Input::GetButtonUp(EMouseButton btn)
+{
 	return this->GetButton(btn, EInputState::RELEASED);
 }
 
-float 
-Input::GetDeltaX() {
+float Input::GetDeltaX()
+{
 	return this->deltaX;
 }
 
-float 
-Input::GetDeltaY() {
+float Input::GetDeltaY()
+{
 	return this->deltaY;
 }
 
-void 
-Input::Callback(EInputType nEventType, int nKeyOrButton, int nAction, float posX, float posY) {
-	switch (nEventType) {
+void Input::Callback(EInputType nEventType, int nKeyOrButton, int nAction, float posX, float posY)
+{
+	switch (nEventType)
+	{
 	case EInputType::KEYBOARD:
-		if (nAction == GLFW_PRESS) 
+		if (nAction == GLFW_PRESS)
 			SetKeyDown(static_cast<char>(nKeyOrButton));
 
-		if (nAction == GLFW_RELEASE) 
+		if (nAction == GLFW_RELEASE)
 			SetKeyUp(static_cast<char>(nKeyOrButton));
 
 		break;
 	case EInputType::MOUSE_BUTTON:
-		if (nKeyOrButton == GLFW_MOUSE_BUTTON_LEFT) {
-			if (nAction == GLFW_PRESS) 
+		if (nKeyOrButton == GLFW_MOUSE_BUTTON_LEFT)
+		{
+			if (nAction == GLFW_PRESS)
 				SetButtonDown(EMouseButton::LEFT);
 
-			if (nAction == GLFW_RELEASE) 
+			if (nAction == GLFW_RELEASE)
 				SetButtonUp(EMouseButton::LEFT);
 		}
 
-		if (nKeyOrButton == GLFW_MOUSE_BUTTON_RIGHT) {
+		if (nKeyOrButton == GLFW_MOUSE_BUTTON_RIGHT)
+		{
 			if (nAction == GLFW_PRESS)
 				SetButtonDown(EMouseButton::RIGHT);
 
@@ -159,26 +165,28 @@ Input::Callback(EInputType nEventType, int nKeyOrButton, int nAction, float posX
 	}
 }
 
-void 
-Input::KeyCallback(GLFWwindow* pWindow, int nKey, int nScancode, int nAction, int nMods) {
+void Input::KeyCallback(GLFWwindow *pWindow, int nKey, int nScancode, int nAction, int nMods)
+{
 	Input::GetInstance()->Callback(EInputType::KEYBOARD, nKey, nAction);
 }
 
-void
-Input::MouseButtonCallback(GLFWwindow* pWindow, int nButton, int nAction, int nMods) {
+void Input::MouseButtonCallback(GLFWwindow *pWindow, int nButton, int nAction, int nMods)
+{
 	Input::GetInstance()->Callback(EInputType::MOUSE_BUTTON, nButton, nAction);
 }
 
-void 
-Input::Close() {
+void Input::Close()
+{
 	Vector<char> keysToRemove;
-	for (std::pair<char, EInputState> key : this->m_keys) {
+	for (std::pair<char, EInputState> key : this->m_keys)
+	{
 		if (key.second == EInputState::RELEASED)
 			keysToRemove.push_back(key.first);
 	}
 
 	Vector<EMouseButton> buttonsToRemove;
-	for (std::pair<EMouseButton, EInputState> button : this->m_buttons) {
+	for (std::pair<EMouseButton, EInputState> button : this->m_buttons)
+	{
 		if (button.second == EInputState::RELEASED)
 			buttonsToRemove.push_back(button.first);
 	}
@@ -193,8 +201,9 @@ Input::Close() {
 	this->deltaY = 0.f;
 }
 
-Input*
-Input::GetInstance() {
+Input *
+Input::GetInstance()
+{
 	if (Input::m_instance == nullptr)
 		Input::m_instance = new Input();
 

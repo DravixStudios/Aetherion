@@ -12,15 +12,20 @@
 #include "Core/Renderer/DescriptorPool.h"
 #include "Core/Renderer/DescriptorSetLayout.h"
 
-class SunExtraction {
-public:
+class SunExtraction
+{
+  public:
 	void Init(Ref<Device>, Ref<GPUTexture> skybox, Ref<ImageView> skyboxView, Ref<Sampler> cubeSampler);
 
 	void Extract(Ref<GraphicsContext> context);
 
-	Ref<GPUBuffer> GetSunResult() const { return this->m_sunResultBuff; }
+	Ref<GPUBuffer> GetSunResult() const
+	{
+		return this->m_sunResultBuff;
+	}
 	glm::vec4 ReadSunResult();
-private:
+
+  private:
 	Ref<Device> m_device;
 
 	Ref<Pipeline> m_pipeline;

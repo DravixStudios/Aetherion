@@ -4,16 +4,19 @@
 
 #include "Utils.h"
 
-class SceneCollector {
-public:
-	void 
-	SetUploadedMeshes(const Map<String, UploadedMesh>* cache) {
+class SceneCollector
+{
+  public:
+	void
+	SetUploadedMeshes(const Map<String, UploadedMesh> *cache)
+	{
 		this->m_uploadedMeshes = cache;
 	}
 
-	CollectedDrawData Collect(Scene* scene);
-private:
-	const Map<String, UploadedMesh>* m_uploadedMeshes = nullptr;
+	CollectedDrawData Collect(Scene *scene);
 
-	void CollectGameObjects(Ref<Hierarchy::HierarchyNode> node, Map<String, GameObject*>& outObjects);
+  private:
+	const Map<String, UploadedMesh> *m_uploadedMeshes = nullptr;
+
+	void CollectGameObjects(Ref<Hierarchy::HierarchyNode> node, Map<String, GameObject *> &outObjects);
 };

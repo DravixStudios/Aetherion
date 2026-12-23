@@ -5,24 +5,30 @@
 
 #include "Utils.h"
 
-class VulkanDescriptorPool : public DescriptorPool {
-public:
+class VulkanDescriptorPool : public DescriptorPool
+{
+  public:
 	using Ptr = Ref<VulkanDescriptorPool>;
 
 	explicit VulkanDescriptorPool(VkDevice device);
 	~VulkanDescriptorPool() override;
 
-	void Create(const DescriptorPoolCreateInfo& createInfo) override;
+	void Create(const DescriptorPoolCreateInfo &createInfo) override;
 	void Reset() override;
 
-	VkDescriptorPool GetVkPool() const { return this->m_pool; }
-	
+	VkDescriptorPool GetVkPool() const
+	{
+		return this->m_pool;
+	}
+
 	/* Factory for creating a shared_ptr of VulkanDescriptorPool */
-	static Ptr 
-	CreateShared(VkDevice device) {
+	static Ptr
+	CreateShared(VkDevice device)
+	{
 		return CreateRef<VulkanDescriptorPool>(device);
 	}
-private:
+
+  private:
 	VkDevice m_device;
 	VkDescriptorPool m_pool;
 };

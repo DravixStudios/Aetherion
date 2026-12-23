@@ -10,27 +10,40 @@
 
 #include <map>
 
-class Mesh : public Component {
-public:
+class Mesh : public Component
+{
+  public:
 	Mesh(String name);
 
 	void Start() override;
 	void Update() override;
 
-	bool LoadAsset(const AssetHandle& handle);
+	bool LoadAsset(const AssetHandle &handle);
 
-	MeshData& GetMeshData() { return this->m_meshData; }
-	const MeshData& GetMeshData() const { return this->m_meshData; }
-	bool IsLoaded() const { return this->m_meshData.bLoaded; }
+	MeshData &GetMeshData()
+	{
+		return this->m_meshData;
+	}
+	const MeshData &GetMeshData() const
+	{
+		return this->m_meshData;
+	}
+	bool IsLoaded() const
+	{
+		return this->m_meshData.bLoaded;
+	}
 
 	void ClearTextureData();
 
-	const AssetHandle 
-	GetAssetHandle() { return this->m_meshHandle; }
+	const AssetHandle
+	GetAssetHandle()
+	{
+		return this->m_meshHandle;
+	}
 
-private:
-	Material ProcessMaterial(const MaterialAsset& asset);
-	
+  private:
+	Material ProcessMaterial(const MaterialAsset &asset);
+
 	MeshData m_meshData;
 
 	AssetHandle m_meshHandle;

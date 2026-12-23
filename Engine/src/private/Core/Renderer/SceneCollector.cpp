@@ -1,20 +1,22 @@
 #include "Core/Renderer/SceneCollector.h"
 
 /**
-* Collects scene draw data
-* 
-* @param scene Scene
-* 
-* @returns Collected draw data from scene
-*/
+ * Collects scene draw data
+ *
+ * @param scene Scene
+ *
+ * @returns Collected draw data from scene
+ */
 CollectedDrawData
-SceneCollector::Collect(Scene* scene) {
-	CollectedDrawData result = { };
+SceneCollector::Collect(Scene *scene)
+{
+	CollectedDrawData result = {};
 
-	if (!scene || !this->m_uploadedMeshes) return result;
+	if (!scene || !this->m_uploadedMeshes)
+		return result;
 
 	/* Get the current camera's View and Projection */
-	const Camera* cam = scene->GetCurrentCamera();
+	const Camera *cam = scene->GetCurrentCamera();
 	GPUMath::Mat4 view = cam->GetView();
 	GPUMath::Mat4 proj = cam->GetProjection();
 	GPUMath::Mat4 invViewProj = cam->GetInvViewProjection();
@@ -25,33 +27,38 @@ SceneCollector::Collect(Scene* scene) {
 	result.invViewProj = invViewProj;
 	result.cameraPosition = Vector3(cam->transform.location.x, cam->transform.location.y, cam->transform.location.z);
 
-	Map<String, GameObject*> gameObjects;
+	Map<String, GameObject *> gameObjects;
 	Ref<Hierarchy::HierarchyNode> rootNode = scene->GetHierarchy().root;
 	this->CollectGameObjects(rootNode, gameObjects);
 
-	for (auto& [name, gameObject] : gameObjects) {
+	for (auto &[name, gameObject] : gameObjects)
+	{
 		/* Find a mesh component on the current GameObject */
-		Map<String, Component*> components = gameObject->GetComponents();
-		Map<String, Component*>::iterator it = components.find("MeshComponent");
-		if (it == components.end()) continue;
+		Map<String, Component *> components = gameObject->GetComponents();
+		Map<String, Component *>::iterator it = components.find("MeshComponent");
+		if (it == components.end())
+			continue;
 
-		Mesh* mesh = dynamic_cast<Mesh*>(it->second);
-		if (!mesh || !mesh->IsLoaded()) continue;
+		Mesh *mesh = dynamic_cast<Mesh *>(it->second);
+		if (!mesh || !mesh->IsLoaded())
+			continue;
 
 		/* Check if the mesh is on the uploaded meshes cache */
-		const String& meshName = mesh->GetMeshData().name;
+		const String &meshName = mesh->GetMeshData().name;
 		Map<String, UploadedMesh>::const_iterator uploadIt = this->m_uploadedMeshes->find(meshName);
 
-		if (uploadIt == this->m_uploadedMeshes->end()) continue;
+		if (uploadIt == this->m_uploadedMeshes->end())
+			continue;
 
-		const UploadedMesh& uploadedMesh = uploadIt->second;
+		const UploadedMesh &uploadedMesh = uploadIt->second;
 		GPUMath::Mat4 world = gameObject->transform.GetWorldMatrix();
 
-		for (auto& [idx, subMesh] : uploadedMesh.subMeshes) {
+		for (auto &[idx, subMesh] : uploadedMesh.subMeshes)
+		{
 			const uint32_t nWvpIdx = static_cast<uint32_t>(result.wvps.size());
 			const uint32_t nMaterialIdx = static_cast<uint32_t>(result.materials.size());
 
-			WVP wvp = { };
+			WVP wvp = {};
 			wvp.World = GPUMath::Transpose(world);
 			wvp.View = GPUMath::Transpose(view);
 			wvp.Projection = GPUMath::Transpose(proj);
@@ -60,7 +67,7 @@ SceneCollector::Collect(Scene* scene) {
 
 			UploadedSubMeshMaterial uploadedMaterial = subMesh.material;
 
-			MaterialInstanceData material = { };
+			MaterialInstanceData material = {};
 			material.albedoIndex = uploadedMaterial.nAlbedoIndex;
 			material.ormIndex = uploadedMaterial.nORMIndex;
 			material.emissiveIndex = uploadedMaterial.nEmissiveIndex;
@@ -75,13 +82,13 @@ SceneCollector::Collect(Scene* scene) {
 
 			result.materials.push_back(material);
 
-			ObjectInstanceData instance = { };
+			ObjectInstanceData instance = {};
 			instance.wvpOffset = static_cast<uint32_t>(nWvpIdx * sizeof(WVP));
 			instance.materialOffset = nMaterialIdx * sizeof(MaterialInstanceData);
 
 			result.instances.push_back(instance);
 
-			DrawBatch batch = { };
+			DrawBatch batch = {};
 			batch.indexCount = subMesh.geometry.nIndexCount;
 			batch.firstIndex = subMesh.geometry.nFirstIndex;
 			batch.vertexOffset = subMesh.geometry.nVertexOffset;
@@ -97,14 +104,14 @@ SceneCollector::Collect(Scene* scene) {
 	return result;
 }
 
-void 
-SceneCollector::CollectGameObjects(Ref<Hierarchy::HierarchyNode> node, Map<String, GameObject*>& outObjects) {
+void SceneCollector::CollectGameObjects(Ref<Hierarchy::HierarchyNode> node, Map<String, GameObject *> &outObjects)
+{
 	if (node->pObj != nullptr)
 		outObjects[String(node->name)] = node->pObj;
 
 	if (!node->HasChildren())
 		return;
 
-	for(Ref<Hierarchy::HierarchyNode> children : node->children)
+	for (Ref<Hierarchy::HierarchyNode> children : node->children)
 		this->CollectGameObjects(children, outObjects);
 }

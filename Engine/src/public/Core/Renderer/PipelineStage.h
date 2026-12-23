@@ -1,7 +1,8 @@
 #pragma once
 #include <cstdint>
 
-enum class EPipelineStage : uint32_t {
+enum class EPipelineStage : uint32_t
+{
 	TOP_OF_PIPE = 1,
 	DRAW_INDIRECT = 1 << 1,
 	VERTEX_INPUT = 1 << 2,
@@ -27,10 +28,12 @@ enum class EPipelineStage : uint32_t {
 	GEOMETRY = GEOMETRY_SHADER
 };
 
-inline EPipelineStage operator|(EPipelineStage a, EPipelineStage b) {
+inline EPipelineStage operator|(EPipelineStage a, EPipelineStage b)
+{
 	return static_cast<EPipelineStage>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
 }
 
-inline EPipelineStage operator&(EPipelineStage a, EPipelineStage b) {
+inline EPipelineStage operator&(EPipelineStage a, EPipelineStage b)
+{
 	return static_cast<EPipelineStage>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
 }

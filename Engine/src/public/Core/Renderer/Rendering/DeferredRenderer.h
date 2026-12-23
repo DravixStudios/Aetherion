@@ -28,104 +28,127 @@
 
 #include <glm/glm.hpp>
 
-class DeferredRenderer {
-public:
-    void Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nFramesInFlight, GLFWwindow* pWindow);
-    void Resize(uint32_t nWidth, uint32_t nHeight, bool bImGuiCall = false);
-    void Invalidate();
+class DeferredRenderer
+{
+  public:
+	void Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32_t nFramesInFlight, GLFWwindow *pWindow);
+	void Resize(uint32_t nWidth, uint32_t nHeight, bool bImGuiCall = false);
+	void Invalidate();
 
-    void Render(
-        Ref<GraphicsContext> context,
-        Ref<Swapchain> swapchain,
-        const CollectedDrawData& drawData,
-        uint32_t nImgIdx
-    );
+	void Render(
+		Ref<GraphicsContext> context,
+		Ref<Swapchain> swapchain,
+		const CollectedDrawData &drawData,
+		uint32_t nImgIdx);
 
-    CullingPass& GetCullingPass() { return this->m_cullingPass; }
-    GBufferPass& GetGBufferPass() { return this->m_gbuffPass; }
-    LightingPass& GetLightingPass() { return this->m_lightingPass; }
-    SkyboxPass& GetSkyboxPass() { return this->m_skyboxPass; }
+	CullingPass &GetCullingPass()
+	{
+		return this->m_cullingPass;
+	}
+	GBufferPass &GetGBufferPass()
+	{
+		return this->m_gbuffPass;
+	}
+	LightingPass &GetLightingPass()
+	{
+		return this->m_lightingPass;
+	}
+	SkyboxPass &GetSkyboxPass()
+	{
+		return this->m_skyboxPass;
+	}
 
-    const Map<String, UploadedMesh>& GetUploadedMeshes() const { return this->m_uploadedMeshes; }
+	const Map<String, UploadedMesh> &GetUploadedMeshes() const
+	{
+		return this->m_uploadedMeshes;
+	}
 
-    void UploadMesh(const MeshData& meshData);
-    void UnloadMesh(const String& name);
-    void FinalizeMeshUploads() { this->m_meshUploader.FinalizeUploads(); }
-    MegaBuffer& GetMegaBuffer() { return this->m_megaBuffer; }
+	void UploadMesh(const MeshData &meshData);
+	void UnloadMesh(const String &name);
+	void FinalizeMeshUploads()
+	{
+		this->m_meshUploader.FinalizeUploads();
+	}
+	MegaBuffer &GetMegaBuffer()
+	{
+		return this->m_megaBuffer;
+	}
 
-    void 
-    SetOnSceneSaveCallback(ImGuiPass::OnSceneSaveCallback callback) {
-        this->m_imguiPass.SetOnSceneSaveCallback(callback);
-    }
+	void
+	SetOnSceneSaveCallback(ImGuiPass::OnSceneSaveCallback callback)
+	{
+		this->m_imguiPass.SetOnSceneSaveCallback(callback);
+	}
 
-    void
-    SetOnDropToViewportCallback(ImGuiPass::OnDropToViewport callback) {
-        this->m_imguiPass.SetOnDropToViewport(callback);
-    }
+	void
+	SetOnDropToViewportCallback(ImGuiPass::OnDropToViewport callback)
+	{
+		this->m_imguiPass.SetOnDropToViewport(callback);
+	}
 
-private:
-    Ref<Device> m_device;
-    RenderGraph m_graph;
+  private:
+	Ref<Device> m_device;
+	RenderGraph m_graph;
 
-    CullingPass m_cullingPass;
-    
-    GBufferPass m_gbuffPass;
-    ShadowPass m_shadowPass;
-    LightingPass m_lightingPass;
-    SkyboxPass m_skyboxPass;
-    TonemapPass m_tonemapPass;
-    ImGuiPass m_imguiPass;
-    BentNormalPass m_bentNormalPass;
+	CullingPass m_cullingPass;
 
-    SkyAtmosphere m_skyAtmosphere;
+	GBufferPass m_gbuffPass;
+	ShadowPass m_shadowPass;
+	LightingPass m_lightingPass;
+	SkyboxPass m_skyboxPass;
+	TonemapPass m_tonemapPass;
+	ImGuiPass m_imguiPass;
+	BentNormalPass m_bentNormalPass;
 
-    IBLGenerator m_iblGen;
-    SunExtraction m_sunExtraction;
+	SkyAtmosphere m_skyAtmosphere;
 
-    Ref<GPUBuffer> m_indirectBuffer;
-    Ref<GPUBuffer> m_countBuffer;
+	IBLGenerator m_iblGen;
+	SunExtraction m_sunExtraction;
 
-    uint32_t m_nFramesInFlight = 0;
+	Ref<GPUBuffer> m_indirectBuffer;
+	Ref<GPUBuffer> m_countBuffer;
 
-    Ref<DescriptorPool> m_bindlessPool;
-    Ref<DescriptorSetLayout> m_bindlessLayout;
-    Ref<DescriptorSet> m_bindlessSet;
-    Ref<Sampler> m_defaultSampler;
+	uint32_t m_nFramesInFlight = 0;
 
-    MegaBuffer m_megaBuffer;
-    MeshUploader m_meshUploader;
-    Map<String, UploadedMesh> m_uploadedMeshes;
+	Ref<DescriptorPool> m_bindlessPool;
+	Ref<DescriptorSetLayout> m_bindlessLayout;
+	Ref<DescriptorSet> m_bindlessSet;
+	Ref<Sampler> m_defaultSampler;
 
-    Ref<DescriptorPool> m_scenePool;
-    Ref<DescriptorSetLayout> m_sceneSetLayout;
-    Vector<Ref<DescriptorSet>> m_sceneSets;
+	MegaBuffer m_megaBuffer;
+	MeshUploader m_meshUploader;
+	Map<String, UploadedMesh> m_uploadedMeshes;
 
-    Ref<GPUTexture> m_skybox;
-    Ref<ImageView> m_skyboxView;
-    Ref<Sampler> m_cubeSampler;
+	Ref<DescriptorPool> m_scenePool;
+	Ref<DescriptorSetLayout> m_sceneSetLayout;
+	Vector<Ref<DescriptorSet>> m_sceneSets;
 
-    Ref<GPUBuffer> m_sqVBO;
-    Ref<GPUBuffer> m_sqIBO;
-    
-    Ref<DescriptorSetLayout> m_skyboxSetLayout;
-    Ref<DescriptorPool> m_skyboxPool;
-    Ref<DescriptorSet> m_skyboxSet;
+	Ref<GPUTexture> m_skybox;
+	Ref<ImageView> m_skyboxView;
+	Ref<Sampler> m_cubeSampler;
 
-    Vector3 m_sunDirection = Vector3(1.f);
+	Ref<GPUBuffer> m_sqVBO;
+	Ref<GPUBuffer> m_sqIBO;
 
-    GLFWwindow* m_pWindow = nullptr;
+	Ref<DescriptorSetLayout> m_skyboxSetLayout;
+	Ref<DescriptorPool> m_skyboxPool;
+	Ref<DescriptorSet> m_skyboxSet;
 
-    bool m_bIBLGenerated = false;
-    bool m_bSunBelowHorizon = false;
+	Vector3 m_sunDirection = Vector3(1.f);
 
-    void UploadSceneData(const CollectedDrawData& data, uint32_t nFrameIdx);
-    void CreateBindlessResources();
-    void CreateSceneDescriptors();
-    
-    void CreateSkyboxDescriptors();
-    void UpdateSkyboxDescriptor();
+	GLFWwindow *m_pWindow = nullptr;
 
-    void UpdateSceneDescriptors(uint32_t nImgIdx);
-    void LoadSkybox();
-    void CreateScreenquadBuffer();
+	bool m_bIBLGenerated = false;
+	bool m_bSunBelowHorizon = false;
+
+	void UploadSceneData(const CollectedDrawData &data, uint32_t nFrameIdx);
+	void CreateBindlessResources();
+	void CreateSceneDescriptors();
+
+	void CreateSkyboxDescriptors();
+	void UpdateSkyboxDescriptor();
+
+	void UpdateSceneDescriptors(uint32_t nImgIdx);
+	void LoadSkybox();
+	void CreateScreenquadBuffer();
 };
