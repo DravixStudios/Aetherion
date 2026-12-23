@@ -1,0 +1,15 @@
+BasedOnStyle: Microsoft
+
+BreakBeforeBraces: Allman
+
+UseTab: Always
+IndentWidth: 4
+TabWidth: 4
+
+ColumnLimit: 0
+SortIncludes: Never
+
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
