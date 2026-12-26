@@ -104,6 +104,10 @@ class VulkanDevice : public Device
 	void Submit(const SubmitInfo &submitInfo, Ref<Fence> fence) override;
 
 	bool IsExtensionSupported(const char *extensionName);
+	bool SupportsBufferDeviceAddress() const
+	{
+		return m_bBufferDeviceAddressEnabled && m_bShaderInt64Enabled;
+	}
 
 	VkDevice GetVkDevice() const
 	{
@@ -154,6 +158,8 @@ class VulkanDevice : public Device
 	VkInstance m_instance;
 	VkSurfaceKHR m_surface;
 	VkDevice m_device;
+	bool m_bBufferDeviceAddressEnabled = false;
+	bool m_bShaderInt64Enabled = false;
 
 	VkQueue m_graphicsQueue;
 	VkQueue m_presentQueue;

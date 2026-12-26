@@ -85,6 +85,7 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
 	deviceFeatures.tessellationShader = (createInfo.bEnableTessellationShader && supportedFeatures2.features.tessellationShader) ? VK_TRUE : VK_FALSE;
 	deviceFeatures.depthClamp = (createInfo.bEnableDepthClamp && supportedFeatures2.features.depthClamp) ? VK_TRUE : VK_FALSE;
 	deviceFeatures.sampleRateShading = supportedFeatures2.features.sampleRateShading;
+	deviceFeatures.shaderInt64 = supportedFeatures2.features.shaderInt64;
 
 	/* Vulkan 1.3 Features */
 	VkPhysicalDeviceVulkan13Features vulkan13Feats = {};
@@ -115,6 +116,13 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
 		supportedVulkan12Feats.descriptorBindingStorageBufferUpdateAfterBind;
 	vulkan12Feats.descriptorBindingUniformBufferUpdateAfterBind =
 		supportedVulkan12Feats.descriptorBindingUniformBufferUpdateAfterBind;
+	vulkan12Feats.bufferDeviceAddress =
+		supportedVulkan12Feats.bufferDeviceAddress;
+
+	this->m_bBufferDeviceAddressEnabled =
+		supportedVulkan12Feats.bufferDeviceAddress == VK_TRUE;
+	this->m_bShaderInt64Enabled =
+		supportedFeatures2.features.shaderInt64 == VK_TRUE;
 
 	const bool bIndirectCountSupported = this->IsExtensionSupported("VK_KHR_draw_indirect_count");
 	Logger::Debug(
