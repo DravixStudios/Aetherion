@@ -111,14 +111,14 @@ void VulkanDescriptorSet::WriteBuffer(
 
 /* Adds a texture for writing */
 void VulkanDescriptorSet::WriteTexture(
-	uint32_t nBinding,
-	uint32_t nArrayElement,
+	u32 nBinding,
+	u32 nArrayElement,
 	const DescriptorImageInfo &imageInfo)
 {
 	Ref<VulkanTexture> vkTexture = imageInfo.texture.As<VulkanTexture>();
 
 	VkDescriptorImageInfo imgInfo = {};
-	imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+	imgInfo.imageLayout = VulkanHelpers::ConvertImageLayout(imageInfo.imageLayout);
 	imgInfo.imageView = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
 	imgInfo.sampler = imageInfo.sampler.As<VulkanSampler>()->GetVkSampler();
 
@@ -240,7 +240,7 @@ void VulkanDescriptorSet::WriteTextures(
 		Ref<VulkanTexture> vkTexture = imageInfo.texture.As<VulkanTexture>();
 
 		VkDescriptorImageInfo imgInfo = {};
-		imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+		imgInfo.imageLayout = VulkanHelpers::ConvertImageLayout(imageInfo.imageLayout);
 		imgInfo.imageView = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
 		imgInfo.sampler = imageInfo.sampler != nullptr ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : nullptr;
 
