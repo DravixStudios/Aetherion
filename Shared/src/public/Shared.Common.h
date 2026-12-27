@@ -87,14 +87,15 @@
 #define MAYBE_UNUSED [[maybe_unused]]
 
 #if IS_DEBUG_BUILD
-    #if defined(_MSC_VER)
-    #define DEBUG_BREAK() __debugbreak()
-    #elif defined(__APPLE__)
-    #define DEBUG_BREAK() __builtin_debugtrap();
-    #elif defined(__linux__)
-    #include <signal.h>
-    #define DEBUG_BREAK() raise(SIGTRAP)
-    #endif
+ #if defined(_MSC_VER)
+ #define DEBUG_BREAK() __debugbreak()
+ #elif defined(__APPLE__)
+ #define DEBUG_BREAK() __builtin_debugtrap();
+ #elif defined(__linux__)
+ #include <signal.h>
+ #define DEBUG_BREAK() raise(SIGTRAP)
+ #endif
+#define FORCE_CRASH() (*reinterpret_cast<volatile int *>(0) = 0)
 
 namespace DebugAssert {
 
@@ -135,4 +136,5 @@ namespace DebugAssert {
 #else
 #define ASSERT(cond) ((void)0)
 #define ASSERT_DESC(cond, msg) ((void)0)
+#define FORCE_CRASH() ((void)0)
 #endif
