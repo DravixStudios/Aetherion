@@ -115,13 +115,13 @@ void VulkanDescriptorSet::WriteTexture(
 	u32 nArrayElement,
 	const DescriptorImageInfo &imageInfo)
 {
-	const VkImageView view = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
-	const VkSampler sampler = imageInfo.sampler.As<VulkanSampler>()->GetVkSampler();
+	const VkImageView view = imageInfo.imageView ? imageInfo.imageView.As<VulkanImageView>()->GetVkImageView() : VK_NULL_HANDLE;
+	const VkSampler sampler = imageInfo.sampler ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : VK_NULL_HANDLE;
 
 	VkDescriptorImageInfo imgInfo = {};
 	imgInfo.imageLayout = VulkanHelpers::ConvertImageLayout(imageInfo.imageLayout);
-	imgInfo.imageView = view != nullptr ? view : VK_NULL_HANDLE;
-	imgInfo.sampler = sampler != nullptr ? sampler : VK_NULL_HANDLE;
+	imgInfo.imageView = view;
+	imgInfo.sampler = sampler;
 
 	/* Create a vector for this write operation */
 	Vector<VkDescriptorImageInfo> imageVec;
@@ -238,13 +238,13 @@ void VulkanDescriptorSet::WriteTextures(
 
 	for (const DescriptorImageInfo &imageInfo : imageInfos)
 	{
-		const VkImageView view = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
-		const VkSampler sampler = imageInfo.sampler.As<VulkanSampler>()->GetVkSampler();
+		const VkImageView view = imageInfo.imageView ? imageInfo.imageView.As<VulkanImageView>()->GetVkImageView() : VK_NULL_HANDLE;
+		const VkSampler sampler = imageInfo.sampler ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : VK_NULL_HANDLE;
 
 		VkDescriptorImageInfo imgInfo = {};
 		imgInfo.imageLayout = VulkanHelpers::ConvertImageLayout(imageInfo.imageLayout);
-		imgInfo.imageView = view != nullptr ? view : VK_NULL_HANDLE;
-		imgInfo.sampler = sampler != nullptr ? sampler : VK_NULL_HANDLE;
+		imgInfo.imageView = view;
+		imgInfo.sampler = sampler;
 
 		imageVec.push_back(imgInfo);
 	}
