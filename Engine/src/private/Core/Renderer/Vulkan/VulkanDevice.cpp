@@ -118,6 +118,14 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
 		supportedVulkan12Feats.descriptorBindingUniformBufferUpdateAfterBind;
 	vulkan12Feats.bufferDeviceAddress =
 		supportedVulkan12Feats.bufferDeviceAddress;
+	vulkan12Feats.shaderSampledImageArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderSampledImageArrayNonUniformIndexing;
+	vulkan12Feats.shaderUniformBufferArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderUniformBufferArrayNonUniformIndexing;
+	vulkan12Feats.shaderStorageImageArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderStorageImageArrayNonUniformIndexing;
+	vulkan12Feats.shaderStorageBufferArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderStorageBufferArrayNonUniformIndexing;
 
 	this->m_bBufferDeviceAddressEnabled =
 		supportedVulkan12Feats.bufferDeviceAddress == VK_TRUE;
