@@ -126,9 +126,9 @@ using u64 = uint64_t;
 using uint = u32;
 
 static constexpr u8 MAX_U8 = 0xFF;
-static constexpr u16 MAX_U16 = 0x7FFF;
-static constexpr u32 MAX_U32 = 0x7FFFFFFF;
-static constexpr u64 MAX_U64 = 0x7FFFFFFFFFFFFFFF;
+static constexpr u16 MAX_U16 = 0xFFFF;
+static constexpr u32 MAX_U32 = 0xFFFFFFFF;
+static constexpr u64 MAX_U64 = 0xFFFFFFFFFFFFFFFF;
 
 static constexpr u32 KB = 1024; // 1024 bytes
 static constexpr u32 MB = KB * 1024;
