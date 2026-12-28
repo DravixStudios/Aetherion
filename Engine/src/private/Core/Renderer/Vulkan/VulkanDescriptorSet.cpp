@@ -129,7 +129,7 @@ void VulkanDescriptorSet::WriteTexture(
 
 	VkWriteDescriptorSet write = {};
 	write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-	write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+	write.descriptorType = VulkanHelpers::ConvertDescriptorType(imageInfo.descriptorType);
 	write.dstSet = this->m_descriptorSet;
 	write.dstBinding = nBinding;
 	write.dstArrayElement = nArrayElement;
