@@ -109,7 +109,6 @@ void SunExtraction::CreateDescriptors()
 
 	/* Write descriptor set */
 	DescriptorImageInfo samplerInfo = {};
-	samplerInfo.texture = this->m_skybox;
 	samplerInfo.imageView = this->m_skyboxView;
 	samplerInfo.sampler = this->m_sampler;
 

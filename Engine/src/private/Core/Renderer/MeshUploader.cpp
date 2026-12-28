@@ -184,7 +184,6 @@ void MeshUploader::FinalizeUploads()
 
 			/* Update descriptor set */
 			DescriptorImageInfo imageInfo = {};
-			imageInfo.texture = texture;
 			imageInfo.imageView = view;
 			imageInfo.sampler = this->m_defaultSampler;
 

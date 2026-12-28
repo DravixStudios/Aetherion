@@ -234,19 +234,16 @@ void LightingPass::CreateDescriptorSet()
 	DescriptorImageInfo irradianceInfo = {};
 	irradianceInfo.imageView = this->m_irradiance;
 	irradianceInfo.sampler = this->m_cubeSampler;
-	irradianceInfo.texture = this->m_irradiance->GetImage();
 
 	/* Prefilter map */
 	DescriptorImageInfo prefilterInfo = {};
 	prefilterInfo.imageView = this->m_prefilter;
 	prefilterInfo.sampler = this->m_cubeSampler;
-	prefilterInfo.texture = this->m_prefilter->GetImage();
 
 	/* BRDF LUT */
 	DescriptorImageInfo brdfInfo = {};
 	brdfInfo.imageView = this->m_brdf;
 	brdfInfo.sampler = this->m_linearSampler;
-	brdfInfo.texture = this->m_brdf->GetImage();
 
 	/* IBL Maps (Irradiance + Prefilter) */
 	Vector<DescriptorImageInfo> iblInfos = {irradianceInfo, prefilterInfo};
@@ -301,7 +298,6 @@ void LightingPass::CreateShadowDescriptors()
 
 	/* Update descriptor sets */
 	DescriptorImageInfo imageInfo = {};
-	imageInfo.texture = this->m_shadowArray;
 	imageInfo.imageView = this->m_shadowArrayView;
 	imageInfo.sampler = this->m_shadowSampler;
 

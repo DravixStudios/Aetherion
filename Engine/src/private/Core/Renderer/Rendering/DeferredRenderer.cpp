@@ -429,13 +429,11 @@ void DeferredRenderer::UpdateSkyboxDescriptor()
 	DescriptorImageInfo skyboxInfo = {};
 	skyboxInfo.imageView = this->m_skyAtmosphere.GetSkyboxView();
 	skyboxInfo.sampler = this->m_cubeSampler;
-	skyboxInfo.texture = this->m_skyAtmosphere.GetSkyboxTexture();
 
 	/* Depth texture (from GBuffer) */
 	DescriptorImageInfo depthInfo = {};
 	depthInfo.imageView = this->m_gbuffPass.GetDepthView();
 	depthInfo.sampler = this->m_defaultSampler;
-	depthInfo.texture = this->m_gbuffPass.GetDepthView()->GetImage();
 
 	this->m_skyboxSet->WriteTexture(0, 0, skyboxInfo);
 	this->m_skyboxSet->WriteTexture(1, 0, depthInfo);
