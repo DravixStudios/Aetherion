@@ -71,6 +71,11 @@ class GBufferPass : public BasePass
 		this->m_sampleCount = sampleCount;
 	}
 
+	GBufferManager *GetManager()
+	{
+		return &m_gbuffer;
+	}
+
   private:
 	GBufferManager m_gbuffer;
 	Ref<RenderPass> m_compatRenderPass;
