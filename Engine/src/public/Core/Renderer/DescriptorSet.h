@@ -16,10 +16,10 @@ struct DescriptorBufferInfo
 
 struct DescriptorImageInfo
 {
-	Ref<GPUTexture> texture;
 	Ref<ImageView> imageView;
 	Ref<Sampler> sampler;
 	EDescriptorType descriptorType = EDescriptorType::COMBINED_IMAGE_SAMPLER;
+	EImageLayout imageLayout = EImageLayout::SHADER_READ_ONLY;
 };
 
 class DescriptorSet

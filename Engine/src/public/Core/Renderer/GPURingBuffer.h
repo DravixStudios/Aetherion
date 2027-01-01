@@ -26,6 +26,12 @@ class GPURingBuffer
 	virtual uint32_t Align(uint32_t nValue, uint32_t nAlignment) = 0;
 	virtual void Reset(uint32_t nImageIndex) = 0;
 
+	u64 GetGPUVirtualAddress() 
+	{ 
+		ASSERT(m_buffer != nullptr);
+		return m_buffer->GetGPUVirtualAddress();
+	}
+
 	virtual uint64_t GetSize() const = 0;
 	virtual uint32_t GetAlignment() const
 	{

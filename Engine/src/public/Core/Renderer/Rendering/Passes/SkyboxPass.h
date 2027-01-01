@@ -16,6 +16,7 @@ class SkyboxPass : public BasePass
 		GPUMath::Mat4 inverseView;
 		GPUMath::Mat4 inverseProj;
 		Vector3 camPos;
+		uint32_t nSampleCount;
 	};
 
 	struct SkyboxPushConstant
@@ -34,11 +35,19 @@ class SkyboxPass : public BasePass
 	}
 
 	void SetSkyboxData(
-		Ref<DescriptorSet> skyboxSet,
-		Ref<DescriptorSetLayout> skyboxSetLayout,
+		Ref<DescriptorHeap> shaderHeap,
+		Ref<DescriptorHeap> samplerHeap,
+		const DescriptorAllocation skyboxAlloc,
+		const DescriptorAllocation depthAlloc,
+		const DescriptorAllocation cubeSamplerAlloc,
 		Ref<GPUBuffer> vertexBuffer,
 		Ref<GPUBuffer> indexBuffer,
 		uint32_t nIndexCount);
+
+	Ref<DescriptorHeap> GetSRVHeap()
+	{
+		return m_shaderHeap;
+	}
 
 	Ref<PipelineLayout> GetPipelineLayout() const
 	{
@@ -76,6 +85,14 @@ class SkyboxPass : public BasePass
 	Ref<DescriptorSet> m_camSet;
 	Ref<DescriptorSetLayout> m_camSetLayout;
 	Ref<DescriptorPool> m_camPool;
+
+	Ref<DescriptorHeap> m_shaderHeap;
+	Ref<DescriptorHeap> m_samplerHeap;
+
+	DescriptorAllocation m_skyboxAlloc;
+	DescriptorAllocation m_depthAlloc;
+	DescriptorAllocation m_cubeSamplerAlloc;
+	Vector<DescriptorAllocation> m_cameraAllocs;
 
 	void CreateDescriptors();
 	void CreatePipeline();

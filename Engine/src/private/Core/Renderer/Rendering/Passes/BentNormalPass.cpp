@@ -95,12 +95,10 @@ void BentNormalPass::Execute(Ref<GraphicsContext> context, RenderGraphContext &g
 	DescriptorImageInfo normalInfo = {};
 	normalInfo.sampler = this->m_sampler;
 	normalInfo.imageView = normalView;
-	normalInfo.texture = normal;
 
 	DescriptorImageInfo depthInfo = {};
 	depthInfo.sampler = this->m_sampler;
 	depthInfo.imageView = depthView;
-	depthInfo.texture = depth;
 
 	Ref<DescriptorSet> descriptorSet = this->m_descriptorSets[nImgIdx];
 

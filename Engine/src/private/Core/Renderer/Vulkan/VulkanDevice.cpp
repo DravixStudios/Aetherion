@@ -85,6 +85,7 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
 	deviceFeatures.tessellationShader = (createInfo.bEnableTessellationShader && supportedFeatures2.features.tessellationShader) ? VK_TRUE : VK_FALSE;
 	deviceFeatures.depthClamp = (createInfo.bEnableDepthClamp && supportedFeatures2.features.depthClamp) ? VK_TRUE : VK_FALSE;
 	deviceFeatures.sampleRateShading = supportedFeatures2.features.sampleRateShading;
+	deviceFeatures.shaderInt64 = supportedFeatures2.features.shaderInt64;
 
 	/* Vulkan 1.3 Features */
 	VkPhysicalDeviceVulkan13Features vulkan13Feats = {};
@@ -115,6 +116,21 @@ void VulkanDevice::Create(const DeviceCreateInfo &createInfo)
 		supportedVulkan12Feats.descriptorBindingStorageBufferUpdateAfterBind;
 	vulkan12Feats.descriptorBindingUniformBufferUpdateAfterBind =
 		supportedVulkan12Feats.descriptorBindingUniformBufferUpdateAfterBind;
+	vulkan12Feats.bufferDeviceAddress =
+		supportedVulkan12Feats.bufferDeviceAddress;
+	vulkan12Feats.shaderSampledImageArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderSampledImageArrayNonUniformIndexing;
+	vulkan12Feats.shaderUniformBufferArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderUniformBufferArrayNonUniformIndexing;
+	vulkan12Feats.shaderStorageImageArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderStorageImageArrayNonUniformIndexing;
+	vulkan12Feats.shaderStorageBufferArrayNonUniformIndexing =
+		supportedVulkan12Feats.shaderStorageBufferArrayNonUniformIndexing;
+
+	this->m_bBufferDeviceAddressEnabled =
+		supportedVulkan12Feats.bufferDeviceAddress == VK_TRUE;
+	this->m_bShaderInt64Enabled =
+		supportedFeatures2.features.shaderInt64 == VK_TRUE;
 
 	const bool bIndirectCountSupported = this->IsExtensionSupported("VK_KHR_draw_indirect_count");
 	Logger::Debug(
@@ -232,13 +248,13 @@ VulkanDevice::CreateCommandPool(const CommandPoolCreateInfo &createInfo, EQueueT
  * @returns A Vulkan graphics context
  */
 Ref<GraphicsContext>
-VulkanDevice::CreateContext(Ref<CommandPool> &commandPool)
+VulkanDevice::CreateContext(Ref<CommandPool> &commandPool, const u32 nImgIdx)
 {
 	Ref<CommandBuffer> commandBuff = commandPool->AllocateCommandBuffer();
 
 	Ref<VulkanCommandBuffer> vkCommandBuff = commandBuff.As<VulkanCommandBuffer>();
 
-	Ref<VulkanGraphicsContext> context = VulkanGraphicsContext::CreateShared(vkCommandBuff);
+	Ref<VulkanGraphicsContext> context = VulkanGraphicsContext::CreateShared(vkCommandBuff, nImgIdx);
 	return context.As<GraphicsContext>();
 }
 
@@ -756,6 +772,22 @@ VulkanDevice::CreateDescriptorSet(VkDescriptorSet set)
 	descriptorSet->CreateFromExisting(set);
 
 	return descriptorSet.As<DescriptorSet>();
+}
+
+/**
+ * Creates a Vulkan descriptor heap
+ *
+ * @param createInfo Descriptor heap create info
+ *
+ * @returns Created descriptor heap
+ */
+Ref<DescriptorHeap> VulkanDevice::CreateDescriptorHeap(const DescriptorHeapCreateInfo &createInfo)
+{
+	Ref<VulkanDevice> deviceRef = std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+	Ref<VulkanDescriptorHeap> heap = VulkanDescriptorHeap::CreateShared(deviceRef);
+	heap->Create(createInfo);
+
+	return heap.As<DescriptorHeap>();
 }
 
 /**

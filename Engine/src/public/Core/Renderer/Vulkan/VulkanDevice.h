@@ -22,6 +22,7 @@
 #include "Core/Renderer/Vulkan/VulkanFence.h"
 #include "Core/Renderer/Vulkan/VulkanRingBuffer.h"
 #include "Core/Renderer/Vulkan/VulkanImGuiImpl.h"
+#include "Core/Renderer/Vulkan/VulkanDescriptorHeap.h"
 
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
@@ -42,7 +43,7 @@ class VulkanDevice : public Device
 		const CommandPoolCreateInfo &createInfo,
 		EQueueType queueType = EQueueType::GRAPHICS) override;
 
-	Ref<GraphicsContext> CreateContext(Ref<CommandPool> &commandPool) override;
+	Ref<GraphicsContext> CreateContext(Ref<CommandPool> &commandPool, const u32 nImgIdx) override;
 
 	Ref<PipelineLayout> CreatePipelineLayout(const PipelineLayoutCreateInfo &createInfo) override;
 
@@ -94,6 +95,7 @@ class VulkanDevice : public Device
 
 	Ref<DescriptorSet> CreateDescriptorSet(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout) override;
 	Ref<DescriptorSet> CreateDescriptorSet(VkDescriptorSet set);
+	Ref<DescriptorHeap> CreateDescriptorHeap(const DescriptorHeapCreateInfo &createInfo) override;
 
 	Ref<Semaphore> CreateSemaphore() override;
 	Ref<Fence> CreateFence(const FenceCreateInfo &createInfo) override;
@@ -104,6 +106,10 @@ class VulkanDevice : public Device
 	void Submit(const SubmitInfo &submitInfo, Ref<Fence> fence) override;
 
 	bool IsExtensionSupported(const char *extensionName);
+	bool SupportsBufferDeviceAddress() const
+	{
+		return m_bBufferDeviceAddressEnabled && m_bShaderInt64Enabled;
+	}
 
 	VkDevice GetVkDevice() const
 	{
@@ -154,6 +160,8 @@ class VulkanDevice : public Device
 	VkInstance m_instance;
 	VkSurfaceKHR m_surface;
 	VkDevice m_device;
+	bool m_bBufferDeviceAddressEnabled = false;
+	bool m_bShaderInt64Enabled = false;
 
 	VkQueue m_graphicsQueue;
 	VkQueue m_presentQueue;

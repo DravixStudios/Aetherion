@@ -53,8 +53,8 @@ void VulkanDescriptorSet::CreateFromExisting(VkDescriptorSet set)
 
 /* Adds a buffer for writing */
 void VulkanDescriptorSet::WriteBuffer(
-	uint32_t nBinding,
-	uint32_t nArrayElement,
+	u32 nBinding,
+	u32 nArrayElement,
 	const DescriptorBufferInfo &bufferInfo)
 {
 	Ref<VulkanBuffer> vkBuffer = bufferInfo.buffer.As<VulkanBuffer>();
@@ -111,16 +111,17 @@ void VulkanDescriptorSet::WriteBuffer(
 
 /* Adds a texture for writing */
 void VulkanDescriptorSet::WriteTexture(
-	uint32_t nBinding,
-	uint32_t nArrayElement,
+	u32 nBinding,
+	u32 nArrayElement,
 	const DescriptorImageInfo &imageInfo)
 {
-	Ref<VulkanTexture> vkTexture = imageInfo.texture.As<VulkanTexture>();
+	const VkImageView view = imageInfo.imageView ? imageInfo.imageView.As<VulkanImageView>()->GetVkImageView() : VK_NULL_HANDLE;
+	const VkSampler sampler = imageInfo.sampler ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : VK_NULL_HANDLE;
 
 	VkDescriptorImageInfo imgInfo = {};
-	imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-	imgInfo.imageView = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
-	imgInfo.sampler = imageInfo.sampler.As<VulkanSampler>()->GetVkSampler();
+	imgInfo.imageLayout = VulkanHelpers::ConvertImageLayout(imageInfo.imageLayout);
+	imgInfo.imageView = view;
+	imgInfo.sampler = sampler;
 
 	/* Create a vector for this write operation */
 	Vector<VkDescriptorImageInfo> imageVec;
@@ -129,7 +130,7 @@ void VulkanDescriptorSet::WriteTexture(
 
 	VkWriteDescriptorSet write = {};
 	write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-	write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+	write.descriptorType = VulkanHelpers::ConvertDescriptorType(imageInfo.descriptorType);
 	write.dstSet = this->m_descriptorSet;
 	write.dstBinding = nBinding;
 	write.dstArrayElement = nArrayElement;
@@ -150,8 +151,8 @@ void VulkanDescriptorSet::WriteTexture(
 		E.g: nFirstArrayElement: 0. Buffer count: 5. [0, 4]
 */
 void VulkanDescriptorSet::WriteBuffers(
-	uint32_t nBinding,
-	uint32_t nFirstArrayElement,
+	u32 nBinding,
+	u32 nFirstArrayElement,
 	const Vector<DescriptorBufferInfo> &bufferInfos,
 	EBufferType bufferType)
 {
@@ -219,8 +220,8 @@ void VulkanDescriptorSet::WriteBuffers(
 	Notes: Same notes as in VulkanDescriptorSet::WriteBuffers
 */
 void VulkanDescriptorSet::WriteTextures(
-	uint32_t nBinding,
-	uint32_t nFirstArrayElement,
+	u32 nBinding,
+	u32 nFirstArrayElement,
 	const Vector<DescriptorImageInfo> &imageInfos)
 {
 	if (imageInfos.empty())
@@ -237,12 +238,13 @@ void VulkanDescriptorSet::WriteTextures(
 
 	for (const DescriptorImageInfo &imageInfo : imageInfos)
 	{
-		Ref<VulkanTexture> vkTexture = imageInfo.texture.As<VulkanTexture>();
+		const VkImageView view = imageInfo.imageView ? imageInfo.imageView.As<VulkanImageView>()->GetVkImageView() : VK_NULL_HANDLE;
+		const VkSampler sampler = imageInfo.sampler ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : VK_NULL_HANDLE;
 
 		VkDescriptorImageInfo imgInfo = {};
-		imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
-		imgInfo.imageView = imageInfo.imageView.As<VulkanImageView>()->GetVkImageView();
-		imgInfo.sampler = imageInfo.sampler != nullptr ? imageInfo.sampler.As<VulkanSampler>()->GetVkSampler() : nullptr;
+		imgInfo.imageLayout = VulkanHelpers::ConvertImageLayout(imageInfo.imageLayout);
+		imgInfo.imageView = view;
+		imgInfo.sampler = sampler;
 
 		imageVec.push_back(imgInfo);
 	}

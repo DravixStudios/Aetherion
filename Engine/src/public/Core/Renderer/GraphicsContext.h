@@ -11,6 +11,7 @@
 #include "Core/Renderer/Viewport.h"
 #include "Core/Renderer/Rect2D.h"
 #include "Core/Renderer/RenderPass.h"
+#include "Core/Renderer/DescriptorHeap.h"
 #include "Core/Renderer/CommandBuffer.h"
 
 class GraphicsContext
@@ -39,6 +40,12 @@ class GraphicsContext
 	virtual void BindDescriptorSets(
 		uint32_t nFirstSet,
 		const Vector<Ref<DescriptorSet>> &sets, const Vector<uint32_t> &dynamicOffsets = {}) = 0;
+
+	virtual void BindConstantBufferView(DescriptorAllocation alloc) = 0;
+	virtual void BindShaderResourceView(DescriptorAllocation alloc) = 0;
+	virtual void BindUnorderedAccessView(DescriptorAllocation alloc) = 0;
+	virtual void BindSampler(DescriptorAllocation alloc) = 0;
+	virtual void BindDescriptorHeaps(const Vector<Ref<DescriptorHeap>> &heaps) = 0;
 
 	/**
 	 * Binds vertex buffers

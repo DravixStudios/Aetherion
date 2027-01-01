@@ -126,12 +126,10 @@ void TonemapPass::UpdateDescriptorSet(uint32_t nFrameIndex, Ref<ImageView> hdrVi
 	DescriptorImageInfo hdrInfo = {};
 	hdrInfo.imageView = hdrView;
 	hdrInfo.sampler = this->m_sampler;
-	hdrInfo.texture = hdrView->GetImage();
 
 	DescriptorImageInfo emissiveInfo = {};
 	emissiveInfo.imageView = emissiveView;
 	emissiveInfo.sampler = this->m_sampler;
-	emissiveInfo.texture = emissiveView->GetImage();
 
 	this->m_sets[nFrameIndex]->WriteTexture(0, 0, hdrInfo);
 	this->m_sets[nFrameIndex]->WriteTexture(1, 0, emissiveInfo);

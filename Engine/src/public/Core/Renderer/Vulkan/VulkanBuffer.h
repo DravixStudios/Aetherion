@@ -21,6 +21,8 @@ class VulkanBuffer : public GPUBuffer
 	void *Map() override;
 	void Unmap() override;
 
+	u64 GetGPUVirtualAddress() const override;
+
 	void CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize, uint32_t nOffset = 0) override;
 
 	VkBuffer GetVkBuffer() const
@@ -40,4 +42,5 @@ class VulkanBuffer : public GPUBuffer
 	VkDeviceMemory m_memory;
 
 	VkDeviceSize m_size = 0;
+	u64 m_gpuAddress = 0;
 };

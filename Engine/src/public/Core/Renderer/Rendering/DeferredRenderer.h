@@ -130,9 +130,24 @@ class DeferredRenderer
 	Ref<GPUBuffer> m_sqVBO;
 	Ref<GPUBuffer> m_sqIBO;
 
+	/*
+		BEGIN DEPRECATION
+
+		Descriptor sets are deprecated now.
+		Please use DescriptorHeaps instead.
+		Easier to use and safer between
+		render backends
+	*/
 	Ref<DescriptorSetLayout> m_skyboxSetLayout;
 	Ref<DescriptorPool> m_skyboxPool;
 	Ref<DescriptorSet> m_skyboxSet;
+	/* END DEPRECATION */
+	Ref<DescriptorHeap> m_shaderHeap;
+	Ref<DescriptorHeap> m_samplerHeap;
+
+	DescriptorAllocation m_skyboxAlloc;
+	DescriptorAllocation m_depthAlloc;
+	DescriptorAllocation m_cubeSamplerAlloc;
 
 	Vector3 m_sunDirection = Vector3(1.f);
 
@@ -147,6 +162,8 @@ class DeferredRenderer
 
 	void CreateSkyboxDescriptors();
 	void UpdateSkyboxDescriptor();
+
+	void CreateDescriptorHeaps();
 
 	void UpdateSceneDescriptors(uint32_t nImgIdx);
 	void LoadSkybox();

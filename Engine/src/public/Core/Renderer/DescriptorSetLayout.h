@@ -5,7 +5,7 @@
 #include "Core/Containers.h"
 #include "Core/Renderer/Shader.h"
 
-enum class EDescriptorType
+enum class EDescriptorType : u8
 {
 	SAMPLER,
 	COMBINED_IMAGE_SAMPLER,

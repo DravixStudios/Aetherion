@@ -131,15 +131,15 @@ void GBufferManager::CreateDescriptors()
 
 	/* Write descriptors */
 	Vector<DescriptorImageInfo> gbufferInfos = {
-		{this->m_albedo, this->m_albedoView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
-		{this->m_normal, this->m_normalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
-		{this->m_orm, this->m_ormView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
-		{this->m_emissive, this->m_emissiveView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
-		{this->m_bentNormal, this->m_bentNormalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_albedoView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_normalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_ormView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_emissiveView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
+		{this->m_bentNormalView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER},
 	};
 	this->m_readSet->WriteTextures(0, 0, gbufferInfos);
 
-	DescriptorImageInfo depthInfo = {this->m_depth, this->m_depthView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER};
+	DescriptorImageInfo depthInfo = {this->m_depthView, this->m_sampler, EDescriptorType::COMBINED_IMAGE_SAMPLER};
 	this->m_readSet->WriteTexture(5, 0, depthInfo);
 
 	this->m_readSet->UpdateWrites();

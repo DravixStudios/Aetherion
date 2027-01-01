@@ -10,9 +10,12 @@ struct PushConstantRange
 	uint32_t nSize;
 };
 
+class DescriptorHeap;
+
 struct PipelineLayoutCreateInfo
 {
-	Vector<Ref<DescriptorSetLayout>> setLayouts;
+	Vector<Ref<DescriptorHeap>> heaps;
+	Vector<Ref<DescriptorSetLayout>> setLayouts; // Deprecated
 	Vector<PushConstantRange> pushConstantRanges;
 };
 

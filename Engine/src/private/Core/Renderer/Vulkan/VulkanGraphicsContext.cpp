@@ -1,10 +1,15 @@
 #include "Core/Renderer/Vulkan/VulkanGraphicsContext.h"
 #include "Core/Renderer/Vulkan/VulkanTexture.h"
+#include "Core/Renderer/Vulkan/VulkanDescriptorHeap.h"
 
-VulkanGraphicsContext::VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer)
-	: m_commandBuffer(commandBuffer), m_currentPipeline(VK_NULL_HANDLE),
-	  m_currentBindPoint(VK_PIPELINE_BIND_POINT_MAX_ENUM), m_currentPipelineLayout(VK_NULL_HANDLE)
+VulkanGraphicsContext::VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer, const u32 nImageIdx)
+	: m_commandBuffer(commandBuffer)
+	, m_nImgIdx(nImageIdx)
+	, m_currentPipeline(VK_NULL_HANDLE)
+	, m_currentBindPoint(VK_PIPELINE_BIND_POINT_MAX_ENUM)
+	, m_currentPipelineLayout(VK_NULL_HANDLE)
 {
+	memset(&m_pushConstants, 0, sizeof(HeapPushConstants));
 }
 
 /**
@@ -18,12 +23,19 @@ void VulkanGraphicsContext::BindPipeline(Ref<Pipeline> pipeline)
 	this->m_currentPipeline = vkPipeline->GetVkPipeline();
 	this->m_currentBindPoint = vkPipeline->GetVkBindPoint();
 	this->m_currentPipelineLayout = vkPipeline->GetVkPipelineLayout();
+	this->m_bCurrentPipelineUsesHeaps = vkPipeline->UsesHeaps();
+
+	m_nNextCBV = 0;
+	m_nNextSRV = 0;
+	m_nNextUAV = 0;
+	m_nNextSampler = 0;
+	m_bPushConstantsDirty = m_bCurrentPipelineUsesHeaps;
 
 	vkCmdBindPipeline(this->m_commandBuffer->GetVkCommandBuffer(), this->m_currentBindPoint, this->m_currentPipeline);
 }
 
 /**
- * Binds descriptor sets
+ * DEPRECATED: Binds descriptor sets
  *
  * @param nFirstSet
  * @param sets DescriptorSet vector
@@ -53,6 +65,112 @@ void VulkanGraphicsContext::BindDescriptorSets(
 		nSetCount,
 		vkDescriptorSets.data(),
 		dynamicOffsets.size(), dynamicOffsets.data());
+}
+
+void VulkanGraphicsContext::BindConstantBufferView(DescriptorAllocation alloc)
+{
+	ASSERT(alloc.IsValid());
+	ASSERT_DESC(m_nNextCBV < HeapPushConstants::kMaxCBVBindings, "Exceeded max CBV bindings in HeapPushConstants");
+	m_pushConstants.CBVs[m_nNextCBV++] = alloc.index;
+	m_bPushConstantsDirty = true;
+}
+
+void VulkanGraphicsContext::BindShaderResourceView(DescriptorAllocation alloc)
+{
+	ASSERT(alloc.IsValid());
+	ASSERT_DESC(m_nNextSRV < HeapPushConstants::kMaxSRVBindings, "Exceeded max SRV bindings in HeapPushConstants");
+	m_pushConstants.SRVs[m_nNextSRV++] = alloc.index;
+	m_bPushConstantsDirty = true;
+}
+
+void VulkanGraphicsContext::BindUnorderedAccessView(DescriptorAllocation alloc)
+{
+	ASSERT(alloc.IsValid());
+	ASSERT_DESC(m_nNextUAV < HeapPushConstants::kMaxUAVBindings, "Exceeded max UAV bindings in HeapPushConstants");
+	m_pushConstants.UAVs[m_nNextUAV++] = alloc.index;
+	m_bPushConstantsDirty = true;
+}
+
+void VulkanGraphicsContext::BindSampler(DescriptorAllocation alloc)
+{
+	ASSERT(alloc.IsValid());
+	ASSERT_DESC(m_nNextSampler < HeapPushConstants::kMaxSamplerBindings, "Exceeded max Sampler bindings in HeapPushConstants");
+	m_pushConstants.Samplers[m_nNextSampler++] = alloc.index;
+	m_bPushConstantsDirty = true;
+}
+
+void VulkanGraphicsContext::FlushHeapPushConstants()
+{
+	if (!m_bCurrentPipelineUsesHeaps || !m_bPushConstantsDirty || m_currentPipelineLayout == VK_NULL_HANDLE)
+	{
+		return;
+	}
+
+	vkCmdPushConstants(
+		m_commandBuffer->GetVkCommandBuffer(),
+		m_currentPipelineLayout,
+		VK_SHADER_STAGE_ALL,
+		0,
+		sizeof(HeapPushConstants),
+		&m_pushConstants);
+
+	m_bPushConstantsDirty = false;
+}
+
+void VulkanGraphicsContext::BindDescriptorHeaps(const Vector<Ref<DescriptorHeap>>& heaps)
+{
+	const u32 nHeapCount = static_cast<u32>(heaps.size());
+	ASSERT(nHeapCount > 0);
+	ASSERT(m_nImgIdx != MAX_U32);
+	ASSERT(m_currentPipelineLayout != VK_NULL_HANDLE);
+
+	Vector<Ref<DescriptorHeap>> descriptorHeaps;
+	descriptorHeaps.reserve(static_cast<size_t>(nHeapCount));
+	for (const Ref<DescriptorHeap> &heap : heaps)
+	{
+		if (heap)
+		{
+			descriptorHeaps.push_back(heap);
+		}
+	}
+
+	std::stable_sort(descriptorHeaps.begin(), descriptorHeaps.end(),
+		[](const Ref<DescriptorHeap> &a, const Ref<DescriptorHeap> &b) {
+			return a->GetType() == EDescriptorHeapType::CBV_SRV_UAV &&
+				   b->GetType() == EDescriptorHeapType::SAMPLER;
+		});
+
+	Vector<VkDescriptorSet> sets;
+	sets.reserve(descriptorHeaps.size());
+
+	for (const Ref<DescriptorHeap>& heap : descriptorHeaps)
+	{
+		const Ref<VulkanDescriptorHeap> vkHeap = heap.As<VulkanDescriptorHeap>();
+		const Ref<VulkanDescriptorSet> set = vkHeap->GetDescriptorSet(m_nImgIdx).As<VulkanDescriptorSet>();
+
+		if (heap->GetType() == EDescriptorHeapType::CBV_SRV_UAV)
+		{
+			m_pushConstants.shaderIndirectionTable = vkHeap->GetGPUDescriptorHandle().ptr;
+		}
+		else if (heap->GetType() == EDescriptorHeapType::SAMPLER)
+		{
+			m_pushConstants.samplerIndirectionTable = vkHeap->GetGPUDescriptorHandle().ptr;
+		}
+
+		sets.push_back(set->GetVkSet());
+	}
+
+	m_bPushConstantsDirty = true;
+
+	vkCmdBindDescriptorSets(
+		m_commandBuffer->GetVkCommandBuffer(),
+		m_currentBindPoint,
+		m_currentPipelineLayout,
+		0,
+		static_cast<u32>(sets.size()),
+		sets.data(),
+		0,
+		nullptr);
 }
 
 /**
@@ -127,6 +245,8 @@ void VulkanGraphicsContext::Draw(
 	uint32_t nFirstVertex,
 	uint32_t nFirstInstance)
 {
+	FlushHeapPushConstants();
+
 	vkCmdDraw(
 		this->m_commandBuffer->GetVkCommandBuffer(),
 		nVertexCount,
@@ -151,6 +271,8 @@ void VulkanGraphicsContext::DrawIndexed(
 	uint32_t nVertexOffset,
 	uint32_t nFirstInstance)
 {
+	FlushHeapPushConstants();
+
 	vkCmdDrawIndexed(
 		this->m_commandBuffer->GetVkCommandBuffer(),
 		nIndexCount,

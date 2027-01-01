@@ -3,7 +3,7 @@
 
 #include "Core/Containers.h"
 
-enum class EBufferType
+enum class EBufferType : u8
 {
 	VERTEX_BUFFER,
 	STAGING_BUFFER,
@@ -13,7 +13,7 @@ enum class EBufferType
 	UNKNOWN_BUFFER
 };
 
-enum class EBufferUsage : uint32_t
+enum class EBufferUsage : u8
 {
 	NONE = 0,
 	TRANSFER_SRC = 1,
@@ -22,7 +22,8 @@ enum class EBufferUsage : uint32_t
 	INDEX_BUFFER = 1 << 3,
 	UNIFORM_BUFFER = 1 << 4,
 	STORAGE_BUFFER = 1 << 5,
-	INDIRECT_BUFFER = 1 << 6
+	INDIRECT_BUFFER = 1 << 6,
+	SHADER_DEVICE_ADDRESS = 1 << 7
 };
 
 inline EBufferUsage
@@ -44,7 +45,7 @@ enum class EIndexType
 	UINT32
 };
 
-enum class EAccess : uint32_t
+enum class EAccess : u32
 {
 	NONE = 0,
 	INDIRECT_COMMAND_READ = 1,
@@ -66,19 +67,17 @@ enum class EAccess : uint32_t
 	MEMORY_WRITE = 1 << 16
 };
 
-inline EAccess
-operator|(EAccess a, EAccess b)
+inline EAccess operator|(EAccess a, EAccess b)
 {
-	return static_cast<EAccess>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EAccess>(static_cast<u32>(a) | static_cast<u32>(b));
 }
 
-inline EAccess
-operator&(EAccess a, EAccess b)
+inline EAccess operator&(EAccess a, EAccess b)
 {
-	return static_cast<EAccess>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EAccess>(static_cast<u32>(a) & static_cast<u32>(b));
 }
 
-enum class EBufferCreateFlags : uint32_t
+enum class EBufferCreateFlags : u8
 {
 	SPARSE_BINDING = 1,
 	SPARSE_RESIDENCY = 1 << 1,
@@ -86,31 +85,55 @@ enum class EBufferCreateFlags : uint32_t
 	PROTECTED = 1 << 3
 };
 
-inline EBufferCreateFlags
-operator|(EBufferCreateFlags a, EBufferCreateFlags b)
+inline EBufferCreateFlags operator|(EBufferCreateFlags a, EBufferCreateFlags b)
 {
-	return static_cast<EBufferCreateFlags>(static_cast<uint32_t>(a) | static_cast<uint32_t>(b));
+	return static_cast<EBufferCreateFlags>(static_cast<u8>(a) | static_cast<u8>(b));
 }
 
-inline EBufferCreateFlags
-operator&(EBufferCreateFlags a, EBufferCreateFlags b)
+inline EBufferCreateFlags operator&(EBufferCreateFlags a, EBufferCreateFlags b)
 {
-	return static_cast<EBufferCreateFlags>(static_cast<uint32_t>(a) & static_cast<uint32_t>(b));
+	return static_cast<EBufferCreateFlags>(static_cast<u8>(a) & static_cast<u8>(b));
 }
 
-enum class ESharingMode
+enum class ESharingMode : u8
 {
 	EXCLUSIVE,
 	CONCURRENT
 };
 
+enum class EAllocateFlags : u8
+{
+	ALLOCATE_DEVICE_MASK = 1,
+	ALLOCATE_DEVICE_ADDRESS = 1 << 1,
+	ALLOCATE_DEVICE_ADDRESS_CAPTURE_REPLAY = 1 << 2,
+	ALLOCATE_ZERO_INITIALIZE = 1 << 3,
+	NONE = 0
+};
+
+inline EAllocateFlags operator|(EAllocateFlags a, EAllocateFlags b)
+{
+	return static_cast<EAllocateFlags>(static_cast<u8>(a) | static_cast<u8>(b));
+}
+
+inline EAllocateFlags operator&(EAllocateFlags a, EAllocateFlags b)
+{
+	return static_cast<EAllocateFlags>(static_cast<u8>(a) & static_cast<u8>(b));
+}
+
+struct MemoryAllocateFlags
+{
+	EAllocateFlags flags = EAllocateFlags::NONE;
+	u32 deviceMask = 0;
+};
+
 struct BufferCreateInfo
 {
 	EBufferCreateFlags flags;
-	uint32_t nSize; // ~0ULL = WHOLE_SIZE
 	EBufferUsage usage;
 	ESharingMode sharingMode;
 	EBufferType type = EBufferType::UNKNOWN_BUFFER;
+	u32 nSize; // ~0ULL = WHOLE_SIZE
+	MemoryAllocateFlags allocFlags;
 
 	const void *pcData = nullptr;
 };
@@ -142,6 +165,8 @@ class GPUBuffer
 	 * Unmaps the buffer
 	 */
 	virtual void Unmap() = 0;
+
+	virtual u64 GetGPUVirtualAddress() const = 0;
 
 	EBufferType GetBufferType() const
 	{

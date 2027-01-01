@@ -214,7 +214,8 @@ struct GraphicsPipelineCreateInfo
 struct ComputePipelineCreateInfo
 {
 	Ref<Shader> shader;
-	Vector<Ref<DescriptorSetLayout>> descriptorSetLayouts;
+	Vector<Ref<DescriptorHeap>> heaps;
+	Vector<Ref<DescriptorSetLayout>> descriptorSetLayouts; // Deprecated
 	Vector<PushConstantRange> pushConstantRanges;
 };
 

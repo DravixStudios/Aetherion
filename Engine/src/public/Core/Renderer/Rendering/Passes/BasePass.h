@@ -4,8 +4,18 @@
 #include "Core/Renderer/Pipeline.h"
 #include "Core/Renderer/PipelineLayout.h"
 #include "Core/Renderer/Device.h"
+/* 
+	BEGIN DEPRECATION
+	
+	Descriptor sets are deprecated now.
+	Please use DescriptorHeaps instead. 
+	Easier to use and safer between
+	render backends
+*/
 #include "Core/Renderer/DescriptorSet.h"
 #include "Core/Renderer/DescriptorSetLayout.h"
+/* END DEPRECATION */
+#include "Core/Renderer/DescriptorHeap.h"
 #include "Core/Renderer/GraphicsContext.h"
 
 class RenderGraphBuilder;

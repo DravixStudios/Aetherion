@@ -59,6 +59,7 @@ void VulkanDescriptorSetLayout::Create(const DescriptorSetLayoutCreateInfo &crea
 		{
 			flags |= VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT;
 			flags |= VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT;
+			flags |= VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT;
 		}
 		bindingFlags.push_back(flags);
 	}

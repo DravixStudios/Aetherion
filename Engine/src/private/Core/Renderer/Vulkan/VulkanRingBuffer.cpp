@@ -75,7 +75,8 @@ void VulkanRingBuffer::Create(const RingBufferCreateInfo &createInfo, bool persi
 	/* Buffer creation */
 	BufferCreateInfo bufferInfo = {};
 	bufferInfo.nSize = nFixedSize;
-	bufferInfo.usage = createInfo.usage;
+	bufferInfo.allocFlags.flags = EAllocateFlags::ALLOCATE_DEVICE_ADDRESS;
+	bufferInfo.usage = createInfo.usage | EBufferUsage::SHADER_DEVICE_ADDRESS;
 	bufferInfo.sharingMode = ESharingMode::EXCLUSIVE;
 	bufferInfo.type = ConvertUsageToType(createInfo.usage);
 

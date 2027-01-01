@@ -1,4 +1,5 @@
 #include "Core/Renderer/Vulkan/VulkanPipeline.h"
+#include "Core/Renderer/Vulkan/VulkanDescriptorHeap.h"
 
 VulkanPipeline::VulkanPipeline(VkDevice device)
 	: m_device(device),
@@ -182,6 +183,7 @@ void VulkanPipeline::CreateGraphics(const GraphicsPipelineCreateInfo &createInfo
 	/* Pipeline layout */
 	Ref<VulkanPipelineLayout> vkLayout = createInfo.pipelineLayout.As<VulkanPipelineLayout>();
 	this->m_pipelineLayout = vkLayout->GetVkLayout();
+	this->m_bUsesHeaps = vkLayout->UsesHeaps();
 
 	/* Graphics pipeline */
 	VkGraphicsPipelineCreateInfo pipelineInfo = {};
@@ -252,6 +254,22 @@ void VulkanPipeline::CreateCompute(const ComputePipelineCreateInfo &createInfo)
 	shaderStage.pName = "main";
 
 	/* Pipeline layout */
+	Vector<Ref<DescriptorSetLayout>> layouts;
+	if (!createInfo.heaps.empty())
+	{
+		layouts.reserve(createInfo.heaps.size());
+
+		for (const Ref<DescriptorHeap>& heap : createInfo.heaps)
+		{
+			const Ref<VulkanDescriptorHeap> vkHeap = heap.As<VulkanDescriptorHeap>();
+			layouts.push_back(vkHeap->GetDescriptorSetLayout());
+		}
+	}
+	else
+	{
+		layouts = createInfo.descriptorSetLayouts;
+	}
+
 	Vector<VkDescriptorSetLayout> descriptorSetLayouts;
 	for (const Ref<DescriptorSetLayout> &layout : createInfo.descriptorSetLayouts)
 	{

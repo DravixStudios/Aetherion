@@ -316,6 +316,7 @@ exit /b %EXIT_CODE%
             project.AppendLine($@"    <TargetName>{EscapeXml(targetName)}</TargetName>");
             project.AppendLine(@"    <TargetExt>.exe</TargetExt>");
             project.AppendLine($@"    <TargetPath>$(OutDir){EscapeXml(targetName)}.exe</TargetPath>");
+            project.AppendLine(@"    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>");
             project.AppendLine(@"  </PropertyGroup>");
             project.AppendLine(@"  <Import Project=""$(VCTargetsPath)\Microsoft.Cpp.props"" />");
             project.AppendLine(@"  <ItemDefinitionGroup>");

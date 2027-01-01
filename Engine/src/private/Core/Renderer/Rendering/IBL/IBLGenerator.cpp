@@ -24,7 +24,6 @@ void IBLGenerator::Init(
 
 	/* Write descriptor sets (once at init, not per frame) */
 	DescriptorImageInfo skyboxInfo = {};
-	skyboxInfo.texture = this->m_skybox;
 	skyboxInfo.imageView = this->m_skyboxView;
 	skyboxInfo.sampler = this->m_sampler;
 
