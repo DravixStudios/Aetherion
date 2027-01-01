@@ -65,6 +65,11 @@ class VulkanPipelineLayout : public PipelineLayout
 		return this->m_layout;
 	}
 
+	bool UsesHeaps() const
+	{
+		return this->m_bUsesHeaps;
+	}
+
 	static Ptr
 	CreateShared(VkDevice device)
 	{
@@ -74,4 +79,5 @@ class VulkanPipelineLayout : public PipelineLayout
   private:
 	VkDevice m_device;
 	VkPipelineLayout m_layout;
+	bool m_bUsesHeaps = false;
 };

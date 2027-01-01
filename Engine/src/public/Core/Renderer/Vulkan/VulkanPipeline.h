@@ -33,6 +33,10 @@ class VulkanPipeline : public Pipeline
 	{
 		return this->m_bindPoint;
 	}
+	bool UsesHeaps() const
+	{
+		return this->m_bUsesHeaps;
+	}
 
 	static Ptr
 	CreateShared(VkDevice device)
@@ -45,6 +49,7 @@ class VulkanPipeline : public Pipeline
 	VkPipeline m_pipeline;
 	VkPipelineLayout m_pipelineLayout;
 	VkPipelineBindPoint m_bindPoint;
+	bool m_bUsesHeaps = false;
 
 	VkShaderModule CreateShaderModule(const Vector<uint32_t> &shaderCode);
 };
