@@ -253,6 +253,18 @@ void VulkanBuffer::Create(const BufferCreateInfo &createInfo, const String &debu
 	VK_CHECK(vkAllocateMemory(vkDevice, &allocInfo, nullptr, &this->m_memory), "Failed allocating buffer memory");
 	VK_CHECK(vkBindBufferMemory(vkDevice, this->m_buffer, this->m_memory, 0), "Failed binding buffer memory");
 
+	const bool bSupportsBDA = m_device->SupportsBufferDeviceAddress();
+	if ((createInfo.usage & EBufferUsage::SHADER_DEVICE_ADDRESS) != EBufferUsage::NONE 
+		&& (createInfo.allocFlags.flags & EAllocateFlags::ALLOCATE_DEVICE_ADDRESS) != EAllocateFlags::NONE)
+	{
+		ASSERT_DESC(bSupportsBDA, "Device doesn't support buffer device address");
+		VkBufferDeviceAddressInfo addressInfo = {};
+		addressInfo.sType = VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO;
+		addressInfo.buffer = m_buffer;
+
+		m_gpuAddress = vkGetBufferDeviceAddress(vkDevice, &addressInfo);
+	}
+
 	/*
 		Copy data to buffer
 
@@ -441,4 +453,9 @@ void VulkanBuffer::CopyBuffer(Ref<GPUBuffer> srcBuff, uint32_t nSize, uint32_t n
 void VulkanBuffer::Unmap()
 {
 	vkUnmapMemory(this->m_device->GetVkDevice(), this->m_memory);
+}
+
+u64 VulkanBuffer::GetGPUVirtualAddress() const
+{
+	return m_gpuAddress;
 }

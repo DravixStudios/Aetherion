@@ -166,6 +166,8 @@ class GPUBuffer
 	 */
 	virtual void Unmap() = 0;
 
+	virtual u64 GetGPUVirtualAddress() const = 0;
+
 	EBufferType GetBufferType() const
 	{
 		return this->m_bufferType;
