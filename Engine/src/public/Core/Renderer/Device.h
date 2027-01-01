@@ -12,6 +12,7 @@
 #include "Core/Renderer/Pipeline.h"
 #include "Core/Renderer/ImGuiImpl.h"
 #include "Core/Renderer/TextureUploader.h"
+#include "Core/Renderer/DescriptorHeap.h"
 
 enum class EQueueType
 {
@@ -275,6 +276,15 @@ class Device : public std::enable_shared_from_this<Device>
 	 * @returns Created descriptor set
 	 */
 	virtual Ref<DescriptorSet> CreateDescriptorSet(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout) = 0;
+
+	/**
+	* Creates a descriptor heap
+	* 
+	* @param createInfo Descriptor heap create info
+	* 
+	* @returns Created descriptor heap
+	*/
+	virtual Ref<DescriptorHeap> CreateDescriptorHeap(const DescriptorHeapCreateInfo &createInfo) = 0;
 
 	/**
 	 * Creates a semaphore
