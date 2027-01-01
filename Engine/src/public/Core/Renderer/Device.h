@@ -77,7 +77,7 @@ class Device : public std::enable_shared_from_this<Device>
 	 *
 	 * @returns A graphics context
 	 */
-	virtual Ref<GraphicsContext> CreateContext(Ref<CommandPool> &commandPool) = 0;
+	virtual Ref<GraphicsContext> CreateContext(Ref<CommandPool> &commandPool, const u32 nImgIdx) = 0;
 
 	/**
 	 * Creates a pipeline layout

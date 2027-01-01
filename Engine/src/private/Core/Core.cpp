@@ -109,9 +109,9 @@ void Core::Init()
 
 	/* Create graphics context */
 	this->m_contexts.resize(this->m_nImageCount);
-	for (uint32_t i = 0; i < this->m_nImageCount; i++)
+	for (uint32_t ctxIt = 0; ctxIt < this->m_nImageCount; ++ctxIt)
 	{
-		this->m_contexts[i] = this->m_device->CreateContext(this->m_pool);
+		this->m_contexts[ctxIt] = this->m_device->CreateContext(this->m_pool, ctxIt);
 	}
 
 	this->CreateSwapchain();

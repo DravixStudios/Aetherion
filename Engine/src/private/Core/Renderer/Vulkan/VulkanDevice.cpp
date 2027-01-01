@@ -248,13 +248,13 @@ VulkanDevice::CreateCommandPool(const CommandPoolCreateInfo &createInfo, EQueueT
  * @returns A Vulkan graphics context
  */
 Ref<GraphicsContext>
-VulkanDevice::CreateContext(Ref<CommandPool> &commandPool)
+VulkanDevice::CreateContext(Ref<CommandPool> &commandPool, const u32 nImgIdx)
 {
 	Ref<CommandBuffer> commandBuff = commandPool->AllocateCommandBuffer();
 
 	Ref<VulkanCommandBuffer> vkCommandBuff = commandBuff.As<VulkanCommandBuffer>();
 
-	Ref<VulkanGraphicsContext> context = VulkanGraphicsContext::CreateShared(vkCommandBuff);
+	Ref<VulkanGraphicsContext> context = VulkanGraphicsContext::CreateShared(vkCommandBuff, nImgIdx);
 	return context.As<GraphicsContext>();
 }
 

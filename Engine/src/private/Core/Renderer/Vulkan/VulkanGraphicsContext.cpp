@@ -1,9 +1,13 @@
 #include "Core/Renderer/Vulkan/VulkanGraphicsContext.h"
 #include "Core/Renderer/Vulkan/VulkanTexture.h"
+#include "Core/Renderer/Vulkan/VulkanDescriptorHeap.h"
 
-VulkanGraphicsContext::VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer)
-	: m_commandBuffer(commandBuffer), m_currentPipeline(VK_NULL_HANDLE),
-	  m_currentBindPoint(VK_PIPELINE_BIND_POINT_MAX_ENUM), m_currentPipelineLayout(VK_NULL_HANDLE)
+VulkanGraphicsContext::VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer, const u32 nImageIdx)
+	: m_commandBuffer(commandBuffer)
+	, m_nImgIdx(nImageIdx)
+	, m_currentPipeline(VK_NULL_HANDLE)
+	, m_currentBindPoint(VK_PIPELINE_BIND_POINT_MAX_ENUM)
+	, m_currentPipelineLayout(VK_NULL_HANDLE)
 {
 }
 

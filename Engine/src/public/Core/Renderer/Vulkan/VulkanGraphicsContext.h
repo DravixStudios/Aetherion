@@ -14,7 +14,7 @@ class VulkanGraphicsContext : public GraphicsContext
   public:
 	using Ptr = Ref<VulkanGraphicsContext>;
 
-	explicit VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer);
+	explicit VulkanGraphicsContext(Ref<VulkanCommandBuffer> commandBuffer, const u32 nImageIdx);
 	~VulkanGraphicsContext() override = default;
 
 	void BindPipeline(Ref<Pipeline> pipeline) override;
@@ -97,4 +97,5 @@ class VulkanGraphicsContext : public GraphicsContext
 	VkPipeline m_currentPipeline;
 	VkPipelineLayout m_currentPipelineLayout;
 	VkPipelineBindPoint m_currentBindPoint;
+	u32 m_nImgIdx = MAX_U32;
 };

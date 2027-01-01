@@ -42,7 +42,7 @@ class VulkanDevice : public Device
 		const CommandPoolCreateInfo &createInfo,
 		EQueueType queueType = EQueueType::GRAPHICS) override;
 
-	Ref<GraphicsContext> CreateContext(Ref<CommandPool> &commandPool) override;
+	Ref<GraphicsContext> CreateContext(Ref<CommandPool> &commandPool, const u32 nImgIdx) override;
 
 	Ref<PipelineLayout> CreatePipelineLayout(const PipelineLayoutCreateInfo &createInfo) override;
 
