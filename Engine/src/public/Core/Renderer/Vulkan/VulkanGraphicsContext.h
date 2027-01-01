@@ -22,6 +22,12 @@ class VulkanGraphicsContext : public GraphicsContext
 		uint32_t nFirstSet,
 		const Vector<Ref<DescriptorSet>> &sets, const Vector<uint32_t> &dynamicOffsets = {}) override;
 
+	void BindConstantBufferView(DescriptorAllocation alloc) override;
+	void BindShaderResourceView(DescriptorAllocation alloc) override;
+	void BindUnorderedAccessView(DescriptorAllocation alloc) override;
+	void BindSampler(DescriptorAllocation alloc) override;
+	void BindDescriptorHeaps(const Vector<Ref<DescriptorHeap>> &heaps) override;
+
 	void BindVertexBuffers(const Vector<Ref<GPUBuffer>> &buffers, const Vector<size_t> &offsets = {}) override;
 	void BindIndexBuffer(Ref<GPUBuffer> buffer, EIndexType indexType = EIndexType::UINT16) override;
 
@@ -87,15 +93,27 @@ class VulkanGraphicsContext : public GraphicsContext
 	void GlobalBarrier() override;
 
 	static Ptr
-	CreateShared(Ref<VulkanCommandBuffer> commandBuffer)
+	CreateShared(Ref<VulkanCommandBuffer> commandBuffer, const u32 nImageIdx)
 	{
-		return CreateRef<VulkanGraphicsContext>(commandBuffer);
+		return CreateRef<VulkanGraphicsContext>(commandBuffer, nImageIdx);
 	}
 
   private:
+	void FlushHeapPushConstants();
+
 	Ref<VulkanCommandBuffer> m_commandBuffer;
 	VkPipeline m_currentPipeline;
 	VkPipelineLayout m_currentPipelineLayout;
 	VkPipelineBindPoint m_currentBindPoint;
+
+	HeapPushConstants m_pushConstants;
+	u32 m_nNextCBV = 0;
+	u32 m_nNextSRV = 0;
+	u32 m_nNextUAV = 0;
+	u32 m_nNextSampler = 0;
+
 	u32 m_nImgIdx = MAX_U32;
+
+	bool m_bCurrentPipelineUsesHeaps = false;
+	bool m_bPushConstantsDirty = false;
 };

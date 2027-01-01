@@ -53,8 +53,8 @@ void VulkanDescriptorSet::CreateFromExisting(VkDescriptorSet set)
 
 /* Adds a buffer for writing */
 void VulkanDescriptorSet::WriteBuffer(
-	uint32_t nBinding,
-	uint32_t nArrayElement,
+	u32 nBinding,
+	u32 nArrayElement,
 	const DescriptorBufferInfo &bufferInfo)
 {
 	Ref<VulkanBuffer> vkBuffer = bufferInfo.buffer.As<VulkanBuffer>();
@@ -151,8 +151,8 @@ void VulkanDescriptorSet::WriteTexture(
 		E.g: nFirstArrayElement: 0. Buffer count: 5. [0, 4]
 */
 void VulkanDescriptorSet::WriteBuffers(
-	uint32_t nBinding,
-	uint32_t nFirstArrayElement,
+	u32 nBinding,
+	u32 nFirstArrayElement,
 	const Vector<DescriptorBufferInfo> &bufferInfos,
 	EBufferType bufferType)
 {
@@ -220,8 +220,8 @@ void VulkanDescriptorSet::WriteBuffers(
 	Notes: Same notes as in VulkanDescriptorSet::WriteBuffers
 */
 void VulkanDescriptorSet::WriteTextures(
-	uint32_t nBinding,
-	uint32_t nFirstArrayElement,
+	u32 nBinding,
+	u32 nFirstArrayElement,
 	const Vector<DescriptorImageInfo> &imageInfos)
 {
 	if (imageInfos.empty())

@@ -35,6 +35,8 @@ void DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32
 	this->CreateScreenquadBuffer();
 	this->LoadSkybox();
 
+	CreateDescriptorHeaps();
+
 	// this->m_sunExtraction.Init(device, this->m_skybox, this->m_skyboxView, this->m_cubeSampler);
 
 	/* Initialize passes */
@@ -84,11 +86,9 @@ void DeferredRenderer::Init(Ref<Device> device, Ref<Swapchain> swapchain, uint32
 		this->m_sqIBO,
 		this->m_nFramesInFlight);
 
-	/* Create bindless resources */
 	this->CreateBindlessResources();
 	this->CreateSceneDescriptors();
 	this->CreateSkyboxDescriptors();
-	this->UpdateSkyboxDescriptor();
 
 	/* MegaBuffer and MeshUploader initialization */
 	this->m_megaBuffer.Init(device, 1024 * 1024, 3 * 1024 * 1024);
@@ -312,8 +312,11 @@ void DeferredRenderer::Render(
 		this->m_skyboxPass.SetInput({this->m_gbuffPass.GetOutput().depth, this->m_lightingPass.GetOutput().hdrOutput});
 
 		this->m_skyboxPass.SetSkyboxData(
-			this->m_skyboxSet,
-			this->m_skyboxSetLayout,
+			m_shaderHeap,
+			m_samplerHeap,
+			m_skyboxAlloc,
+			m_depthAlloc,
+			m_cubeSamplerAlloc,
 			this->m_sqVBO,
 			this->m_sqIBO,
 			6);
@@ -322,7 +325,7 @@ void DeferredRenderer::Render(
 
 		this->m_graph.AddNode("Skybox", [&](RenderGraphBuilder &builder)
 							  { this->m_skyboxPass.SetupNode(builder); }, [&](Ref<GraphicsContext> context, RenderGraphContext &graphCtx)
-							  { this->m_skyboxPass.Execute(context, graphCtx); });
+							  { this->m_skyboxPass.Execute(context, graphCtx, nImgIdx); });
 	}
 
 	/* 5. Tonemap pass */
@@ -398,11 +401,31 @@ void DeferredRenderer::UploadSceneData(const CollectedDrawData &data, uint32_t n
 	this->m_cullingPass.SetTotalBatches(data.nTotalBatches);
 }
 
-/**
- * Creates descriptor set layout and pool for skybox rendering
- */
 void DeferredRenderer::CreateSkyboxDescriptors()
 {
+	m_skyboxAlloc = m_shaderHeap->Allocate();
+	m_depthAlloc = m_shaderHeap->Allocate();
+	m_cubeSamplerAlloc = m_samplerHeap->Allocate();
+
+	SRVInfo skyboxSrv = {};
+	skyboxSrv.view = m_skyAtmosphere.GetSkyboxView();
+	ASSERT(skyboxSrv.IsValid());
+	m_shaderHeap->Write(m_skyboxAlloc, skyboxSrv);
+
+	SRVInfo depthSrv = {};
+	depthSrv.view = m_gbuffPass.GetDepthView();
+	ASSERT(depthSrv.IsValid());
+	m_shaderHeap->Write(m_depthAlloc, depthSrv);
+
+	SamplerInfo cubeSamplerInfo = {};
+	cubeSamplerInfo.sampler = m_cubeSampler;
+	ASSERT(cubeSamplerInfo.IsValid());
+	m_samplerHeap->Write(m_cubeSamplerAlloc, cubeSamplerInfo);
+
+	m_shaderHeap->Flush();
+	m_samplerHeap->Flush();
+
+#if 0
 	Vector<DescriptorSetLayoutBinding> bindings = {
 		{0, EDescriptorType::COMBINED_IMAGE_SAMPLER, 1, EShaderStage::FRAGMENT},
 		{1, EDescriptorType::COMBINED_IMAGE_SAMPLER, 1, EShaderStage::FRAGMENT}};
@@ -418,6 +441,7 @@ void DeferredRenderer::CreateSkyboxDescriptors()
 	this->m_skyboxPool = this->m_device->CreateDescriptorPool(poolInfo);
 
 	this->m_skyboxSet = this->m_device->CreateDescriptorSet(this->m_skyboxPool, this->m_skyboxSetLayout);
+#endif
 }
 
 /**
@@ -425,19 +449,39 @@ void DeferredRenderer::CreateSkyboxDescriptors()
  */
 void DeferredRenderer::UpdateSkyboxDescriptor()
 {
-	/* Skybox texture */
-	DescriptorImageInfo skyboxInfo = {};
-	skyboxInfo.imageView = this->m_skyAtmosphere.GetSkyboxView();
-	skyboxInfo.sampler = this->m_cubeSampler;
+	SRVInfo skyboxSrv = {};
+	skyboxSrv.view = this->m_skyAtmosphere.GetSkyboxView();
+	ASSERT(skyboxSrv.IsValid());
+	m_shaderHeap->Write(m_skyboxAlloc, skyboxSrv);
 
-	/* Depth texture (from GBuffer) */
-	DescriptorImageInfo depthInfo = {};
-	depthInfo.imageView = this->m_gbuffPass.GetDepthView();
-	depthInfo.sampler = this->m_defaultSampler;
+	SRVInfo depthSrv = {};
+	depthSrv.view = this->m_gbuffPass.GetDepthView();
+	ASSERT(depthSrv.IsValid());
+	m_shaderHeap->Write(m_depthAlloc, depthSrv);
 
-	this->m_skyboxSet->WriteTexture(0, 0, skyboxInfo);
-	this->m_skyboxSet->WriteTexture(1, 0, depthInfo);
-	this->m_skyboxSet->UpdateWrites();
+	m_shaderHeap->Flush();
+}
+
+void DeferredRenderer::CreateDescriptorHeaps()
+{
+	/* Initial allocations */
+	static constexpr u32 CBV_SRV_UAV_HEAP_INITIAL_SIZE = 2048;
+	static constexpr u32 SAMPLER_HEAP_INITIAL_SIZE = 256;
+
+	/* Descriptor heap creation */
+	DescriptorHeapCreateInfo heapInfo = {};
+	heapInfo.bIsBindless = true;
+	heapInfo.bShaderVisible = true;
+	heapInfo.nFramesInFlight = m_nFramesInFlight;
+	heapInfo.nNumDescriptors = CBV_SRV_UAV_HEAP_INITIAL_SIZE;
+	heapInfo.type = EDescriptorHeapType::CBV_SRV_UAV;
+	
+	m_shaderHeap = m_device->CreateDescriptorHeap(heapInfo);
+
+	heapInfo.type = EDescriptorHeapType::SAMPLER;
+	heapInfo.nNumDescriptors = SAMPLER_HEAP_INITIAL_SIZE;
+
+	m_samplerHeap = m_device->CreateDescriptorHeap(heapInfo);
 }
 
 /**
