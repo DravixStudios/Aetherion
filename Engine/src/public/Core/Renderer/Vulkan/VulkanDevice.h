@@ -22,6 +22,7 @@
 #include "Core/Renderer/Vulkan/VulkanFence.h"
 #include "Core/Renderer/Vulkan/VulkanRingBuffer.h"
 #include "Core/Renderer/Vulkan/VulkanImGuiImpl.h"
+#include "Core/Renderer/Vulkan/VulkanDescriptorHeap.h"
 
 #define GLFW_INCLUDE_VULKAN
 #include <GLFW/glfw3.h>
@@ -94,6 +95,7 @@ class VulkanDevice : public Device
 
 	Ref<DescriptorSet> CreateDescriptorSet(Ref<DescriptorPool> pool, Ref<DescriptorSetLayout> layout) override;
 	Ref<DescriptorSet> CreateDescriptorSet(VkDescriptorSet set);
+	Ref<DescriptorHeap> CreateDescriptorHeap(const DescriptorHeapCreateInfo &createInfo) override;
 
 	Ref<Semaphore> CreateSemaphore() override;
 	Ref<Fence> CreateFence(const FenceCreateInfo &createInfo) override;

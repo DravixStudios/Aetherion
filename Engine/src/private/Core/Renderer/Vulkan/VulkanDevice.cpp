@@ -775,6 +775,22 @@ VulkanDevice::CreateDescriptorSet(VkDescriptorSet set)
 }
 
 /**
+ * Creates a Vulkan descriptor heap
+ *
+ * @param createInfo Descriptor heap create info
+ *
+ * @returns Created descriptor heap
+ */
+Ref<DescriptorHeap> VulkanDevice::CreateDescriptorHeap(const DescriptorHeapCreateInfo &createInfo)
+{
+	Ref<VulkanDevice> deviceRef = std::static_pointer_cast<VulkanDevice>(this->shared_from_this());
+	Ref<VulkanDescriptorHeap> heap = VulkanDescriptorHeap::CreateShared(deviceRef);
+	heap->Create(createInfo);
+
+	return heap.As<DescriptorHeap>();
+}
+
+/**
  * Creates a Vulkan semaphore
  *
  * @returns Created Vulkan semaphore
